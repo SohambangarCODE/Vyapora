@@ -1,14 +1,17 @@
 /**
- * Test harness: an in-memory Postgres (PGlite) that imitates the parts of Supabase our
- * migrations rely on — the `anon` / `authenticated` / `service_role` roles, their default
- * grants, `auth.users`, and `auth.uid()` — then applies every migration in order.
+ * Test harness with two drivers:
  *
- * Used because local Supabase needs Docker. CI also applies the same migrations to a real
- * Supabase stack to catch any difference from this stub.
+ * - **pglite** (default): an in-memory Postgres that imitates the parts of Supabase our
+ *   migrations rely on — the `anon` / `authenticated` / `service_role` roles, their default
+ *   grants, `auth.users`, and `auth.uid()` — then applies every migration in order. No Docker.
+ * - **pg**: when `DB_TEST_URL` is set, the same tests run against a real, already-migrated
+ *   database (CI uses the local Supabase stack), which catches any difference from the stub.
  */
-import { PGlite, type Transaction } from '@electric-sql/pglite';
+import { PGlite } from '@electric-sql/pglite';
+import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import pg from 'pg';
 
 const SUPABASE_STUB = `
 create role anon nologin noinherit;
@@ -36,22 +39,79 @@ alter default privileges in schema public grant execute on functions to anon, au
 
 const MIGRATIONS_DIR = join(__dirname, '..', 'migrations');
 
-export type Db = PGlite;
-export type Tx = Transaction;
+export interface QueryResult<T> {
+  rows: T[];
+  affectedRows?: number;
+}
 
-export async function createTestDb(): Promise<Db> {
+/** The query surface tests use, implemented by both drivers. */
+export interface Tx {
+  query<T>(sql: string, params?: unknown[]): Promise<QueryResult<T>>;
+  exec(sql: string): Promise<unknown>;
+}
+
+export interface Db extends Tx {
+  driver: 'pglite' | 'pg';
+  transaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T>;
+}
+
+async function createPgliteDb(): Promise<Db> {
   const db = new PGlite();
   await db.exec(SUPABASE_STUB);
   for (const file of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort()) {
     await db.exec(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'));
   }
-  return db;
+  return {
+    driver: 'pglite',
+    query: (sql, params) => db.query(sql, params),
+    exec: (sql) => db.exec(sql),
+    transaction: (fn) => db.transaction((tx) => fn({ query: (q, p) => tx.query(q, p), exec: (q) => tx.exec(q) })),
+  };
 }
 
+let sharedClient: Promise<pg.Client> | undefined;
+
+/** One connection per test worker; tests in a file run sequentially, so sharing is safe. */
+async function createPgDb(url: string): Promise<Db> {
+  sharedClient ??= (async () => {
+    const c = new pg.Client({ connectionString: url });
+    await c.connect();
+    return c;
+  })();
+  const client = await sharedClient;
+  const query = async <T>(sql: string, params?: unknown[]): Promise<QueryResult<T>> => {
+    const res = await client.query(sql, params as unknown[]);
+    return { rows: res.rows as T[], affectedRows: res.rowCount ?? 0 };
+  };
+  const tx: Tx = { query, exec: (sql) => client.query(sql) };
+  return {
+    driver: 'pg',
+    ...tx,
+    transaction: async (fn) => {
+      await client.query('begin');
+      try {
+        const result = await fn(tx);
+        await client.query('commit');
+        return result;
+      } catch (e) {
+        await client.query('rollback');
+        throw e;
+      }
+    },
+  };
+}
+
+export function createTestDb(): Promise<Db> {
+  const url = process.env.DB_TEST_URL;
+  return url ? createPgDb(url) : createPgliteDb();
+}
+
+/** Creates an auth user. Emails get a unique suffix so suites can rerun on a shared database. */
 export async function createUser(db: Db, email: string, meta: Record<string, unknown> = {}): Promise<string> {
+  const unique = email.replace('@', `+${randomUUID().slice(0, 8)}@`);
   const res = await db.query<{ id: string }>(
-    'insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id',
-    [email, JSON.stringify(meta)],
+    'insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), $1, $2) returning id',
+    [unique, JSON.stringify(meta)],
   );
   return res.rows[0]!.id;
 }
@@ -73,6 +133,6 @@ export function asAnon<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T> {
   });
 }
 
-export async function rows<T>(tx: Tx | Db, sql: string, params: unknown[] = []): Promise<T[]> {
+export async function rows<T>(tx: Tx, sql: string, params: unknown[] = []): Promise<T[]> {
   return (await tx.query<T>(sql, params)).rows;
 }

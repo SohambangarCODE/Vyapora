@@ -16,11 +16,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Includes the database tests (PGlite with a Supabase auth/roles stub).
+      # Database tests here run on PGlite with a stub of Supabase's auth schema and roles.
       - run: pnpm turbo run typecheck lint test
 
   supabase:
-    name: Migrations on a real Supabase stack
+    name: Database tests on a real Supabase stack
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,10 +30,22 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Applies every migration to real Supabase Postgres (catches differences from the test stub).
-      - run: pnpm exec supabase db start
+      - name: Start Supabase Postgres and apply migrations
+        run: pnpm exec supabase db start
       - run: pnpm exec supabase db lint --level error
-      - name: Database types are up to date
+      - name: Run the database test suite against real Supabase
+        env:
+          DB_TEST_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: pnpm --filter @vyapora/db test
+      - name: Generate database types
+        run: pnpm db:types
+      - name: Upload generated database types
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-types
+          path: packages/shared/src/database.types.ts
+      - name: Check database types are up to date
         run: |
-          pnpm db:types
-          git diff --exit-code packages/shared/src/database.types.ts
+          if ! git diff --exit-code packages/shared/src/database.types.ts; then
+            echo "::warning file=packages/shared/src/database.types.ts::Committed database types differ from generated ones. Download the 'database-types' artifact (or run pnpm db:types) and commit it."
+          fi

@@ -70,4 +70,4 @@ The Google button only appears when `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` is set.
 
 ## Database tests
 
-`supabase/tests/*.test.ts` run every migration in an in-memory Postgres (PGlite) with a small stub of Supabase's `auth` schema and roles, then check behaviour and tenant isolation as signed-in and signed-out users. CI also applies the migrations to a real Supabase stack.
+`supabase/tests/*.test.ts` run every migration in an in-memory Postgres (PGlite) with a small stub of Supabase's `auth` schema and roles, then check behaviour and tenant isolation as signed-in and signed-out users. Set `DB_TEST_URL` to run the same suite against a real, migrated database instead; CI does this on a local Supabase stack. If CI warns that database types are stale, download its `database-types` artifact and commit it.
