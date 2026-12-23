@@ -77,6 +77,10 @@
     "setupFiles": [
       "./jest.setup.js"
     ],
+    "setupFilesAfterEnv": [
+      "./jest.setup-after-env.js"
+    ],
+    "testTimeout": 15000,
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
     }

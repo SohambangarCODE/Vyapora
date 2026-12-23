@@ -17,7 +17,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Database tests here run on PGlite with a stub of Supabase's auth schema and roles.
-      - run: pnpm turbo run typecheck lint test
+      # One task at a time: running the mobile Jest suite beside typecheck, lint and the PGlite suite
+      # overloads the runner and an app test file occasionally fails to start.
+      - run: pnpm turbo run typecheck lint test --concurrency=1
 
   supabase:
     name: Database tests on a real Supabase stack

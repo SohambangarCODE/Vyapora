@@ -305,7 +305,7 @@ describe('advances and adjustments', () => {
       allowed_mime_types: string[];
     }>(
       db,
-      "select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'advance-slips'",
+      "select public, file_size_limit::int as file_size_limit, allowed_mime_types from storage.buckets where id = 'advance-slips'",
     );
     expect(bucket).toEqual({
       public: false,
