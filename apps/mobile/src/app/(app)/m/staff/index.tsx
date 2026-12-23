@@ -1,5 +1,3 @@
-import { ModulePlaceholder } from '@/navigation/module-placeholder';
+import { StaffListScreen } from '@/staff/staff-list-screen';
 
-export default function StaffHome() {
-  return <ModulePlaceholder module="staff" />;
-}
+export default StaffListScreen;

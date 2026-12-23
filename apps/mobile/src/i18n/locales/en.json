@@ -141,5 +141,63 @@
     "codeLabel": "Invite code",
     "submit": "Join",
     "invalidCode": "That code doesn't work. Check it, or ask your employer for a new one."
+  },
+  "staff": {
+    "add": "Add staff",
+    "empty": "No staff yet. Add your first team member.",
+    "badge": {
+      "joined": "Joined",
+      "invited": "Invite pending",
+      "notInvited": "Not invited",
+      "inactive": "Inactive"
+    },
+    "addTitle": "Add staff member",
+    "editTitle": "Edit staff member",
+    "name": "Full name",
+    "phone": "Phone",
+    "designation": "Role or designation",
+    "joinDate": "Joining date (YYYY-MM-DD)",
+    "shift": "Shift",
+    "paySection": "Pay",
+    "payType": {
+      "monthly": "Monthly salary",
+      "daily": "Daily wage",
+      "hourly": "Hourly"
+    },
+    "payPer": {
+      "monthly": "month",
+      "daily": "day",
+      "hourly": "hour"
+    },
+    "baseRate": "Amount (₹)",
+    "otRate": "Overtime per hour (₹, optional)",
+    "commissionPct": "Commission % (optional)",
+    "nameInvalid": "Name must be 2–80 characters",
+    "phoneInvalid": "Enter a valid phone number",
+    "designationInvalid": "Keep it under 40 characters",
+    "dateInvalid": "Use the format YYYY-MM-DD",
+    "rateInvalid": "Enter an amount of 0 or more",
+    "commissionInvalid": "Enter a percentage between 0 and 100",
+    "inactiveSince": "Inactive since {{date}}",
+    "inviteTitle": "Invite to the app",
+    "createInvite": "Create invite code",
+    "inviteHint": "Works once and expires in 7 days.",
+    "shareInvite": "Share invite (WhatsApp, SMS…)",
+    "newCode": "Make a new code",
+    "roleTitle": "App access",
+    "roleHint": {
+      "staff": "Staff: clocks in and sees only their own attendance and leave.",
+      "manager": "Manager: also runs the attendance board and approves leave."
+    },
+    "makeManager": "Make manager",
+    "makeStaff": "Make staff",
+    "edit": "Edit details",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateTitle": "Deactivate {{name}}?",
+    "deactivateBody": "They will lose access to this business. Their attendance history is kept.",
+    "reactivateTitle": "Reactivate {{name}}?",
+    "reactivateBody": "They count towards your plan's staff limit again. Send a new invite so they can sign in.",
+    "inviteMessage": "Join {{business}} on Vyapora. Install the app, sign in, choose \"Join with an invite code\" and enter {{code}}. The code works once and expires in 7 days."
   }
 }
