@@ -11,8 +11,17 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import { RepaymentForm } from './repayment-form';
 import { useAdvances, useVoidAdvance, type Advance } from './use-advances';
 
-/** One person's advances with every recovery and repayment, plus repay and void. */
-export function AdvancesList({ staffId }: { staffId: string }) {
+/**
+ * One person's advances with every recovery and repayment, plus repay and void.
+ * `readOnly` is the worker's own view: same history, no actions.
+ */
+export function AdvancesList({
+  staffId,
+  readOnly = false,
+}: {
+  staffId: string;
+  readOnly?: boolean;
+}) {
   const { t } = useTranslation();
   const advances = useAdvances(staffId);
   const voidAdvance = useVoidAdvance();
@@ -25,7 +34,7 @@ export function AdvancesList({ staffId }: { staffId: string }) {
 
   return (
     <Screen>
-      <AppText variant="title">{t('advances.title')}</AppText>
+      <AppText variant="title">{t(readOnly ? 'advances.mine' : 'advances.title')}</AppText>
       {advances.isError ? (
         <AppText variant="error">{t(mapRpcError(advances.error))}</AppText>
       ) : null}
@@ -34,7 +43,7 @@ export function AdvancesList({ staffId }: { staffId: string }) {
           {t('advances.balance', { amount: formatMoney(balance) })}
         </AppText>
       ) : null}
-      {balance > 0 ? (
+      {balance > 0 && !readOnly ? (
         <Button
           testID="record-repayment"
           variant="secondary"
@@ -67,7 +76,7 @@ export function AdvancesList({ staffId }: { staffId: string }) {
               {tx.on_date} · {t(`advances.tx.${tx.kind}`)} · {formatMoney(Number(tx.amount))}
             </AppText>
           ))}
-          {a.status === 'active' && !a.hasRecoveries ? (
+          {a.status === 'active' && !a.hasRecoveries && !readOnly ? (
             <Button
               testID={`void-${a.id}`}
               variant="link"

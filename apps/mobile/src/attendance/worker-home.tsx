@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { BusinessSwitcher } from '@/business/business-switcher';
 import { useActiveBusiness } from '@/business/use-active-business';
+import { useEnabledModules } from '@/business/use-enabled-modules';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { spacing } from '@/theme/tokens';
@@ -19,6 +20,7 @@ export function WorkerHome() {
   const last = useLastPunchToday(active?.id);
   const { pendingCount } = usePunchSync(active?.id);
   const next = nextPunchKind(last.kind);
+  const hasPayroll = useEnabledModules(active?.id ?? null).some((m) => m.key === 'payroll');
 
   return (
     <View style={{ gap: spacing.lg }}>
@@ -49,6 +51,14 @@ export function WorkerHome() {
         label={t('clock.myLeave')}
         onPress={() => router.push('/m/leave/mine')}
       />
+      {hasPayroll ? (
+        <Button
+          testID="my-salary"
+          variant="secondary"
+          label={t('payroll.mySalary')}
+          onPress={() => router.push('/m/payroll/mine')}
+        />
+      ) : null}
     </View>
   );
 }
