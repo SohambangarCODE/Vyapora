@@ -32,6 +32,7 @@
     "namePlaceholder": "e.g. Sharma Auto Works",
     "nameInvalid": "Name must be 2–80 characters",
     "typeLabel": "What kind of business is it?",
+    "typeRequired": "Choose the kind of business",
     "addressLabel": "Address (optional)",
     "locationLabel": "Shop location",
     "useLocation": "Use my current location",
@@ -40,23 +41,57 @@
     "create": "Create business"
   },
   "businessTypes": {
-    "workshop": { "label": "Car / bike workshop", "description": "Job cards, vehicles, parts and mechanics" },
-    "tuition": { "label": "Tuition / coaching", "description": "Students, batches, fees and teachers" },
-    "salon": { "label": "Salon / barber", "description": "Appointments, services and staff commission" },
-    "generic": { "label": "Other business", "description": "Staff, attendance, salary and stock" }
+    "workshop": {
+      "label": "Car / bike workshop",
+      "description": "Job cards, vehicles, parts and mechanics"
+    },
+    "tuition": {
+      "label": "Tuition / coaching",
+      "description": "Students, batches, fees and teachers"
+    },
+    "salon": {
+      "label": "Salon / barber",
+      "description": "Appointments, services and staff commission"
+    },
+    "generic": {
+      "label": "Other business",
+      "description": "Staff, attendance, salary and stock"
+    }
   },
   "modules": {
-    "workshop": { "title": "Workshop" },
-    "tuition": { "title": "Tuition" },
-    "salon": { "title": "Salon" },
-    "attendance": { "title": "Attendance" },
-    "staff": { "title": "Staff" },
-    "payroll": { "title": "Salary" },
-    "leave": { "title": "Leave" },
-    "inventory": { "title": "Inventory" },
-    "customers": { "title": "Customers" },
-    "invoices": { "title": "Invoices" },
-    "reports": { "title": "Reports" }
+    "workshop": {
+      "title": "Workshop"
+    },
+    "tuition": {
+      "title": "Tuition"
+    },
+    "salon": {
+      "title": "Salon"
+    },
+    "attendance": {
+      "title": "Attendance"
+    },
+    "staff": {
+      "title": "Staff"
+    },
+    "payroll": {
+      "title": "Salary"
+    },
+    "leave": {
+      "title": "Leave"
+    },
+    "inventory": {
+      "title": "Inventory"
+    },
+    "customers": {
+      "title": "Customers"
+    },
+    "invoices": {
+      "title": "Invoices"
+    },
+    "reports": {
+      "title": "Reports"
+    }
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -72,6 +107,10 @@
     "switchBusiness": "Switch business",
     "addBusiness": "Add business",
     "yourBusinesses": "Your businesses",
-    "role": { "owner": "Owner", "manager": "Manager", "staff": "Staff" }
+    "role": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "staff": "Staff"
+    }
   }
 }

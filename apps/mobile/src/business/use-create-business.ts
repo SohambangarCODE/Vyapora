@@ -1,0 +1,24 @@
+import type { CreateBusinessInput } from '@vyapora/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
+
+export const MY_BUSINESSES_KEY = ['my-businesses'] as const;
+
+export function useCreateBusiness() {
+  const queryClient = useQueryClient();
+  return useMutation<string, Error, CreateBusinessInput>({
+    mutationFn: async (input) => {
+      const { data, error } = await supabase.rpc('create_business', {
+        p_name: input.name,
+        p_type: input.type,
+        p_address: input.address || undefined,
+        p_lat: input.lat,
+        p_lng: input.lng,
+        p_geofence_radius_m: input.geofenceRadiusM,
+      });
+      if (error) throw Object.assign(new Error(error.message), error);
+      return data as string;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: MY_BUSINESSES_KEY }),
+  });
+}

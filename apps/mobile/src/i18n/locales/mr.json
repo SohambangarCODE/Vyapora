@@ -32,6 +32,7 @@
     "namePlaceholder": "उदा. शर्मा ऑटो वर्क्स",
     "nameInvalid": "नाव 2 ते 80 अक्षरांचे असावे",
     "typeLabel": "हा कोणत्या प्रकारचा व्यवसाय आहे?",
+    "typeRequired": "व्यवसायाचा प्रकार निवडा",
     "addressLabel": "पत्ता (ऐच्छिक)",
     "locationLabel": "दुकानाचे ठिकाण",
     "useLocation": "माझे सध्याचे ठिकाण वापरा",
@@ -40,23 +41,57 @@
     "create": "व्यवसाय तयार करा"
   },
   "businessTypes": {
-    "workshop": { "label": "कार / बाइक वर्कशॉप", "description": "जॉब कार्ड, वाहने, सुटे भाग आणि मेकॅनिक" },
-    "tuition": { "label": "शिकवणी / कोचिंग", "description": "विद्यार्थी, बॅच, फी आणि शिक्षक" },
-    "salon": { "label": "सलून / न्हावी दुकान", "description": "अपॉइंटमेंट, सेवा आणि स्टाफ कमिशन" },
-    "generic": { "label": "इतर व्यवसाय", "description": "स्टाफ, हजेरी, पगार आणि स्टॉक" }
+    "workshop": {
+      "label": "कार / बाइक वर्कशॉप",
+      "description": "जॉब कार्ड, वाहने, सुटे भाग आणि मेकॅनिक"
+    },
+    "tuition": {
+      "label": "शिकवणी / कोचिंग",
+      "description": "विद्यार्थी, बॅच, फी आणि शिक्षक"
+    },
+    "salon": {
+      "label": "सलून / न्हावी दुकान",
+      "description": "अपॉइंटमेंट, सेवा आणि स्टाफ कमिशन"
+    },
+    "generic": {
+      "label": "इतर व्यवसाय",
+      "description": "स्टाफ, हजेरी, पगार आणि स्टॉक"
+    }
   },
   "modules": {
-    "workshop": { "title": "वर्कशॉप" },
-    "tuition": { "title": "शिकवणी" },
-    "salon": { "title": "सलून" },
-    "attendance": { "title": "हजेरी" },
-    "staff": { "title": "स्टाफ" },
-    "payroll": { "title": "पगार" },
-    "leave": { "title": "रजा" },
-    "inventory": { "title": "स्टॉक" },
-    "customers": { "title": "ग्राहक" },
-    "invoices": { "title": "बिले" },
-    "reports": { "title": "अहवाल" }
+    "workshop": {
+      "title": "वर्कशॉप"
+    },
+    "tuition": {
+      "title": "शिकवणी"
+    },
+    "salon": {
+      "title": "सलून"
+    },
+    "attendance": {
+      "title": "हजेरी"
+    },
+    "staff": {
+      "title": "स्टाफ"
+    },
+    "payroll": {
+      "title": "पगार"
+    },
+    "leave": {
+      "title": "रजा"
+    },
+    "inventory": {
+      "title": "स्टॉक"
+    },
+    "customers": {
+      "title": "ग्राहक"
+    },
+    "invoices": {
+      "title": "बिले"
+    },
+    "reports": {
+      "title": "अहवाल"
+    }
   },
   "errors": {
     "generic": "काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.",
@@ -72,6 +107,10 @@
     "switchBusiness": "व्यवसाय बदला",
     "addBusiness": "व्यवसाय जोडा",
     "yourBusinesses": "तुमचे व्यवसाय",
-    "role": { "owner": "मालक", "manager": "व्यवस्थापक", "staff": "स्टाफ" }
+    "role": {
+      "owner": "मालक",
+      "manager": "व्यवस्थापक",
+      "staff": "स्टाफ"
+    }
   }
 }
