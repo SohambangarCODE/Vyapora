@@ -98,4 +98,12 @@ describe('WorkerHome', () => {
     ).toBeTruthy();
     expect(screen.getByTestId('dismiss-failed-p1')).toBeTruthy();
   });
+
+  it("also shows a refused punch from a business they've been removed from", async () => {
+    usePunchQueue.setState({
+      punches: [queued({ clientUuid: 'gone', businessId: 'old-shop', status: 'failed', lastError: 'errors.notAStaffMember' })],
+    });
+    await renderWithClient(<WorkerHome />);
+    expect(await screen.findByTestId('dismiss-failed-gone')).toBeTruthy();
+  });
 });

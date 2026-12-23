@@ -5,7 +5,8 @@ import { BusinessSwitcher } from '@/business/business-switcher';
 import { useActiveBusiness } from '@/business/use-active-business';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
+import { FailedPunches } from './failed-punches';
 import { formatClock } from './format';
 import { nextPunchKind } from './next-punch-kind';
 import { useLastPunchToday } from './use-my-attendance';
@@ -16,7 +17,7 @@ export function WorkerHome() {
   const { t } = useTranslation();
   const active = useActiveBusiness();
   const last = useLastPunchToday(active?.id);
-  const { pendingCount, failed, dismiss } = usePunchSync(active?.id);
+  const { pendingCount } = usePunchSync(active?.id);
   const next = nextPunchKind(last.kind);
 
   return (
@@ -37,23 +38,7 @@ export function WorkerHome() {
       {pendingCount > 0 ? (
         <AppText variant="small">{t('clock.waiting', { count: pendingCount })}</AppText>
       ) : null}
-      {failed.map((p) => (
-        <View key={p.clientUuid} style={[styles.card, { borderColor: colors.danger }]}>
-          <AppText>
-            {t('clock.failed', {
-              kind: t(p.kind === 'in' ? 'clock.in' : 'clock.out'),
-              time: formatClock(p.deviceTime),
-            })}{' '}
-            {t(p.lastError ?? 'errors.generic')}
-          </AppText>
-          <Button
-            testID={`dismiss-failed-${p.clientUuid}`}
-            variant="link"
-            label={t('clock.dismiss')}
-            onPress={() => dismiss(p)}
-          />
-        </View>
-      ))}
+      <FailedPunches />
       <Button
         variant="secondary"
         label={t('clock.myAttendance')}
@@ -70,11 +55,4 @@ export function WorkerHome() {
 
 const styles = StyleSheet.create({
   big: { minHeight: 96 },
-  card: {
-    gap: spacing.sm,
-    padding: spacing.lg,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    backgroundColor: colors.surface,
-  },
 });

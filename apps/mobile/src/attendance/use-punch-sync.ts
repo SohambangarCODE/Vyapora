@@ -94,10 +94,28 @@ export function usePunchSync(businessId?: string | null) {
     pendingCount: mine.filter((p) => p.status === 'pending').length,
     failed: mine.filter((p) => p.status === 'failed'),
     syncNow,
-    /** Removes a refused punch from the device after the worker has seen why. */
-    dismiss: (p: QueuedPunch) => {
-      if (p.selfieUri && userId) void makeSyncDeps(userId).deleteFile(p.selfieUri).catch(() => undefined);
-      usePunchQueue.getState().remove(p.clientUuid);
-    },
+    dismiss: dismissPunch,
   };
+}
+
+/** Removes a refused punch (and its photo) from the device after the worker has seen why. */
+function dismissPunch(p: QueuedPunch) {
+  if (p.selfieUri) void makeSyncDeps(p.userId).deleteFile(p.selfieUri).catch(() => undefined);
+  usePunchQueue.getState().remove(p.clientUuid);
+}
+
+/**
+ * Every refused punch of the signed-in person, whatever the business, including one they have since
+ * been removed from (they would otherwise never learn why their punch didn't count).
+ */
+export function useFailedPunches() {
+  const userId = useSession().session?.user.id;
+  const failed = usePunchQueue((s) => s.punches).filter((p) => p.userId === userId && p.status === 'failed');
+  return { failed, dismiss: dismissPunch };
+}
+
+/** Sends waiting punches in the background on every screen; mounted once at the app root. */
+export function BackgroundPunchSync() {
+  usePunchSync();
+  return null;
 }
