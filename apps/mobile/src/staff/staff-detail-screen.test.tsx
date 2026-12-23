@@ -30,7 +30,7 @@ beforeEach(() => {
 describe('StaffDetailScreen', () => {
   it('creating an invite shows the code and shares the invite message', async () => {
     rpc.mockResolvedValue({ data: 'K7P2QX', error: null });
-    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     await renderWithClient(<StaffDetailScreen staffId="s3" />);
     await fireEvent.press(await screen.findByTestId('create-invite'));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('create_invite', { p_staff_id: 's3', p_role: 'staff' }));
