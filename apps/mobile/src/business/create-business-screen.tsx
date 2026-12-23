@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createBusinessSchema, GEOFENCE_DEFAULT_M } from '@vyapora/shared';
+import { randomUUID } from 'expo-crypto';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -26,6 +27,8 @@ export function CreateBusinessScreen() {
   const { t } = useTranslation();
   const createBusiness = useCreateBusiness();
   const submitting = useRef(false);
+  // One id per visit: retries after a lost response return the same business instead of a duplicate.
+  const [requestId] = useState(() => randomUUID());
   const [locationState, setLocationState] = useState<LocationState>('none');
   const { control, handleSubmit, setValue, formState } = useForm<FormIn, unknown, FormOut>({
     resolver: zodResolver(createBusinessSchema),
@@ -54,7 +57,7 @@ export function CreateBusinessScreen() {
     // Guard against double taps before the button re-renders as disabled.
     if (submitting.current) return;
     submitting.current = true;
-    createBusiness.mutate(values, {
+    createBusiness.mutate({ ...values, requestId }, {
       onSuccess: () => router.replace('/'),
       onSettled: () => {
         submitting.current = false;

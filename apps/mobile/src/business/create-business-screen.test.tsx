@@ -80,6 +80,20 @@ describe('CreateBusinessScreen', () => {
     );
   });
 
+  it('retries after a network error with the same request id, so a lost response cannot create a duplicate', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'TypeError: Network request failed' } });
+    rpc.mockResolvedValueOnce({ data: 'b1', error: null });
+    await renderScreen();
+    await fillNameAndType();
+    await fireEvent.press(screen.getByTestId('create-business-button'));
+    await waitFor(() => expect(screen.getByText(i18n.t('errors.network'))).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('create-business-button'));
+    await waitFor(() => expect(rpc).toHaveBeenCalledTimes(2));
+    const [first, second] = rpc.mock.calls.map((c) => c[1].p_request_id);
+    expect(first).toMatch(/^[0-9a-f-]{36}$/);
+    expect(second).toBe(first);
+  });
+
   it('shows a friendly message at the plan limit', async () => {
     rpc.mockResolvedValue({ data: null, error: { message: 'PLAN_LIMIT_BUSINESSES' } });
     await renderScreen();

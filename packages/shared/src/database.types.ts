@@ -125,6 +125,7 @@ export type Database = {
         Row: {
           address: string | null;
           created_at: string;
+          creation_request_id: string | null;
           currency: string;
           geofence_radius_m: number;
           gstin: string | null;
@@ -142,6 +143,7 @@ export type Database = {
         Insert: {
           address?: string | null;
           created_at?: string;
+          creation_request_id?: string | null;
           currency?: string;
           geofence_radius_m?: number;
           gstin?: string | null;
@@ -159,6 +161,7 @@ export type Database = {
         Update: {
           address?: string | null;
           created_at?: string;
+          creation_request_id?: string | null;
           currency?: string;
           geofence_radius_m?: number;
           gstin?: string | null;
@@ -380,6 +383,7 @@ export type Database = {
           p_lat?: number;
           p_lng?: number;
           p_name: string;
+          p_request_id?: string;
           p_type: Database['public']['Enums']['business_type'];
         };
         Returns: string;
