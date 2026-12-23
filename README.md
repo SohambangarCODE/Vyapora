@@ -79,6 +79,29 @@ Needs a development build (not Expo Go) and OAuth client IDs from Google Cloud:
 
 The Google button only appears when `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` is set.
 
+## Phase 1: staff, attendance and leave
+
+**How a worker joins.** The owner adds the person under **Staff**, taps **Create invite code** and shares it (WhatsApp/SMS). The worker installs the app, signs in with their own email, chooses **Join with an invite code** and enters the 6-character code. Codes work once, expire after 7 days and are case- and space-insensitive; ten wrong codes in an hour lock that account out of joining for the rest of the hour. Workers only see Home, Attendance and Leave.
+
+**Clocking in.** The worker taps **Clock in**: the app takes a high-accuracy location (15 s limit), shows any warning (away from the shop, poor accuracy, fake-location app), then takes a front-camera selfie shrunk to 320 px. Nothing blocks the punch: without location, camera or internet it is still saved on the phone and flagged for the owner. Punches wait in an on-device queue and sync when the app opens, returns to the foreground or the internet comes back; the server ignores a punch it already has, so a retry never doubles it.
+
+**Selfies** go to the private Storage bucket `selfies`, in `<business id>/<staff id>/<punch id>.jpg`. Workers can only upload into their own folder; owners and managers of that business can view them, through links that expire after 60 minutes.
+
+**Board and corrections.** Owners and managers see today's board (in, late, absent, on leave, flagged), can approve or reject flagged punches, correct a time, add a missed punch or change a day's status. Every correction needs a note and is written to `audit_log`. Nobody can act on their own punches, days or leave. Set the shop location and allowed distance from the board before staff start clocking in.
+
+**Nightly roll-up.** If the database has the `pg_cron` extension (Supabase does), the job `vyapora-attendance-rollup` runs at 19:30 UTC (01:00 IST) and stores yesterday's attendance for every business. Days are also refreshed whenever a past punch, leave approval or holiday changes. To check the job: `select * from cron.job;` in the SQL editor.
+
+**Rolling Phase 1 out to the cloud project:**
+
+```sh
+pnpm exec supabase db push --remote   # applies migrations 5–9
+pnpm db:types:linked                   # regenerate database types from the cloud schema
+pnpm turbo run typecheck lint test --concurrency=1
+cd apps/mobile && npx eas-cli@latest build --profile preview --platform android
+```
+
+The new app needs camera and location permissions; the texts are in `apps/mobile/app.json`, so a new build is required (an over-the-air update is not enough).
+
 ## Going to production — checklist
 
 - **Email:** Supabase's built-in email sender is heavily rate-limited. Configure a free custom SMTP (e.g. Resend or Brevo) in the Supabase dashboard before real users sign in.
