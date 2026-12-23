@@ -98,4 +98,45 @@ describe('PayslipEditScreen', () => {
     expect(await screen.findByText(i18n.t('errors.payrollStale'))).toBeTruthy();
     expect(rpc).not.toHaveBeenCalledWith('save_payroll_draft', expect.anything());
   });
+
+  it('a hand-edited advance amount says which advance it comes from', async () => {
+    await renderWithClient(<PayslipEditScreen month={JAN} staffId="s2" />);
+    await screen.findByText(i18n.t('payroll.advanceBalance', { amount: formatMoney(500) }));
+    await fireEvent.press(screen.getByTestId('edit-advance'));
+    await fireEvent.changeText(screen.getByTestId('line-amount'), '300');
+    await fireEvent.changeText(screen.getByTestId('note-input'), 'Asked to pay less');
+    await fireEvent.press(screen.getByTestId('note-save'));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('save_payroll_draft', expect.anything()));
+    const call = rpc.mock.calls.find((c) => c[0] === 'save_payroll_draft')!;
+    const s2 = call[1].p_payslips.find((p: { staffId: string }) => p.staffId === 's2');
+    expect(s2.lines.find((l: { code: string }) => l.code === 'advance')).toEqual({
+      code: 'advance',
+      amount: 300,
+      note: 'Asked to pay less',
+      edited: true,
+      allocations: [{ advanceId: 'a1', amount: 300 }],
+    });
+  });
+
+  it('editing one of two fines leaves the other fine as it was', async () => {
+    const run = structuredClone(RUN);
+    run.payslips[0]!.breakdown.lines = [
+      { code: 'base', amount: 31000, note: null },
+      { code: 'fine', amount: 100, note: 'Late' },
+      { code: 'fine', amount: 200, note: 'Broke a mirror' },
+    ] as never;
+    fakeTables(supabase.from as jest.Mock, { business_modules: MODULES, payroll_runs: run });
+    await renderWithClient(<PayslipEditScreen month={JAN} staffId="s1" />);
+    await fireEvent.press(await screen.findByTestId('edit-fine-2'));
+    await fireEvent.changeText(screen.getByTestId('line-amount'), '150');
+    await fireEvent.changeText(screen.getByTestId('note-input'), 'Half the cost');
+    await fireEvent.press(screen.getByTestId('note-save'));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('save_payroll_draft', expect.anything()));
+    const call = rpc.mock.calls.find((c) => c[0] === 'save_payroll_draft')!;
+    expect(call[1].p_payslips[0].lines).toEqual([
+      { code: 'base', amount: 31000, note: null },
+      { code: 'fine', amount: 100, note: 'Late' },
+      { code: 'fine', amount: 150, note: 'Half the cost', edited: true },
+    ]);
+  });
 });

@@ -1,4 +1,4 @@
-import { EARNING_CODES, formatMoney, totals, type LineCode, type PayLine } from '@vyapora/payroll';
+import { EARNING_CODES, formatMoney, totals, type PayLine } from '@vyapora/payroll';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -23,7 +23,8 @@ export function PayslipEditScreen({ month, staffId }: { month: string; staffId: 
   const run = usePayrollRun(active?.id, month);
   const balances = useAdvanceBalances(active?.id, canPayroll);
   const save = useSaveEditedPayslip(active?.id ?? '', month);
-  const [editing, setEditing] = useState<LineCode | null>(null);
+  // Position of the line being edited: a payslip can hold several fines or bonuses.
+  const [editing, setEditing] = useState<number | null>(null);
   const [amount, setAmount] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -49,10 +50,18 @@ export function PayslipEditScreen({ month, staffId }: { month: string; staffId: 
       : payslip.breakdown.lines;
   const sum = totals(payslip.breakdown.lines);
 
-  const startEdit = (line: PayLine) => {
+  const editingLine = editing === null ? null : lines[editing];
+  /** "fine" for the first fine, "fine-2" for the second, and so on. */
+  const lineId = (index: number) => {
+    const code = lines[index]!.code;
+    const n = lines.slice(0, index + 1).filter((l) => l.code === code).length;
+    return n === 1 ? code : `${code}-${n}`;
+  };
+
+  const startEdit = (line: PayLine, index: number) => {
     setError(null);
     setAmount(String(line.amount));
-    setEditing(line.code);
+    setEditing(index);
   };
 
   const saveEdit = (note: string) => {
@@ -65,12 +74,12 @@ export function PayslipEditScreen({ month, staffId }: { month: string; staffId: 
       setError('advances.invalidAmount');
       return;
     }
-    if (editing === 'advance' && toPaise(value) > toPaise(outstanding)) {
+    if (editingLine?.code === 'advance' && toPaise(value) > toPaise(outstanding)) {
       setError('errors.advanceRecoveryTooHigh');
       return;
     }
     const next: PayLine[] = lines
-      .map((l) => (l.code === editing ? { code: l.code, amount: value, note, edited: true } : l))
+      .map((l, i) => (i === editing ? { code: l.code, amount: value, note, edited: true } : l))
       .filter((l) => l.code === 'base' || l.amount > 0 || l.edited);
     if (totals(next).net < 0) {
       setError('errors.payslipNegative');
@@ -92,8 +101,8 @@ export function PayslipEditScreen({ month, staffId }: { month: string; staffId: 
         </AppText>
       ) : null}
       <View style={styles.card}>
-        {lines.map((l) => (
-          <View key={l.code} testID={`line-${l.code}`} style={styles.line}>
+        {lines.map((l, index) => (
+          <View key={index} testID={`line-${lineId(index)}`} style={styles.line}>
             <View style={{ flex: 1 }}>
               <AppText>
                 {EARNING_CODES.includes(l.code) ? '' : '− '}
@@ -105,10 +114,10 @@ export function PayslipEditScreen({ month, staffId }: { month: string; staffId: 
             <AppText>{formatMoney(l.amount)}</AppText>
             {draft ? (
               <Button
-                testID={`edit-${l.code}`}
+                testID={`edit-${lineId(index)}`}
                 variant="link"
                 label={t('payroll.editLine')}
-                onPress={() => startEdit(l)}
+                onPress={() => startEdit(l, index)}
               />
             ) : null}
           </View>
@@ -125,10 +134,10 @@ export function PayslipEditScreen({ month, staffId }: { month: string; staffId: 
           {t('payroll.net')}: {formatMoney(sum.net)}
         </AppText>
       </View>
-      {error && !editing ? <AppText variant="error">{t(error)}</AppText> : null}
-      {editing ? (
+      {error && editing === null ? <AppText variant="error">{t(error)}</AppText> : null}
+      {editing !== null ? (
         <NotePrompt
-          title={`${t('payroll.editLine')} · ${t(`payroll.lines.${editing}`)}`}
+          title={`${t('payroll.editLine')} · ${t(`payroll.lines.${editingLine?.code}`)}`}
           canSave={amount.trim() !== ''}
           saving={save.isPending}
           error={error ? t(error) : null}
