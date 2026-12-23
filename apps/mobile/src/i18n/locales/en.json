@@ -254,5 +254,85 @@
       "out": "Out",
       "not_in_yet": "Not in yet"
     }
+  },
+  "board": {
+    "today": "Today",
+    "empty": "No active staff yet.",
+    "noLocation": "Set your shop's location so the app can check that staff clock in at the shop.",
+    "setLocation": "Set shop location",
+    "summary": {
+      "in": "In",
+      "late": "Late",
+      "absent": "Absent",
+      "leave": "On leave",
+      "flagged": "Flagged"
+    },
+    "flagged_one": "{{count}} to review",
+    "flagged_other": "{{count}} to review",
+    "overridden": "Changed by owner",
+    "shifts": "Shifts and working days",
+    "shopLocation": "Shop location"
+  },
+  "review": {
+    "note": "Reason (required)",
+    "noPunches": "No punches on this day.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "correctTime": "Correct time",
+    "addPunch": "Add a missed punch",
+    "overrideDay": "Change day status",
+    "clearOverride": "Undo day change",
+    "time": "Time (HH:MM, 24-hour)",
+    "addedByManager": "added by manager",
+    "punchStatus": {
+      "ok": "OK",
+      "flagged": "Needs review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "prompt": {
+      "reject": "Reject this punch",
+      "correct": "Correct the time",
+      "add": "Add a missed punch",
+      "override": "Change day status"
+    }
+  },
+  "punchFlags": {
+    "no_shop_location": "Shop location not set",
+    "no_location": "No location",
+    "outside_geofence": "Away from the shop",
+    "low_accuracy": "Location not accurate",
+    "mock_location": "Fake-location app",
+    "clock_mismatch": "Phone clock was wrong",
+    "synced_late": "Sent late (was offline)",
+    "no_selfie": "No selfie"
+  },
+  "shop": {
+    "title": "Shop location",
+    "hint": "Stand inside your shop and tap the button. Staff punches further away than the distance below are marked for review.",
+    "saved": "Saved at {{lat}}, {{lng}}",
+    "notSet": "Not set yet.",
+    "useCurrent": "Use my current location",
+    "radius": "Allowed distance",
+    "radiusHint": "Between 50 m and 1000 m. Use more for big premises or weak GPS."
+  },
+  "shifts": {
+    "title": "Shifts",
+    "hint": "Late marks, half days and weekly offs are worked out from these settings.",
+    "name": "Name",
+    "start": "Starts (HH:MM)",
+    "end": "Ends (HH:MM)",
+    "grace": "Grace period before late (minutes)",
+    "break": "Break (minutes)",
+    "fullDay": "Minimum minutes for a full day",
+    "halfDay": "Minimum minutes for a half day",
+    "weeklyOff": "Weekly off days",
+    "noWeeklyOff": "No weekly off",
+    "edit": "Edit",
+    "summary": "{{grace}} min grace, {{brk}} min break",
+    "nameInvalid": "Name must be 1–40 characters",
+    "timesInvalid": "Enter times as HH:MM, with the end after the start",
+    "minutesInvalid": "Grace can be up to 120 minutes and break up to 240",
+    "dayInvalid": "Full day must be 1–1440 minutes and more than a half day"
   }
 }

@@ -1,9 +1,8 @@
-import { useActiveBusiness } from '@/business/use-active-business';
+import { AttendanceBoardScreen } from '@/attendance/attendance-board-screen';
 import { MyAttendanceScreen } from '@/attendance/my-attendance-screen';
-import { ModulePlaceholder } from '@/navigation/module-placeholder';
+import { useActiveBusiness } from '@/business/use-active-business';
 
 export default function AttendanceHome() {
   const active = useActiveBusiness();
-  if (active?.role === 'staff') return <MyAttendanceScreen />;
-  return <ModulePlaceholder module="attendance" />;
+  return active?.role === 'staff' ? <MyAttendanceScreen /> : <AttendanceBoardScreen />;
 }
