@@ -38,7 +38,21 @@
       ],
       "expo-sqlite",
       "expo-localization",
-      "@react-native-google-signin/google-signin"
+      "@react-native-google-signin/google-signin",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Vyapora uses the camera for a quick selfie when you clock in or out, so your employer knows it is you.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Vyapora checks your location when you clock in or out, so your employer knows you are at work. It is never tracked in the background."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

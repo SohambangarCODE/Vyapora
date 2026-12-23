@@ -6,7 +6,8 @@
     "save": "Save",
     "loading": "Loading…",
     "retry": "Try again",
-    "or": "or"
+    "or": "or",
+    "done": "Done"
   },
   "auth": {
     "title": "Run your business from your phone",
@@ -199,5 +200,59 @@
     "reactivateTitle": "Reactivate {{name}}?",
     "reactivateBody": "They count towards your plan's staff limit again. Send a new invite so they can sign in.",
     "inviteMessage": "Join {{business}} on Vyapora. Install the app, sign in, choose \"Join with an invite code\" and enter {{code}}. The code works once and expires in 7 days."
+  },
+  "clock": {
+    "clockIn": "Clock in",
+    "clockOut": "Clock out",
+    "in": "Clock-in",
+    "out": "Clock-out",
+    "locating": "Finding your location…",
+    "locationDenied": "Location is turned off for Vyapora. Your owner uses it to confirm you are at the shop.",
+    "locationFailed": "We couldn't find your location. Step outside or near a window and try again.",
+    "openSettings": "Open settings",
+    "tryAgain": "Try again",
+    "withoutLocation": "Continue without location",
+    "atShop": "You are at the shop.",
+    "warning": {
+      "no_shop_location": "Your owner hasn't set the shop location yet, so your location can't be checked.",
+      "no_location": "No location will be saved with this punch. Your owner will see this.",
+      "outside_geofence": "You are about {{distance}} m from the shop. You can still clock in; your owner will see this.",
+      "low_accuracy": "Your location is not very accurate right now. You can still clock in.",
+      "mock_location": "A fake-location app seems to be on. Your owner will see this."
+    },
+    "takeSelfie": "Take selfie and clock",
+    "withoutPhoto": "Clock without photo",
+    "cameraNeeded": "A quick selfie shows your owner it's really you.",
+    "allowCamera": "Allow camera",
+    "capture": "Take photo",
+    "cameraDenied": "The camera is turned off for Vyapora. You can turn it on in settings, or clock without a photo.",
+    "saving": "Saving…",
+    "doneIn": "Clocked in at {{time}}",
+    "doneOut": "Clocked out at {{time}}",
+    "doneHint": "Saved on your phone. It will reach your owner as soon as you are online.",
+    "lastIn": "Clocked in at {{time}}",
+    "lastOut": "Clocked out at {{time}}",
+    "waiting_one": "{{count}} punch waiting for internet",
+    "waiting_other": "{{count}} punches waiting for internet",
+    "failed": "{{kind}} at {{time}} was not accepted:",
+    "dismiss": "OK, remove it",
+    "myAttendance": "My attendance",
+    "myLeave": "My leave"
+  },
+  "attendance": {
+    "mine": "My attendance",
+    "noDays": "Nothing for this month yet.",
+    "lateBy": "{{minutes}} min late",
+    "status": {
+      "present": "Present",
+      "half_day": "Half day",
+      "absent": "Absent",
+      "leave": "On leave",
+      "holiday": "Holiday",
+      "weekly_off": "Weekly off",
+      "in": "In",
+      "out": "Out",
+      "not_in_yet": "Not in yet"
+    }
   }
 }

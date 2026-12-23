@@ -1,6 +1,7 @@
 import { modulesForRole } from '@vyapora/modules';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { WorkerHome } from '@/attendance/worker-home';
 import { BusinessSwitcher } from '@/business/business-switcher';
 import { ModuleCard } from '@/business/module-card';
 import { useActiveBusiness } from '@/business/use-active-business';
@@ -13,15 +14,21 @@ import { spacing } from '@/theme/tokens';
 export default function Home() {
   const { t } = useTranslation();
   const active = useActiveBusiness();
-  const modules = modulesForRole(useEnabledModules(active?.id ?? null), active?.role ?? 'staff');
+  const enabled = useEnabledModules(active?.id ?? null);
+  const role = active?.role ?? 'staff';
+  const modules = modulesForRole(enabled, role);
+  const canClock = !!active?.staffId && enabled.some((m) => m.key === 'attendance');
   return (
     <Screen>
-      <BusinessSwitcher />
-      <View style={{ gap: spacing.sm }}>
-        {modules.map((m) => (
-          <ModuleCard key={m.key} module={m} />
-        ))}
-      </View>
+      {/* Anyone with a staff record (workers, and managers or owners who also work shifts) gets the clock. */}
+      {canClock ? <WorkerHome /> : <BusinessSwitcher />}
+      {role !== 'staff' ? (
+        <View style={{ gap: spacing.sm }}>
+          {modules.map((m) => (
+            <ModuleCard key={m.key} module={m} />
+          ))}
+        </View>
+      ) : null}
       <Button variant="link" label={t('auth.signOut')} onPress={() => supabase.auth.signOut()} />
     </Screen>
   );
