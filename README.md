@@ -51,6 +51,23 @@ On the Android emulator the host machine is `10.0.2.2`, so the local URL is `htt
 
 Sign in with any email; read the code in Mailpit.
 
+### Cloud backend and installable Android app (no Docker)
+
+```sh
+pnpm exec supabase login
+pnpm exec supabase link --project-ref <20-letter project ref>
+pnpm exec supabase db push --remote   # without --remote this CLI targets the local stack
+```
+
+In the Supabase dashboard, connect a custom SMTP sender (needed to edit email templates), then set the **Confirm signup** and **Magic Link** templates to `supabase/templates/magic_link.html` and the email OTP length to 6.
+
+The app's Supabase URL and publishable key are stored as EAS environment variables (`preview` and `production`). Build an installable APK with:
+
+```sh
+cd apps/mobile
+npx eas-cli@latest build --profile preview --platform android
+```
+
 ### Google sign-in (optional)
 
 Needs a development build (not Expo Go) and OAuth client IDs from Google Cloud:
