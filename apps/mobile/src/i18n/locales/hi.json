@@ -171,6 +171,10 @@
     "joinDate": "जॉइनिंग तारीख (YYYY-MM-DD)",
     "shift": "शिफ़्ट",
     "paySection": "वेतन",
+    "payFrom": "नई तनख्वाह कब से लागू",
+    "payFromThis": "इस महीने से ({{month}})",
+    "payFromLast": "पिछले महीने से ({{month}})",
+    "payFromHint": "पहले के महीनों में पुरानी तनख्वाह ही रहेगी।",
     "payType": {
       "monthly": "मासिक वेतन",
       "daily": "दैनिक मज़दूरी",

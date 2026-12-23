@@ -171,6 +171,10 @@
     "joinDate": "रुजू तारीख (YYYY-MM-DD)",
     "shift": "शिफ्ट",
     "paySection": "पगार",
+    "payFrom": "नवीन पगार कधीपासून लागू",
+    "payFromThis": "या महिन्यापासून ({{month}})",
+    "payFromLast": "मागच्या महिन्यापासून ({{month}})",
+    "payFromHint": "आधीच्या महिन्यांना जुनाच पगार राहील.",
     "payType": {
       "monthly": "मासिक पगार",
       "daily": "रोजंदारी",

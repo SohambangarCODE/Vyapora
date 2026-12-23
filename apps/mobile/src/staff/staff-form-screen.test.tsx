@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { toLocalDateString } from '@vyapora/shared';
+import { addMonths, monthStart, toLocalDateString } from '@vyapora/shared';
 import { router } from 'expo-router';
 import { useActiveBusiness } from '@/business/use-active-business';
 import { i18n, initI18n } from '@/i18n';
@@ -66,5 +66,49 @@ describe('StaffFormScreen', () => {
     asRole('manager');
     await renderWithClient(<StaffFormScreen />);
     expect(screen.queryByTestId('staff-base-rate')).toBeNull();
+  });
+
+  describe('editing pay', () => {
+    const EXISTING = {
+      id: 's3', business_id: 'biz-1', name: 'Asha Patil', phone: null, designation: null, join_date: '2025-06-15',
+      active: true, left_on: null, user_id: null, shift_id: 'shift-1',
+      shift: { id: 'shift-1', name: 'General', start_time: '09:00:00', end_time: '18:00:00' },
+      staff_pay: { pay_type: 'monthly', base_rate: 15000, ot_rate: null, commission_pct: null },
+      memberships: [], invites: [],
+    };
+    const thisMonth = monthStart(toLocalDateString());
+
+    beforeEach(() => {
+      asRole('owner');
+      rpc.mockResolvedValue({ data: null, error: null });
+      fakeTables(supabase.from as jest.Mock, { shifts: SHIFTS, staff: EXISTING });
+    });
+
+    it('changing the pay asks from which month it applies and sends that month', async () => {
+      await renderWithClient(<StaffFormScreen staffId="s3" />);
+      await waitFor(() => expect(screen.getByTestId('staff-base-rate').props.value).toBe('15000'));
+      expect(screen.queryByTestId('pay-from-last')).toBeNull();
+      await fireEvent.changeText(screen.getByTestId('staff-base-rate'), '18000');
+      expect(screen.getByText(i18n.t('staff.payFrom'))).toBeTruthy();
+      await fireEvent.press(screen.getByTestId('pay-from-last'));
+      await fireEvent.press(screen.getByTestId('save-staff'));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith(
+          'update_staff',
+          expect.objectContaining({ p_staff_id: 's3', p_base_rate: 18000, p_pay_from: addMonths(thisMonth, -1) }),
+        ),
+      );
+    });
+
+    it('without a pay change no month is asked and none is sent', async () => {
+      await renderWithClient(<StaffFormScreen staffId="s3" />);
+      await waitFor(() => expect(screen.getByTestId('staff-base-rate').props.value).toBe('15000'));
+      await fireEvent.changeText(screen.getByTestId('staff-phone'), '98765 43210');
+      expect(screen.queryByTestId('pay-from-this')).toBeNull();
+      await fireEvent.press(screen.getByTestId('save-staff'));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith('update_staff', expect.objectContaining({ p_phone: '98765 43210', p_pay_from: null })),
+      );
+    });
   });
 });

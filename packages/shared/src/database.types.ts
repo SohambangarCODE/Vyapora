@@ -1355,6 +1355,55 @@ export type Database = {
           },
         ];
       };
+      staff_pay_history: {
+        Row: {
+          base_rate: number;
+          business_id: string;
+          commission_pct: number | null;
+          created_at: string;
+          effective_from: string;
+          ot_rate: number | null;
+          pay_type: Database['public']['Enums']['pay_type'];
+          staff_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          base_rate: number;
+          business_id: string;
+          commission_pct?: number | null;
+          created_at?: string;
+          effective_from: string;
+          ot_rate?: number | null;
+          pay_type: Database['public']['Enums']['pay_type'];
+          staff_id: string;
+        };
+        Update: {
+          base_rate?: number;
+          business_id?: string;
+          commission_pct?: number | null;
+          created_at?: string;
+          effective_from?: string;
+          ot_rate?: number | null;
+          pay_type?: Database['public']['Enums']['pay_type'];
+          staff_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_pay_history_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_pay_history_staff_id_fkey';
+            columns: ['staff_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1791,6 +1840,7 @@ export type Database = {
           p_join_date?: string;
           p_name: string;
           p_ot_rate?: number;
+          p_pay_from?: string;
           p_pay_type?: Database['public']['Enums']['pay_type'];
           p_phone?: string;
           p_shift_id?: string;

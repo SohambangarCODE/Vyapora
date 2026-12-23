@@ -135,9 +135,14 @@ export function useCreateStaff(businessId: string) {
 
 export function useUpdateStaff(staffId: string) {
   const invalidate = useInvalidateStaff();
-  return useMutation<void, Error, StaffFormInput>({
-    mutationFn: async (v) => {
-      const { error } = await supabase.rpc('update_staff', { p_staff_id: staffId, ...staffArgs(v) });
+  /** `payFrom`: first day of the month a pay change applies from (null when pay is unchanged). */
+  return useMutation<void, Error, StaffFormInput & { payFrom?: string | null }>({
+    mutationFn: async ({ payFrom, ...v }) => {
+      const { error } = await supabase.rpc('update_staff', {
+        p_staff_id: staffId,
+        ...staffArgs(v),
+        p_pay_from: (payFrom ?? null) as string,
+      });
       raise(error);
     },
     onSettled: invalidate,

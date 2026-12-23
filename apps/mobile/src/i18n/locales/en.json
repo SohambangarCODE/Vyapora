@@ -171,6 +171,10 @@
     "joinDate": "Joining date (YYYY-MM-DD)",
     "shift": "Shift",
     "paySection": "Pay",
+    "payFrom": "New pay applies from",
+    "payFromThis": "This month ({{month}})",
+    "payFromLast": "Last month ({{month}})",
+    "payFromHint": "Earlier months keep the old pay.",
     "payType": {
       "monthly": "Monthly salary",
       "daily": "Daily wage",
