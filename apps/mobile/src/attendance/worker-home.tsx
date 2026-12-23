@@ -62,7 +62,7 @@ export function WorkerHome() {
       <Button
         variant="secondary"
         label={t('clock.myLeave')}
-        onPress={() => router.push('/m/leave')}
+        onPress={() => router.push('/m/leave/mine')}
       />
     </View>
   );

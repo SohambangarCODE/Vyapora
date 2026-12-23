@@ -52,7 +52,8 @@
         {
           "locationWhenInUsePermission": "Vyapora checks your location when you clock in or out, so your employer knows you are at work. It is never tracked in the background."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,

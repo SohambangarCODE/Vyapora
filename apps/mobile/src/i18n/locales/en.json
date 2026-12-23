@@ -334,5 +334,50 @@
     "timesInvalid": "Enter times as HH:MM, with the end after the start",
     "minutesInvalid": "Grace can be up to 120 minutes and break up to 240",
     "dayInvalid": "Full day must be 1–1440 minutes and more than a half day"
+  },
+  "leave": {
+    "apply": "Apply for leave",
+    "applyTitle": "Apply for leave",
+    "type": "Leave type",
+    "unpaid": "unpaid",
+    "pickType": "Choose a leave type",
+    "from": "From",
+    "to": "To",
+    "reason": "Reason (optional)",
+    "send": "Send request",
+    "dayCount_one": "{{count}} working day",
+    "dayCount_other": "{{count}} working days",
+    "balances": "Balance this year",
+    "balance": "{{left}} of {{quota}} days left",
+    "usedOnly": "{{used}} days taken",
+    "requests": "My requests",
+    "noRequests": "No leave requests yet.",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Not approved",
+      "cancelled": "Cancelled"
+    },
+    "ownerNote": "Note: {{note}}",
+    "cancelRequest": "Cancel request",
+    "cancelTitle": "Cancel this leave request?",
+    "pending": "Waiting",
+    "decided": "Decided",
+    "nothingPending": "No requests waiting.",
+    "ownRequest": "Your own request — the owner decides it.",
+    "rejectTitle": "Don't approve {{name}}'s leave"
+  },
+  "holidays": {
+    "title": "Holidays",
+    "hint": "Holidays in {{year}}. Nobody is marked absent on these days.",
+    "empty": "No holidays added yet.",
+    "add": "Add holiday",
+    "date": "Date",
+    "name": "Name (e.g. Diwali)",
+    "remove": "Remove",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "Staff who didn't come that day will be marked absent instead.",
+    "invalid": "Pick a date and enter a name (up to 60 characters).",
+    "duplicate": "There is already a holiday on that date."
   }
 }
