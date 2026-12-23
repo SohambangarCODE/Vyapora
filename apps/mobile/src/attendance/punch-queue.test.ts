@@ -16,6 +16,7 @@ const samplePunch = (over: Partial<QueuedPunch> = {}): QueuedPunch => ({
   status: 'pending',
   attempts: 0,
   lastError: null,
+  userId: 'user-1',
   ...over,
 });
 

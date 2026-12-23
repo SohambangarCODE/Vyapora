@@ -4,16 +4,21 @@ import { File } from 'expo-file-system';
 import * as Network from 'expo-network';
 import { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
+import { useSession } from '@/auth/session-provider';
 import { supabase } from '@/lib/supabase';
 import { usePunchQueue, type QueuedPunch } from './punch-queue';
 import { syncPunches, type SyncDeps } from './sync-punches';
 
 type RecordPunchArgs = Database['public']['Functions']['record_punch']['Args'];
 
+/** A punch not sent within a minute of the tap (failed tries, app killed) keeps the tapped time. */
+const LATE_MS = 60_000;
+
 /** Real implementations: Supabase Storage for selfies, the record_punch RPC, local files. */
-export function makeSyncDeps(): SyncDeps {
+export function makeSyncDeps(userId: string): SyncDeps {
   const queue = usePunchQueue.getState;
   return {
+    userId,
     list: () => queue().punches,
     update: (id, patch) => queue().update(id, patch),
     remove: (id) => queue().remove(id),
@@ -23,11 +28,12 @@ export function makeSyncDeps(): SyncDeps {
         bytes = await new File(uri).arrayBuffer();
       } catch {
         // The photo is gone from the device; record the punch without it.
-        return { error: { message: 'selfie file missing', statusCode: 'local' } };
+        return { error: { message: 'selfie file missing', missingFile: true } };
       }
       const { error } = await supabase.storage.from('selfies').upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
       if (!error) return { error: null };
-      return { error: { message: error.message, statusCode: (error as { statusCode?: string }).statusCode } };
+      const status = (error as { status?: number }).status;
+      return { error: { message: error.message, status: typeof status === 'number' && status > 0 ? status : undefined } };
     },
     recordPunch: async (p: QueuedPunch, selfiePath) => {
       // Location and selfie may be absent; the function accepts nulls even though the generated types don't say so.
@@ -40,7 +46,8 @@ export function makeSyncDeps(): SyncDeps {
         p_lng: p.lng,
         p_accuracy_m: p.accuracyM,
         p_mocked: p.mocked,
-        p_offline: p.offline,
+        // The server trusts the device time only for offline punches; one that arrives late counts as offline.
+        p_offline: p.offline || p.attempts > 0 || Date.now() - Date.parse(p.deviceTime) > LATE_MS,
         p_selfie_path: selfiePath,
       } as unknown as RecordPunchArgs;
       const { error } = await supabase.rpc('record_punch', args);
@@ -59,12 +66,14 @@ export function makeSyncDeps(): SyncDeps {
  */
 export function usePunchSync(businessId?: string | null) {
   const queryClient = useQueryClient();
-  const punches = usePunchQueue((s) => s.punches);
+  const userId = useSession().session?.user.id;
+  const punches = usePunchQueue((s) => s.punches).filter((p) => p.userId === userId);
 
   const syncNow = useCallback(async () => {
-    const result = await syncPunches(makeSyncDeps());
+    if (!userId) return;
+    const result = await syncPunches(makeSyncDeps(userId));
     if (result.synced > 0) await queryClient.invalidateQueries({ queryKey: ['attendance'] });
-  }, [queryClient]);
+  }, [queryClient, userId]);
 
   useEffect(() => {
     void syncNow();
@@ -87,7 +96,7 @@ export function usePunchSync(businessId?: string | null) {
     syncNow,
     /** Removes a refused punch from the device after the worker has seen why. */
     dismiss: (p: QueuedPunch) => {
-      if (p.selfieUri) void makeSyncDeps().deleteFile(p.selfieUri).catch(() => undefined);
+      if (p.selfieUri && userId) void makeSyncDeps(userId).deleteFile(p.selfieUri).catch(() => undefined);
       usePunchQueue.getState().remove(p.clientUuid);
     },
   };

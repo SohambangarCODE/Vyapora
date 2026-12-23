@@ -4,7 +4,7 @@ import { selfiePathFor, syncPunches, type SyncDeps } from './sync-punches';
 const punch = (over: Partial<QueuedPunch> = {}): QueuedPunch => ({
   clientUuid: 'p1', businessId: 'biz-1', staffId: 'staff-1', kind: 'in', deviceTime: '2026-12-23T03:30:00.000Z',
   lat: 18.5204, lng: 73.8567, accuracyM: 12, mocked: false, offline: true, selfieUri: 'file:///p1.jpg',
-  selfieUploaded: false, status: 'pending', attempts: 0, lastError: null, ...over,
+  selfieUploaded: false, status: 'pending', attempts: 0, lastError: null, userId: 'user-1', ...over,
 });
 
 function setup(punches: QueuedPunch[], over: Partial<SyncDeps> = {}) {
@@ -12,6 +12,7 @@ function setup(punches: QueuedPunch[], over: Partial<SyncDeps> = {}) {
   const store = createPunchQueueStore();
   for (const p of punches) store.getState().add(p);
   const deps: SyncDeps = {
+    userId: 'user-1',
     list: () => store.getState().punches,
     update: store.getState().update,
     remove: store.getState().remove,
@@ -73,7 +74,7 @@ describe('syncPunches', () => {
 
   it('an "already exists" upload error counts as uploaded', async () => {
     const { store, deps } = setup([punch()], {
-      uploadSelfie: jest.fn().mockResolvedValue({ error: { message: 'The resource already exists', statusCode: '409' } }),
+      uploadSelfie: jest.fn().mockResolvedValue({ error: { message: 'The resource already exists', status: 409 } }),
     });
     await syncPunches(deps);
     expect(deps.recordPunch).toHaveBeenCalledWith(expect.anything(), 'biz-1/staff-1/p1.jpg');
@@ -82,7 +83,7 @@ describe('syncPunches', () => {
 
   it('a refused selfie upload still records the punch, without the photo', async () => {
     const { store, deps } = setup([punch()], {
-      uploadSelfie: jest.fn().mockResolvedValue({ error: { message: 'new row violates row-level security policy', statusCode: '403' } }),
+      uploadSelfie: jest.fn().mockResolvedValue({ error: { message: 'new row violates row-level security policy', status: 403 } }),
     });
     await syncPunches(deps);
     expect(deps.recordPunch).toHaveBeenCalledWith(expect.anything(), null);
@@ -114,5 +115,32 @@ describe('syncPunches', () => {
 
   it('builds the storage path from business, staff and client id', () => {
     expect(selfiePathFor(punch())).toBe('biz-1/staff-1/p1.jpg');
+  });
+
+  it.each([
+    ['a server error', { message: 'Internal Server Error', status: 500 }],
+    ['rate limiting', { message: 'Too Many Requests', status: 429 }],
+    ['an expired token', { message: 'jwt expired', status: 403 }],
+    ['an invalid token', { message: 'Invalid JWT', status: 400 }],
+  ])('after %s the photo is kept and the punch retried later', async (_label, uploadError) => {
+    const { store, deps } = setup([punch()], { uploadSelfie: jest.fn().mockResolvedValue({ error: uploadError }) });
+    await syncPunches(deps);
+    expect(deps.recordPunch).not.toHaveBeenCalled();
+    expect(deps.deleteFile).not.toHaveBeenCalled();
+    expect(store.getState().punches).toEqual([punch({ attempts: 1 })]);
+  });
+
+  it('a photo file missing from the phone records the punch without it', async () => {
+    const { store, deps } = setup([punch()], { uploadSelfie: jest.fn().mockResolvedValue({ error: { message: 'selfie file missing', missingFile: true } }) });
+    await syncPunches(deps);
+    expect(deps.recordPunch).toHaveBeenCalledWith(expect.anything(), null);
+    expect(store.getState().punches).toEqual([]);
+  });
+
+  it("only the signed-in person's punches are sent", async () => {
+    const { store, deps } = setup([punch(), punch({ clientUuid: 'theirs', userId: 'user-2' })]);
+    expect(await syncPunches(deps)).toEqual({ synced: 1, failed: 0 });
+    expect((deps.recordPunch as jest.Mock).mock.calls.map((c) => (c[0] as QueuedPunch).clientUuid)).toEqual(['p1']);
+    expect(store.getState().punches.map((p) => p.clientUuid)).toEqual(['theirs']);
   });
 });

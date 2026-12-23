@@ -9,6 +9,7 @@ import { getPosition } from './get-position';
 import { usePunchQueue } from './punch-queue';
 import { saveSelfie } from './save-selfie';
 
+jest.mock('@/auth/session-provider', () => ({ useSession: () => ({ session: { user: { id: 'user-1' } }, loading: false }) }));
 jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn(), rpc: jest.fn() } }));
 jest.mock('@/business/use-active-business', () => ({ useActiveBusiness: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), replace: jest.fn() } }));
@@ -99,6 +100,7 @@ describe('ClockScreen', () => {
     expect(usePunchQueue.getState().punches[0]).toEqual(
       expect.objectContaining({
         clientUuid: 'uuid-1',
+        userId: 'user-1',
         businessId: 'biz-1',
         staffId: 'staff-1',
         kind: 'in',

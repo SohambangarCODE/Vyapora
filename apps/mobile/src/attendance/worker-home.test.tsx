@@ -7,6 +7,7 @@ import { renderWithClient } from '@/test-utils/render';
 import { usePunchQueue, type QueuedPunch } from './punch-queue';
 import { WorkerHome } from './worker-home';
 
+jest.mock('@/auth/session-provider', () => ({ useSession: () => ({ session: { user: { id: 'user-1' } }, loading: false }) }));
 jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn(), rpc: jest.fn() } }));
 jest.mock('@/business/use-active-business', () => ({ useActiveBusiness: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
@@ -37,7 +38,7 @@ const queued = (over: Partial<QueuedPunch>): QueuedPunch => ({
   selfieUploaded: false,
   status: 'pending',
   attempts: 0,
-  lastError: null,
+  lastError: null, userId: 'user-1',
   ...over,
 });
 

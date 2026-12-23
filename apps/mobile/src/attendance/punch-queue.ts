@@ -24,6 +24,8 @@ export interface QueuedPunch {
   attempts: number;
   /** i18n key explaining why a failed punch was refused. */
   lastError: string | null;
+  /** Who punched. Only that person's session may send it (a shared phone must not mix workers up). */
+  userId: string;
 }
 
 interface PunchQueueState {

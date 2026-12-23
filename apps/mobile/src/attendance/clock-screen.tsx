@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
+import { useSession } from '@/auth/session-provider';
 import { useActiveBusiness } from '@/business/use-active-business';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
@@ -29,6 +30,7 @@ type Fix = Extract<PositionResult, { ok: true }>;
 export function ClockScreen({ kind }: { kind: 'in' | 'out' }) {
   const { t } = useTranslation();
   const active = useActiveBusiness();
+  const userId = useSession().session?.user.id;
   const details = useBusinessDetails(active?.id);
   const { syncNow } = usePunchSync(active?.id);
   const [step, setStep] = useState<Step>('locating');
@@ -64,7 +66,7 @@ export function ClockScreen({ kind }: { kind: 'in' | 'out' }) {
   const distance = shop && fix ? Math.round(distanceM(shop, fix)) : 0;
 
   const punch = async (photoUri: string | null) => {
-    if (!active?.id || !active.staffId) return;
+    if (!active?.id || !active.staffId || !userId) return;
     setStep('saving');
     const clientUuid = randomUUID();
     const now = new Date();
@@ -85,6 +87,7 @@ export function ClockScreen({ kind }: { kind: 'in' | 'out' }) {
     }
     usePunchQueue.getState().add({
       clientUuid,
+      userId,
       businessId: active.id,
       staffId: active.staffId,
       kind,
