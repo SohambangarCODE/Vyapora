@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  allocateAdvance,
   computePayroll,
   computePayslip,
   totals,
@@ -357,5 +358,55 @@ describe('computePayroll', () => {
       ['s1', 31000],
       ['s2', 15500],
     ]);
+  });
+});
+
+describe('which advance a recovery comes from', () => {
+  const manual = advance({
+    id: 'm',
+    givenOn: '2026-01-01',
+    outstanding: 5000,
+    recoveryMode: 'manual',
+  });
+  const full = advance({ id: 'f', givenOn: '2026-01-20', outstanding: 1000 });
+  const later = advance({
+    id: 'l',
+    givenOn: '2026-01-15',
+    outstanding: 2000,
+    startMonth: '2026-02-01',
+  });
+  const inst = advance({
+    id: 'i',
+    givenOn: '2026-01-02',
+    outstanding: 3000,
+    recoveryMode: 'instalment',
+    instalmentAmount: 500,
+  });
+
+  it("the engine's advance line names each advance it recovers, and only what each is due", () => {
+    const p = slip(staff({ advances: [manual, inst, later, full] }));
+    const adv = p.lines.find((l) => l.code === 'advance')!;
+    expect(adv.amount).toBe(1500);
+    expect(adv.allocations).toEqual([
+      { advanceId: 'i', amount: 500 },
+      { advanceId: 'f', amount: 1000 },
+    ]);
+  });
+
+  it('a hand-entered amount covers what is due first, then the oldest advance; less than due takes the oldest due first', () => {
+    const all = [manual, inst, later, full];
+    expect(allocateAdvance(2500, all, MONTH)).toEqual([
+      // Listed oldest advance first: 1000 extra from the manual one, plus each due amount.
+      { advanceId: 'm', amount: 1000 },
+      { advanceId: 'i', amount: 500 },
+      { advanceId: 'f', amount: 1000 },
+    ]);
+    expect(allocateAdvance(700, all, MONTH)).toEqual([
+      { advanceId: 'i', amount: 500 },
+      { advanceId: 'f', amount: 200 },
+    ]);
+    expect(allocateAdvance(0, all, MONTH)).toEqual([]);
+    // Never more than an advance still owes.
+    expect(allocateAdvance(99999, [full], MONTH)).toEqual([{ advanceId: 'f', amount: 1000 }]);
   });
 });

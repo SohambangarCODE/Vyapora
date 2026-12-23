@@ -212,7 +212,17 @@ describe('payroll runs', () => {
     await expect(attempt(body([base], other[0]))).rejects.toThrow(/NOT_ALLOWED/);
     await expect(attempt(body([base]), 'not-the-fingerprint')).rejects.toThrow(/PAYROLL_STALE/);
     await expect(
-      attempt(body([base, { code: 'advance', amount: 100, note: null }])),
+      attempt(
+        body([
+          base,
+          {
+            code: 'advance',
+            amount: 100,
+            note: null,
+            allocations: [{ advanceId: i.staff[0]!.advances[0]!.id, amount: 100 }],
+          },
+        ]),
+      ),
     ).resolves.toBeTruthy();
   });
 

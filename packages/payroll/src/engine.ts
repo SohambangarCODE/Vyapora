@@ -54,6 +54,13 @@ export interface PayLine {
   note: string | null;
   /** Changed by hand on the draft. */
   edited?: boolean;
+  /** Advance line only: which advance each part is recovered from (they add up to `amount`). */
+  allocations?: AdvanceAllocation[];
+}
+
+export interface AdvanceAllocation {
+  advanceId: string;
+  amount: number;
 }
 
 export interface DaySummary {
@@ -137,16 +144,42 @@ function basePaise(
   return Math.round((rate * Math.min(halves, 2 * periodDays)) / (2 * periodDays));
 }
 
+/** What one advance is due this month under its own plan, in paise. */
+function duePaise(a: OpenAdvance, month: string): number {
+  if (a.startMonth > month) return 0;
+  const owed = toPaise(a.outstanding);
+  if (a.recoveryMode === 'full') return owed;
+  if (a.recoveryMode === 'instalment') return Math.min(toPaise(a.instalmentAmount ?? 0), owed);
+  return 0;
+}
+
 function advanceDuePaise(advances: OpenAdvance[], month: string): number {
-  let due = 0;
-  for (const a of advances) {
-    if (a.startMonth > month) continue;
-    const owed = toPaise(a.outstanding);
-    if (a.recoveryMode === 'full') due += owed;
-    else if (a.recoveryMode === 'instalment')
-      due += Math.min(toPaise(a.instalmentAmount ?? 0), owed);
-  }
-  return due;
+  return advances.reduce((sum, a) => sum + duePaise(a, month), 0);
+}
+
+/**
+ * Splits a recovery of `amount` across the person's open advances (oldest first, as listed): first what
+ * each advance is due this month under its own plan, then anything extra from the oldest that still
+ * owes money (manual and not-yet-started ones included, since the owner chose to take more).
+ */
+export function allocateAdvance(
+  amount: number,
+  advances: OpenAdvance[],
+  month: string,
+): AdvanceAllocation[] {
+  let left = toPaise(amount);
+  const taken = new Map<string, number>();
+  const take = (a: OpenAdvance, cap: number) => {
+    const t = Math.min(left, cap - (taken.get(a.id) ?? 0));
+    if (t <= 0) return;
+    taken.set(a.id, (taken.get(a.id) ?? 0) + t);
+    left -= t;
+  };
+  for (const a of advances) take(a, duePaise(a, month));
+  for (const a of advances) take(a, toPaise(a.outstanding));
+  return advances
+    .filter((a) => (taken.get(a.id) ?? 0) > 0)
+    .map((a) => ({ advanceId: a.id, amount: fromPaise(taken.get(a.id)!) }));
 }
 
 export function totals(lines: PayLine[]): { gross: number; deductions: number; net: number } {
@@ -190,7 +223,16 @@ export function computePayslip(
 
   const lines: PayLine[] = paise
     .filter(([code, p]) => code === 'base' || p > 0)
-    .map(([code, p, note]) => ({ code, amount: fromPaise(p), note }));
+    .map(([code, p, note]) =>
+      code === 'advance'
+        ? {
+            code,
+            amount: fromPaise(p),
+            note,
+            allocations: allocateAdvance(fromPaise(p), input.advances, month),
+          }
+        : { code, amount: fromPaise(p), note },
+    );
   return {
     staffId: input.staffId,
     name: input.name,

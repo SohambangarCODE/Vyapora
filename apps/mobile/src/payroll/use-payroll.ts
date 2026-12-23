@@ -1,4 +1,5 @@
 import {
+  allocateAdvance,
   computePayroll,
   type DaySummary,
   type PayLine,
@@ -193,9 +194,17 @@ export function useSaveEditedPayslip(businessId: string, month: string) {
     }) => {
       const inputs = await fetchInputs(businessId, month);
       if (inputs.fingerprint !== run.fingerprint) throw new Error('PAYROLL_STALE');
+      // A hand-set advance amount is split across the person's advances: what each is due first,
+      // then the oldest. The server records recoveries by advance from this split.
+      const advances = inputs.staff.find((x) => x.staffId === staffId)?.advances ?? [];
+      const edited = lines.map((l) =>
+        l.code === 'advance'
+          ? { ...l, allocations: allocateAdvance(l.amount, advances, month) }
+          : l,
+      );
       const payslips = run.payslips.map((p) => ({
         staffId: p.staff_id,
-        lines: p.staff_id === staffId ? lines : p.breakdown.lines,
+        lines: p.staff_id === staffId ? edited : p.breakdown.lines,
         days: p.breakdown.days,
       }));
       return saveDraft(businessId, month, payslips, inputs.fingerprint);
