@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { toLocalDateString } from '@vyapora/shared';
 import { useActiveBusiness } from '@/business/use-active-business';
 import { i18n, initI18n } from '@/i18n';
@@ -6,8 +6,12 @@ import { supabase } from '@/lib/supabase';
 import { renderWithClient } from '@/test-utils/render';
 import { usePunchQueue, type QueuedPunch } from './punch-queue';
 import { WorkerHome } from './worker-home';
+import { fakeTables } from '@/test-utils/supabase-mock';
+import { router } from 'expo-router';
 
-jest.mock('@/auth/session-provider', () => ({ useSession: () => ({ session: { user: { id: 'user-1' } }, loading: false }) }));
+jest.mock('@/auth/session-provider', () => ({
+  useSession: () => ({ session: { user: { id: 'user-1' } }, loading: false }),
+}));
 jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn(), rpc: jest.fn() } }));
 jest.mock('@/business/use-active-business', () => ({ useActiveBusiness: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
@@ -38,7 +42,8 @@ const queued = (over: Partial<QueuedPunch>): QueuedPunch => ({
   selfieUploaded: false,
   status: 'pending',
   attempts: 0,
-  lastError: null, userId: 'user-1',
+  lastError: null,
+  userId: 'user-1',
   ...over,
 });
 
@@ -101,9 +106,35 @@ describe('WorkerHome', () => {
 
   it("also shows a refused punch from a business they've been removed from", async () => {
     usePunchQueue.setState({
-      punches: [queued({ clientUuid: 'gone', businessId: 'old-shop', status: 'failed', lastError: 'errors.notAStaffMember' })],
+      punches: [
+        queued({
+          clientUuid: 'gone',
+          businessId: 'old-shop',
+          status: 'failed',
+          lastError: 'errors.notAStaffMember',
+        }),
+      ],
     });
     await renderWithClient(<WorkerHome />);
     expect(await screen.findByTestId('dismiss-failed-gone')).toBeTruthy();
+  });
+
+  it('worker home shows My salary only when payroll is on', async () => {
+    fakeTables(supabase.from as jest.Mock, { business_modules: [{ module_key: 'attendance' }] });
+    const view = await renderWithClient(<WorkerHome />);
+    await screen.findByTestId('clock-button');
+    expect(screen.queryByTestId('my-salary')).toBeNull();
+    view.unmount();
+
+    fakeTables(supabase.from as jest.Mock, {
+      business_modules: [
+        { module_key: 'attendance' },
+        { module_key: 'staff' },
+        { module_key: 'payroll' },
+      ],
+    });
+    await renderWithClient(<WorkerHome />);
+    await fireEvent.press(await screen.findByTestId('my-salary'));
+    expect(router.push).toHaveBeenCalledWith('/m/payroll/mine');
   });
 });

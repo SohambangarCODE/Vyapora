@@ -17,7 +17,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Database tests here run on PGlite with a stub of Supabase's auth schema and roles.
-      - run: pnpm turbo run typecheck lint test
+      # One task at a time: running the mobile Jest suite beside typecheck, lint and the PGlite suite
+      # overloads the runner and an app test file occasionally fails to start.
+      - run: pnpm turbo run typecheck lint test --concurrency=1
 
   supabase:
     name: Database tests on a real Supabase stack
@@ -30,15 +32,22 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The npm "supabase" package is only a wrapper that needs a per-platform binary; on the Linux
+      # runner its command was not linked, so install the CLI itself with Supabase's own action.
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0 # same as the "supabase" devDependency in package.json
       - name: Start Supabase Postgres and apply migrations
-        run: pnpm exec supabase db start
-      - run: pnpm exec supabase db lint --level error
+        run: supabase db start
+      - run: supabase db lint --level error
       - name: Run the database test suite against real Supabase
         env:
           DB_TEST_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: pnpm --filter @vyapora/db test
       - name: Generate database types
-        run: pnpm db:types
+        run: |
+          supabase gen types typescript --local > packages/shared/src/database.types.ts
+          pnpm exec prettier --write packages/shared/src/database.types.ts
       - name: Upload generated database types
         uses: actions/upload-artifact@v4
         with:

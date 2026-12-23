@@ -13,6 +13,17 @@ const CODES: [code: string, key: string][] = [
   ['LEAVE_OVERLAP', 'errors.leaveOverlap'],
   ['LEAVE_INVALID_RANGE', 'errors.leaveInvalidRange'],
   ['LEAVE_NOT_PENDING', 'errors.leaveNotPending'],
+  ['PAYROLL_MONTH_NOT_OVER', 'errors.payrollMonthNotOver'],
+  ['PAYROLL_NOT_FINALIZED', 'errors.payrollNotFinalized'],
+  ['PAYROLL_FINALIZED', 'errors.payrollFinalized'],
+  ['PAYROLL_STALE', 'errors.payrollStale'],
+  ['PAYROLL_LOCKED', 'errors.payrollLocked'],
+  ['PAYSLIP_NEGATIVE', 'errors.payslipNegative'],
+  ['ADVANCE_RECOVERY_TOO_HIGH', 'errors.advanceRecoveryTooHigh'],
+  ['ADVANCE_HAS_RECOVERIES', 'errors.advanceHasRecoveries'],
+  ['REPAYMENT_TOO_HIGH', 'errors.repaymentTooHigh'],
+  ['INSTALMENT_REQUIRED', 'errors.instalmentRequired'],
+  ['PERIOD_DAYS_INVALID', 'errors.periodDaysInvalid'],
 ];
 
 /** Turn a Supabase/PostgREST/network error into an i18n key. Raw database text never reaches the user. */

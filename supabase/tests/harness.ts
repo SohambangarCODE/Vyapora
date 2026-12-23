@@ -34,7 +34,10 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 
 -- Supabase Storage, as far as our policies need it.
 create schema storage;
-create table storage.buckets (id text primary key, name text not null, public boolean not null default false);
+create table storage.buckets (
+  id text primary key, name text not null, public boolean not null default false,
+  file_size_limit bigint, allowed_mime_types text[]
+);
 create table storage.objects (
   id uuid primary key default gen_random_uuid(),
   bucket_id text references storage.buckets (id),
@@ -85,16 +88,21 @@ export async function createPgliteDb(opts: { legacyDefaultGrants?: boolean } = {
   const db = new PGlite();
   await db.exec(SUPABASE_STUB);
   if (opts.legacyDefaultGrants) {
-    await db.exec('alter default privileges in schema public grant all on tables to anon, authenticated;');
+    await db.exec(
+      'alter default privileges in schema public grant all on tables to anon, authenticated;',
+    );
   }
-  for (const file of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort()) {
+  for (const file of readdirSync(MIGRATIONS_DIR)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()) {
     await db.exec(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'));
   }
   return {
     driver: 'pglite',
     query: (sql, params) => db.query(sql, params),
     exec: (sql) => db.exec(sql),
-    transaction: (fn) => db.transaction((tx) => fn({ query: (q, p) => tx.query(q, p), exec: (q) => tx.exec(q) })),
+    transaction: (fn) =>
+      db.transaction((tx) => fn({ query: (q, p) => tx.query(q, p), exec: (q) => tx.exec(q) })),
   };
 }
 
@@ -136,7 +144,11 @@ export function createTestDb(): Promise<Db> {
 }
 
 /** Creates an auth user. Emails get a unique suffix so suites can rerun on a shared database. */
-export async function createUser(db: Db, email: string, meta: Record<string, unknown> = {}): Promise<string> {
+export async function createUser(
+  db: Db,
+  email: string,
+  meta: Record<string, unknown> = {},
+): Promise<string> {
   const unique = email.replace('@', `+${randomUUID().slice(0, 8)}@`);
   const res = await db.query<{ id: string }>(
     'insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), $1, $2) returning id',

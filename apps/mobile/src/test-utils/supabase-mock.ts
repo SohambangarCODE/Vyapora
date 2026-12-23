@@ -1,7 +1,24 @@
 /** Test helpers for faking the Supabase client's chained query builder. */
 type Result = { data: unknown; error: { message: string } | null };
 
-const CHAIN = ['select', 'eq', 'neq', 'in', 'is', 'gt', 'gte', 'lt', 'lte', 'order', 'limit', 'single', 'maybeSingle', 'insert', 'update', 'delete'];
+const CHAIN = [
+  'select',
+  'eq',
+  'neq',
+  'in',
+  'is',
+  'gt',
+  'gte',
+  'lt',
+  'lte',
+  'order',
+  'limit',
+  'single',
+  'maybeSingle',
+  'insert',
+  'update',
+  'delete',
+];
 
 /** A query builder whose every method chains, and which resolves to `result` when awaited. */
 export function fakeQuery(data: unknown, error: { message: string } | null = null) {
@@ -12,7 +29,7 @@ export function fakeQuery(data: unknown, error: { message: string } | null = nul
   return q;
 }
 
-/** Make `supabase.from(table)` resolve to the rows given per table. */
+/** Make `supabase.from(table)` resolve to the rows given per table (an explicit null stays null, as maybeSingle gives). */
 export function fakeTables(from: jest.Mock, tables: Record<string, unknown>) {
-  from.mockImplementation((table: string) => fakeQuery(tables[table] ?? []));
+  from.mockImplementation((table: string) => fakeQuery(table in tables ? tables[table] : []));
 }

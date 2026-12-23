@@ -1,8 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { PAY_TYPES, staffFormSchema, toLocalDateString, type StaffFormInput, type StaffFormValues } from '@vyapora/shared';
+import {
+  addMonths,
+  monthStart,
+  PAY_TYPES,
+  staffFormSchema,
+  toLocalDateString,
+  type StaffFormInput,
+  type StaffFormValues,
+} from '@vyapora/shared';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Controller, useForm, type FieldPath } from 'react-hook-form';
+import { Controller, useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { mapRpcError } from '@/business/map-rpc-error';
@@ -12,6 +20,7 @@ import { Button } from '@/components/button';
 import { ChipGroup } from '@/components/chip-group';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
+import { monthLabel } from '@/payroll/month-label';
 import { spacing } from '@/theme/tokens';
 import { useCreateStaff, useShifts, useStaff, useUpdateStaff } from './use-staff';
 
@@ -19,7 +28,7 @@ const str = (v: number | string | null | undefined) => (v === null || v === unde
 
 /** Add a staff member, or edit one when `staffId` is given. Pay fields are owner-only. */
 export function StaffFormScreen({ staffId }: { staffId?: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const active = useActiveBusiness();
   const isOwner = active?.role === 'owner';
   const shifts = useShifts(active?.id);
@@ -28,6 +37,8 @@ export function StaffFormScreen({ staffId }: { staffId?: string }) {
   const update = useUpdateStaff(staffId ?? '');
   const submitting = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  const thisMonth = monthStart(toLocalDateString());
+  const [payFrom, setPayFrom] = useState(thisMonth);
 
   const { control, handleSubmit, reset, formState } = useForm<StaffFormValues, unknown, StaffFormInput>({
     resolver: zodResolver(staffFormSchema),
@@ -38,6 +49,16 @@ export function StaffFormScreen({ staffId }: { staffId?: string }) {
   });
 
   const loaded = existing.data;
+  const pay = useWatch({ control, name: ['payType', 'baseRate', 'otRate', 'commissionPct'] });
+  const num = (v: unknown) => (v === '' || v === null || v === undefined ? null : Number(v));
+  // Editing someone whose pay was changed on this form: ask from which month the new pay applies.
+  const payChanged =
+    !!staffId &&
+    !!loaded &&
+    (pay[0] !== (loaded.staff_pay?.pay_type ?? 'monthly') ||
+      num(pay[1]) !== num(loaded.staff_pay?.base_rate) ||
+      num(pay[2]) !== num(loaded.staff_pay?.ot_rate) ||
+      num(pay[3]) !== num(loaded.staff_pay?.commission_pct));
   useEffect(() => {
     if (!loaded) return;
     reset({
@@ -58,7 +79,8 @@ export function StaffFormScreen({ staffId }: { staffId?: string }) {
     submitting.current = true;
     setError(null);
     const done = { onSettled: () => (submitting.current = false), onError: (e: Error) => setError(mapRpcError(e)) };
-    if (staffId) update.mutate(values, { ...done, onSuccess: () => router.back() });
+    if (staffId)
+      update.mutate({ ...values, payFrom: payChanged ? payFrom : null }, { ...done, onSuccess: () => router.back() });
     else create.mutate(values, { ...done, onSuccess: (id) => router.replace(`/m/staff/${id}`) });
   };
 
@@ -120,6 +142,24 @@ export function StaffFormScreen({ staffId }: { staffId?: string }) {
           {field('baseRate', t('staff.baseRate'), 'staff-base-rate', 'staff.rateInvalid', true)}
           {field('otRate', t('staff.otRate'), 'staff-ot-rate', 'staff.rateInvalid', true)}
           {field('commissionPct', t('staff.commissionPct'), 'staff-commission', 'staff.commissionInvalid', true)}
+          {payChanged ? (
+            <View style={{ gap: spacing.sm }}>
+              <AppText variant="small">{t('staff.payFrom')}</AppText>
+              <ChipGroup
+                testID="pay-from"
+                options={[
+                  { value: 'this', label: t('staff.payFromThis', { month: monthLabel(thisMonth, i18n.language) }) },
+                  {
+                    value: 'last',
+                    label: t('staff.payFromLast', { month: monthLabel(addMonths(thisMonth, -1), i18n.language) }),
+                  },
+                ]}
+                value={payFrom === thisMonth ? 'this' : 'last'}
+                onChange={(v) => setPayFrom(v === 'this' ? thisMonth : addMonths(thisMonth, -1))}
+              />
+              <AppText variant="small">{t('staff.payFromHint')}</AppText>
+            </View>
+          ) : null}
         </View>
       ) : null}
       {error ? <AppText variant="error">{t(error)}</AppText> : null}

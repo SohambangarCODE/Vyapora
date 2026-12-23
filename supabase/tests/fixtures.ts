@@ -1,8 +1,15 @@
+import { computePayroll, type PayrollInputs } from '@vyapora/payroll';
 /** Shared setup helpers for Phase 1+ database tests. */
 import { asUser, createUser, rows, type Db, type Tx } from './harness';
 
 export const createBusiness = async (tx: Tx, name: string, type = 'generic') =>
-  (await rows<{ id: string }>(tx, 'select public.create_business($1, $2::public.business_type) as id', [name, type]))[0]!.id;
+  (
+    await rows<{ id: string }>(
+      tx,
+      'select public.create_business($1, $2::public.business_type) as id',
+      [name, type],
+    )
+  )[0]!.id;
 
 /** A new owner with one business (Pro trial). */
 export async function ownerWithBusiness(db: Db, label = 'owner', type = 'generic') {
@@ -45,15 +52,111 @@ export async function createStaff(tx: Tx, biz: string, input: StaffInput = {}): 
 }
 
 /** Inserts an active membership directly (as superuser). */
-export async function addMember(db: Db, biz: string, userId: string, role: 'manager' | 'staff', staffId: string | null = null) {
-  await db.query('insert into public.memberships (business_id, user_id, role, staff_id) values ($1, $2, $3, $4)', [biz, userId, role, staffId]);
+export async function addMember(
+  db: Db,
+  biz: string,
+  userId: string,
+  role: 'manager' | 'staff',
+  staffId: string | null = null,
+) {
+  await db.query(
+    'insert into public.memberships (business_id, user_id, role, staff_id) values ($1, $2, $3, $4)',
+    [biz, userId, role, staffId],
+  );
 }
 
 /** A worker account linked to a new staff record (as if they joined with an invite). */
-export async function joinedWorker(db: Db, owner: string, biz: string, label = 'worker', role: 'manager' | 'staff' = 'staff') {
+export async function joinedWorker(
+  db: Db,
+  owner: string,
+  biz: string,
+  label = 'worker',
+  role: 'manager' | 'staff' = 'staff',
+) {
   const user = await createUser(db, `${label}@test.dev`, { full_name: label });
   const staffId = await asUser(db, owner, (tx) => createStaff(tx, biz, { name: label }));
   await db.query('update public.staff set user_id = $1 where id = $2', [user, staffId]);
   await addMember(db, biz, user, role, staffId);
   return { user, staffId };
+}
+
+/** A manager account in the business (no staff record). Returns the user and membership ids. */
+export async function addManager(db: Db, biz: string, label = 'manager') {
+  const user = await createUser(db, `${label}@test.dev`, { full_name: label });
+  const [m] = await rows<{ id: string }>(
+    db,
+    "insert into public.memberships (business_id, user_id, role) values ($1, $2, 'manager') returning id",
+    [biz, user],
+  );
+  return { user, membershipId: m!.id };
+}
+
+/** A manager the owner has given payroll access. */
+export async function managerWithPayroll(db: Db, owner: string, biz: string, label = 'paymanager') {
+  const mgr = await addManager(db, biz, label);
+  await asUser(db, owner, (tx) =>
+    tx.query('select public.set_payroll_access($1, true)', [mgr.membershipId]),
+  );
+  return mgr;
+}
+
+export interface AdvanceInput {
+  amount?: number;
+  givenOn?: string;
+  paidVia?: 'cash' | 'upi' | 'bank';
+  note?: string | null;
+  mode?: 'full' | 'instalment' | 'manual';
+  instalment?: number | null;
+  startMonth?: string | null;
+}
+
+/** Calls record_advance as the current user of `tx`. */
+export async function recordAdvance(
+  tx: Tx,
+  staffId: string,
+  a: AdvanceInput = {},
+): Promise<string> {
+  const [r] = await rows<{ id: string }>(
+    tx,
+    `select public.record_advance($1, $2, $3::date, $4::public.advance_paid_via, $5, $6::public.recovery_mode, $7, $8::date) as id`,
+    [
+      staffId,
+      a.amount ?? 5000,
+      a.givenOn ?? '2026-01-10',
+      a.paidVia ?? 'cash',
+      a.note ?? null,
+      a.mode ?? 'full',
+      a.instalment ?? null,
+      a.startMonth ?? null,
+    ],
+  );
+  return r!.id;
+}
+
+/** Works out a month the way the app does (inputs → engine → save) and finalizes it. Returns the run id. */
+export async function finalizeMonth(
+  db: Db,
+  user: string,
+  biz: string,
+  month: string,
+): Promise<string> {
+  return asUser(db, user, async (tx) => {
+    const [r] = await rows<{ i: PayrollInputs & { fingerprint: string } }>(
+      tx,
+      'select public.payroll_inputs($1, $2::date) as i',
+      [biz, month],
+    );
+    const drafts = computePayroll(r!.i).map((d) => ({
+      staffId: d.staffId,
+      lines: d.lines,
+      days: d.days,
+    }));
+    const [run] = await rows<{ id: string }>(
+      tx,
+      'select public.save_payroll_draft($1, $2::date, $3::jsonb, $4) as id',
+      [biz, month, JSON.stringify(drafts), r!.i.fingerprint],
+    );
+    await tx.query('select public.finalize_payroll($1)', [run!.id]);
+    return run!.id;
+  });
 }

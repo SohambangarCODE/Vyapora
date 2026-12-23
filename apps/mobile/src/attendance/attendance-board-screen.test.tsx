@@ -41,7 +41,8 @@ describe('AttendanceBoardScreen', () => {
   it('summarises in, late, absent and flagged', async () => {
     await renderWithClient(<AttendanceBoardScreen />);
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('attendance_board', { p_business_id: 'biz-1', p_date: toLocalDateString() }));
-    expect(within(await screen.findByTestId('summary-in')).getByText('2')).toBeTruthy();
+    // The summary renders with zeros first; wait for the board data, not just the box.
+    await waitFor(() => expect(within(screen.getByTestId('summary-in')).getByText('2')).toBeTruthy());
     expect(within(screen.getByTestId('summary-late')).getByText('1')).toBeTruthy();
     expect(within(screen.getByTestId('summary-absent')).getByText('1')).toBeTruthy();
     expect(within(screen.getByTestId('summary-leave')).getByText('1')).toBeTruthy();
