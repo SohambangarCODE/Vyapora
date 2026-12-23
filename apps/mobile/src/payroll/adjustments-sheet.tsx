@@ -9,7 +9,7 @@ import {
 import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { mapRpcError } from '@/business/map-rpc-error';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
@@ -23,11 +23,14 @@ export function AdjustmentsSheet({
   businessId,
   month,
   people,
+  editedNames = [],
   onClose,
 }: {
   businessId: string;
   month: string;
   people: { staffId: string; name: string }[];
+  /** People whose draft lines were changed by hand: recalculating replaces those changes. */
+  editedNames?: string[];
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -49,17 +52,34 @@ export function AdjustmentsSheet({
   });
   const nameOf = new Map(people.map((p) => [p.staffId, p.name]));
 
+  /** Every change recalculates the draft, so ask first when that would replace hand edits. */
+  const confirmRecalc = (go: () => void, cancel?: () => void) =>
+    editedNames.length === 0
+      ? go()
+      : Alert.alert(
+          t('payroll.recalculateTitle'),
+          t('payroll.recalculateBody', { names: editedNames.join(', ') }),
+          [
+            { text: t('common.cancel'), style: 'cancel', onPress: cancel },
+            { text: t('payroll.recalculate'), style: 'destructive', onPress: go },
+          ],
+        );
+
   const submit = (v: AdjustmentFormInput) => {
     if (!staffId || submitting.current) return;
     submitting.current = true;
     setError(null);
-    add.mutate(
-      { ...v, staffId },
-      {
-        onSuccess: () => reset({ kind: v.kind, amount: '', note: '' }),
-        onError: (e) => setError(mapRpcError(e)),
-        onSettled: () => (submitting.current = false),
-      },
+    confirmRecalc(
+      () =>
+        add.mutate(
+          { ...v, staffId },
+          {
+            onSuccess: () => reset({ kind: v.kind, amount: '', note: '' }),
+            onError: (e) => setError(mapRpcError(e)),
+            onSettled: () => (submitting.current = false),
+          },
+        ),
+      () => (submitting.current = false),
     );
   };
 
@@ -82,7 +102,11 @@ export function AdjustmentsSheet({
                 testID={`remove-adjustment-${a.id}`}
                 variant="link"
                 label={t('adjustments.remove')}
-                onPress={() => remove.mutate(a.id, { onError: (e) => setError(mapRpcError(e)) })}
+                onPress={() =>
+                  confirmRecalc(() =>
+                    remove.mutate(a.id, { onError: (e) => setError(mapRpcError(e)) }),
+                  )
+                }
               />
             </View>
           ))}

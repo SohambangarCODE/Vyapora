@@ -85,15 +85,22 @@ export function PayrollDraftScreen({ month }: { month: string }) {
   const draft = data.status === 'draft';
   const total = data.payslips.reduce((sum, p) => sum + Math.round(p.net * 100), 0) / 100;
   const paidCount = data.payslips.filter((p) => p.paid_at).length;
-  const hasEdits = data.payslips.some((p) => p.breakdown.lines.some((l) => l.edited));
+  const editedNames = data.payslips
+    .filter((p) => p.breakdown.lines.some((l) => l.edited))
+    .map((p) => p.staff?.name ?? '');
+  const hasEdits = editedNames.length > 0;
   const people = data.payslips.map((p) => ({ staffId: p.staff_id, name: p.staff?.name ?? '' }));
 
   const confirmRecalc = () =>
     hasEdits
-      ? Alert.alert(t('payroll.recalculateTitle'), t('payroll.recalculateBody'), [
-          { text: t('common.cancel'), style: 'cancel' },
-          { text: t('payroll.recalculate'), style: 'destructive', onPress: recalc },
-        ])
+      ? Alert.alert(
+          t('payroll.recalculateTitle'),
+          t('payroll.recalculateBody', { names: editedNames.join(', ') }),
+          [
+            { text: t('common.cancel'), style: 'cancel' },
+            { text: t('payroll.recalculate'), style: 'destructive', onPress: recalc },
+          ],
+        )
       : recalc();
 
   const confirmFinalize = () =>
@@ -213,7 +220,7 @@ export function PayrollDraftScreen({ month }: { month: string }) {
           testID="stale-recalculate"
           label={t('payroll.recalculate')}
           loading={workOut.isPending}
-          onPress={recalc}
+          onPress={confirmRecalc}
         />
       ) : null}
       {draft ? (
@@ -253,6 +260,7 @@ export function PayrollDraftScreen({ month }: { month: string }) {
           businessId={businessId}
           month={month}
           people={people}
+          editedNames={editedNames}
           onClose={() => setAdjusting(false)}
         />
       ) : null}

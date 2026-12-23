@@ -408,7 +408,7 @@
     "workOutHint": "Uses attendance, leave, holidays, advances and bonuses for {{month}}.",
     "recalculate": "Recalculate",
     "recalculateTitle": "Replace your changes?",
-    "recalculateBody": "Some amounts were changed by hand. Recalculating works everything out again from attendance.",
+    "recalculateBody": "Amounts changed by hand for {{names}} will be replaced. Everything is worked out again from attendance.",
     "total": "Total to pay",
     "paidDays": "{{days}} paid days",
     "net": "Net pay",

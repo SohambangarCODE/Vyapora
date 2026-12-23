@@ -134,6 +134,60 @@ describe('PayrollDraftScreen', () => {
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('save_payroll_draft', expect.anything()));
   });
 
+  it('adding a bonus when someone has hand edits asks first and names whose edits are lost', async () => {
+    const edited = structuredClone(RUN);
+    edited.payslips[1]!.breakdown.lines[1] = {
+      code: 'advance',
+      amount: 300,
+      note: 'less',
+      edited: true,
+    } as never;
+    tables(edited);
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    alert.mockClear();
+    await renderWithClient(<PayrollDraftScreen month={JAN} />);
+    await fireEvent.press(await screen.findByTestId('add-adjustment'));
+    await fireEvent.press(screen.getByTestId('adjustment-staff-s1'));
+    await fireEvent.press(screen.getByTestId('adjustment-kind-bonus'));
+    await fireEvent.changeText(screen.getByTestId('adjustment-amount'), '1000');
+    await fireEvent.press(screen.getByTestId('save-adjustment'));
+    await waitFor(() => expect(alert).toHaveBeenCalled());
+    expect(alert.mock.calls[0]![1]).toBe(
+      i18n.t('payroll.recalculateBody', { names: 'Ravi Kumar' }),
+    );
+    expect(rpc).not.toHaveBeenCalledWith('add_adjustment', expect.anything());
+    await alert.mock.calls[0]![2]!.find((b) => b.style === 'destructive')!.onPress!();
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('add_adjustment', expect.anything()));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('save_payroll_draft', expect.anything()));
+  });
+
+  it('the stale-draft recalculate also warns before replacing hand edits', async () => {
+    const edited = structuredClone(RUN);
+    edited.payslips[0]!.breakdown.lines[0] = {
+      code: 'base',
+      amount: 30000,
+      note: 'late',
+      edited: true,
+    } as never;
+    tables(edited);
+    rpc.mockImplementation(async (fn: string) => {
+      if (fn === 'finalize_payroll') return { data: null, error: { message: 'PAYROLL_STALE' } };
+      if (fn === 'payroll_inputs') return { data: INPUTS, error: null };
+      return { data: null, error: null };
+    });
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    alert.mockClear();
+    await renderWithClient(<PayrollDraftScreen month={JAN} />);
+    await fireEvent.press(await screen.findByTestId('finalize'));
+    await alert.mock.calls[0]![2]!.find((b) => b.text === i18n.t('payroll.finalize'))!.onPress!();
+    await fireEvent.press(await screen.findByTestId('stale-recalculate'));
+    expect(alert).toHaveBeenCalledTimes(2);
+    expect(alert.mock.calls[1]![1]).toBe(
+      i18n.t('payroll.recalculateBody', { names: 'Asha Patil' }),
+    );
+    expect(rpc).not.toHaveBeenCalledWith('payroll_inputs', expect.anything());
+  });
+
   it('a month that is not over cannot be worked out', async () => {
     tables(null);
     const month = `${new Date().getFullYear() + 1}-01-01`;
