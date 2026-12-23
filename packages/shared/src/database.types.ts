@@ -1,38 +1,79 @@
+// Supabase database types, generated from the migrations by supabase/scripts/gen-types.ts.
+// Regenerate with `pnpm db:types:local` (no Docker) or `pnpm db:types:linked` (cloud project).
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: '17.2';
-  };
-  graphql_public: {
-    Tables: {
-      [_ in never]: never;
-    };
-    Views: {
-      [_ in never]: never;
-    };
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json;
-          operationName?: string;
-          query?: string;
-          variables?: Json;
-        };
-        Returns: Json;
-      };
-    };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
+  __InternalSupabase: { PostgrestVersion: '12' };
   public: {
     Tables: {
+      advance_transactions: {
+        Row: {
+          advance_id: string;
+          amount: number;
+          business_id: string;
+          by_user: string | null;
+          created_at: string;
+          id: string;
+          kind: Database['public']['Enums']['advance_tx_kind'];
+          note: string | null;
+          on_date: string;
+          payslip_id: string | null;
+        };
+        Insert: {
+          advance_id: string;
+          amount: number;
+          business_id: string;
+          by_user?: string | null;
+          created_at?: string;
+          id?: string;
+          kind: Database['public']['Enums']['advance_tx_kind'];
+          note?: string | null;
+          on_date: string;
+          payslip_id?: string | null;
+        };
+        Update: {
+          advance_id?: string;
+          amount?: number;
+          business_id?: string;
+          by_user?: string | null;
+          created_at?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['advance_tx_kind'];
+          note?: string | null;
+          on_date?: string;
+          payslip_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'advance_transactions_advance_id_fkey';
+            columns: ['advance_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_advances';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'advance_transactions_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'advance_transactions_by_user_fkey';
+            columns: ['by_user'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'advance_transactions_payslip_fk';
+            columns: ['payslip_id'];
+            isOneToOne: false;
+            referencedRelation: 'payslips';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       attendance_days: {
         Row: {
           business_id: string;
@@ -51,7 +92,6 @@ export type Database = {
           status: Database['public']['Enums']['day_status'];
           worked_minutes: number;
         };
-        ComputedFields: never;
         Insert: {
           business_id: string;
           computed_at?: string;
@@ -133,7 +173,6 @@ export type Database = {
           staff_id: string;
           status: string;
         };
-        ComputedFields: never;
         Insert: {
           accuracy_m?: number | null;
           business_id: string;
@@ -221,7 +260,6 @@ export type Database = {
           entity_id: string | null;
           id: number;
         };
-        ComputedFields: never;
         Insert: {
           action: string;
           actor_id?: string | null;
@@ -269,7 +307,6 @@ export type Database = {
           module_key: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           business_id: string;
           created_at?: string;
@@ -306,7 +343,6 @@ export type Database = {
           module_key: string;
           type: Database['public']['Enums']['business_type'];
         };
-        ComputedFields: never;
         Insert: {
           module_key: string;
           type: Database['public']['Enums']['business_type'];
@@ -338,13 +374,12 @@ export type Database = {
           lng: number | null;
           name: string;
           org_id: string;
-          settings: NonNullable<Json>;
+          settings: Json;
           timezone: string;
           type: Database['public']['Enums']['business_type'];
           updated_at: string;
           upi_id: string | null;
         };
-        ComputedFields: never;
         Insert: {
           address?: string | null;
           created_at?: string;
@@ -357,7 +392,7 @@ export type Database = {
           lng?: number | null;
           name: string;
           org_id: string;
-          settings?: NonNullable<Json>;
+          settings?: Json;
           timezone?: string;
           type: Database['public']['Enums']['business_type'];
           updated_at?: string;
@@ -375,7 +410,7 @@ export type Database = {
           lng?: number | null;
           name?: string;
           org_id?: string;
-          settings?: NonNullable<Json>;
+          settings?: Json;
           timezone?: string;
           type?: Database['public']['Enums']['business_type'];
           updated_at?: string;
@@ -399,7 +434,6 @@ export type Database = {
           name: string;
           on_date: string;
         };
-        ComputedFields: never;
         Insert: {
           business_id: string;
           created_at?: string;
@@ -429,7 +463,6 @@ export type Database = {
           attempted_at: string;
           user_id: string;
         };
-        ComputedFields: never;
         Insert: {
           attempted_at?: string;
           user_id: string;
@@ -461,7 +494,6 @@ export type Database = {
           used_at: string | null;
           used_by: string | null;
         };
-        ComputedFields: never;
         Insert: {
           business_id: string;
           code: string;
@@ -533,7 +565,6 @@ export type Database = {
           to_date: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           business_id: string;
           created_at?: string;
@@ -606,7 +637,6 @@ export type Database = {
           paid: boolean;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           active?: boolean;
           annual_quota?: number | null;
@@ -642,17 +672,18 @@ export type Database = {
           business_id: string;
           created_at: string;
           id: string;
+          payroll_access: boolean;
           role: Database['public']['Enums']['member_role'];
           staff_id: string | null;
           status: Database['public']['Enums']['member_status'];
           updated_at: string;
           user_id: string;
         };
-        ComputedFields: never;
         Insert: {
           business_id: string;
           created_at?: string;
           id?: string;
+          payroll_access?: boolean;
           role: Database['public']['Enums']['member_role'];
           staff_id?: string | null;
           status?: Database['public']['Enums']['member_status'];
@@ -663,6 +694,7 @@ export type Database = {
           business_id?: string;
           created_at?: string;
           id?: string;
+          payroll_access?: boolean;
           role?: Database['public']['Enums']['member_role'];
           staff_id?: string | null;
           status?: Database['public']['Enums']['member_status'];
@@ -700,7 +732,6 @@ export type Database = {
           key: string;
           min_plan: Database['public']['Enums']['plan_key'];
         };
-        ComputedFields: never;
         Insert: {
           created_at?: string;
           depends_on?: string[];
@@ -734,7 +765,6 @@ export type Database = {
           trial_ends_at: string | null;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -772,6 +802,140 @@ export type Database = {
           },
         ];
       };
+      payroll_runs: {
+        Row: {
+          business_id: string;
+          computed_at: string;
+          computed_by: string | null;
+          created_at: string;
+          finalized_at: string | null;
+          finalized_by: string | null;
+          fingerprint: string;
+          id: string;
+          month: string;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          business_id: string;
+          computed_at?: string;
+          computed_by?: string | null;
+          created_at?: string;
+          finalized_at?: string | null;
+          finalized_by?: string | null;
+          fingerprint: string;
+          id?: string;
+          month: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          business_id?: string;
+          computed_at?: string;
+          computed_by?: string | null;
+          created_at?: string;
+          finalized_at?: string | null;
+          finalized_by?: string | null;
+          fingerprint?: string;
+          id?: string;
+          month?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'payroll_runs_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payroll_runs_computed_by_fkey';
+            columns: ['computed_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payroll_runs_finalized_by_fkey';
+            columns: ['finalized_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      payslips: {
+        Row: {
+          breakdown: Json;
+          business_id: string;
+          created_at: string;
+          deductions: number;
+          gross: number;
+          id: string;
+          month: string;
+          net: number;
+          paid_at: string | null;
+          paid_via: Database['public']['Enums']['advance_paid_via'] | null;
+          run_id: string;
+          staff_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          breakdown: Json;
+          business_id: string;
+          created_at?: string;
+          deductions: number;
+          gross: number;
+          id?: string;
+          month: string;
+          net: number;
+          paid_at?: string | null;
+          paid_via?: Database['public']['Enums']['advance_paid_via'] | null;
+          run_id: string;
+          staff_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          breakdown?: Json;
+          business_id?: string;
+          created_at?: string;
+          deductions?: number;
+          gross?: number;
+          id?: string;
+          month?: string;
+          net?: number;
+          paid_at?: string | null;
+          paid_via?: Database['public']['Enums']['advance_paid_via'] | null;
+          run_id?: string;
+          staff_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'payslips_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payslips_run_id_fkey';
+            columns: ['run_id'];
+            isOneToOne: false;
+            referencedRelation: 'payroll_runs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payslips_staff_id_fkey';
+            columns: ['staff_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       plans: {
         Row: {
           created_at: string;
@@ -782,7 +946,6 @@ export type Database = {
           price_inr_monthly: number;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           created_at?: string;
           key: Database['public']['Enums']['plan_key'];
@@ -813,7 +976,6 @@ export type Database = {
           phone: string | null;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           avatar_url?: string | null;
           created_at?: string;
@@ -850,7 +1012,6 @@ export type Database = {
           updated_at: string;
           weekly_off: number[];
         };
-        ComputedFields: never;
         Insert: {
           break_minutes?: number;
           business_id: string;
@@ -906,7 +1067,6 @@ export type Database = {
           updated_at: string;
           user_id: string | null;
         };
-        ComputedFields: never;
         Insert: {
           active?: boolean;
           business_id: string;
@@ -959,6 +1119,143 @@ export type Database = {
           },
         ];
       };
+      staff_adjustments: {
+        Row: {
+          amount: number;
+          business_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          kind: Database['public']['Enums']['adjustment_kind'];
+          month: string;
+          note: string | null;
+          staff_id: string;
+        };
+        Insert: {
+          amount: number;
+          business_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind: Database['public']['Enums']['adjustment_kind'];
+          month: string;
+          note?: string | null;
+          staff_id: string;
+        };
+        Update: {
+          amount?: number;
+          business_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind?: Database['public']['Enums']['adjustment_kind'];
+          month?: string;
+          note?: string | null;
+          staff_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_adjustments_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_adjustments_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_adjustments_staff_id_fkey';
+            columns: ['staff_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_advances: {
+        Row: {
+          amount: number;
+          business_id: string;
+          created_at: string;
+          given_by: string | null;
+          given_on: string;
+          id: string;
+          instalment_amount: number | null;
+          note: string | null;
+          paid_via: Database['public']['Enums']['advance_paid_via'];
+          recovery_mode: Database['public']['Enums']['recovery_mode'];
+          slip_path: string | null;
+          staff_id: string;
+          start_month: string;
+          status: Database['public']['Enums']['advance_status'];
+          updated_at: string;
+          void_reason: string | null;
+        };
+        Insert: {
+          amount: number;
+          business_id: string;
+          created_at?: string;
+          given_by?: string | null;
+          given_on: string;
+          id?: string;
+          instalment_amount?: number | null;
+          note?: string | null;
+          paid_via: Database['public']['Enums']['advance_paid_via'];
+          recovery_mode?: Database['public']['Enums']['recovery_mode'];
+          slip_path?: string | null;
+          staff_id: string;
+          start_month: string;
+          status?: Database['public']['Enums']['advance_status'];
+          updated_at?: string;
+          void_reason?: string | null;
+        };
+        Update: {
+          amount?: number;
+          business_id?: string;
+          created_at?: string;
+          given_by?: string | null;
+          given_on?: string;
+          id?: string;
+          instalment_amount?: number | null;
+          note?: string | null;
+          paid_via?: Database['public']['Enums']['advance_paid_via'];
+          recovery_mode?: Database['public']['Enums']['recovery_mode'];
+          slip_path?: string | null;
+          staff_id?: string;
+          start_month?: string;
+          status?: Database['public']['Enums']['advance_status'];
+          updated_at?: string;
+          void_reason?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_advances_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_advances_given_by_fkey';
+            columns: ['given_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_advances_staff_id_fkey';
+            columns: ['staff_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       staff_pay: {
         Row: {
           base_rate: number;
@@ -970,7 +1267,6 @@ export type Database = {
           staff_id: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           base_rate: number;
           business_id: string;
@@ -1009,11 +1305,22 @@ export type Database = {
         ];
       };
     };
-    Views: {
-      [_ in never]: never;
-    };
+    Views: { [_ in never]: never };
     Functions: {
-      accept_invite: { Args: { p_code: string }; Returns: string };
+      accept_invite: {
+        Args: { p_code: string };
+        Returns: string;
+      };
+      add_adjustment: {
+        Args: {
+          p_amount: number;
+          p_kind: Database['public']['Enums']['adjustment_kind'];
+          p_month: string;
+          p_note: string;
+          p_staff_id: string;
+        };
+        Returns: string;
+      };
       add_manual_punch: {
         Args: {
           p_kind: Database['public']['Enums']['punch_kind'];
@@ -1023,17 +1330,9 @@ export type Database = {
         };
         Returns: string;
       };
-      assert_access: {
-        Args: {
-          p_business_id: string;
-          p_module: string;
-          p_roles: Database['public']['Enums']['member_role'][];
-        };
-        Returns: undefined;
-      };
-      assert_staff_capacity: {
-        Args: { p_business_id: string };
-        Returns: undefined;
+      advance_outstanding: {
+        Args: { p_advance_id: string };
+        Returns: number;
       };
       attendance_board: {
         Args: { p_business_id: string; p_date: string; p_now?: string };
@@ -1050,45 +1349,21 @@ export type Database = {
           worked_minutes: number;
         }[];
       };
-      can_view_staff: { Args: { p_staff_id: string }; Returns: boolean };
-      cancel_leave: { Args: { p_request_id: string }; Returns: undefined };
+      can_payroll: {
+        Args: { p_business_id: string };
+        Returns: boolean;
+      };
+      cancel_leave: {
+        Args: { p_request_id: string };
+        Returns: undefined;
+      };
       clear_attendance_override: {
         Args: { p_date: string; p_staff_id: string };
         Returns: undefined;
       };
-      compute_attendance_day: {
-        Args: { p_date: string; p_now?: string; p_staff_id: string };
-        Returns: {
-          business_id: string;
-          computed_at: string;
-          first_in: string | null;
-          flags: string[];
-          last_out: string | null;
-          late_minutes: number;
-          on_date: string;
-          ot_minutes: number;
-          overridden_at: string | null;
-          overridden_by: string | null;
-          override_note: string | null;
-          override_status: Database['public']['Enums']['day_status'] | null;
-          staff_id: string;
-          status: Database['public']['Enums']['day_status'];
-          worked_minutes: number;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'attendance_days';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
       correct_punch: {
         Args: { p_event_id: string; p_note: string; p_punched_at: string };
         Returns: string;
-      };
-      count_leave_days: {
-        Args: { p_from: string; p_staff_id: string; p_to: string };
-        Returns: number;
       };
       create_business: {
         Args: {
@@ -1103,10 +1378,7 @@ export type Database = {
         Returns: string;
       };
       create_invite: {
-        Args: {
-          p_role?: Database['public']['Enums']['member_role'];
-          p_staff_id: string;
-        };
+        Args: { p_role?: Database['public']['Enums']['member_role']; p_staff_id: string };
         Returns: string;
       };
       create_staff: {
@@ -1128,51 +1400,20 @@ export type Database = {
         Args: { p_approve: boolean; p_note?: string; p_request_id: string };
         Returns: undefined;
       };
-      display_status: {
-        Args: {
-          d: Omit<
-            Database['public']['Tables']['attendance_days']['Row'],
-            Database['public']['Tables']['attendance_days']['ComputedFields']
-          >;
-          p_now: string;
-        };
-        Returns: string;
+      delete_adjustment: {
+        Args: { p_adjustment_id: string };
+        Returns: undefined;
       };
       distance_m: {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number };
         Returns: number;
       };
-      effective_day: {
-        Args: { p_date: string; p_now?: string; p_staff_id: string };
-        Returns: {
-          business_id: string;
-          computed_at: string;
-          first_in: string | null;
-          flags: string[];
-          last_out: string | null;
-          late_minutes: number;
-          on_date: string;
-          ot_minutes: number;
-          overridden_at: string | null;
-          overridden_by: string | null;
-          override_note: string | null;
-          override_status: Database['public']['Enums']['day_status'] | null;
-          staff_id: string;
-          status: Database['public']['Enums']['day_status'];
-          worked_minutes: number;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'attendance_days';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
+      finalize_payroll: {
+        Args: { p_run_id: string };
+        Returns: undefined;
       };
       has_role: {
-        Args: {
-          p_business_id: string;
-          p_roles?: Database['public']['Enums']['member_role'][];
-        };
+        Args: { p_business_id: string; p_roles?: Database['public']['Enums']['member_role'][] };
         Returns: boolean;
       };
       is_own_staff_folder: {
@@ -1193,12 +1434,22 @@ export type Database = {
         Args: { p_from: string; p_staff_id: string; p_to: string };
         Returns: number;
       };
-      local_today: { Args: { p_business_id: string }; Returns: string };
       manages_business_folder: {
         Args: { p_business: string };
         Returns: boolean;
       };
-      manages_member: { Args: { p_profile_id: string }; Returns: boolean };
+      manages_member: {
+        Args: { p_profile_id: string };
+        Returns: boolean;
+      };
+      mark_payslip_paid: {
+        Args: {
+          p_paid_on: string;
+          p_paid_via: Database['public']['Enums']['advance_paid_via'];
+          p_payslip_id: string;
+        };
+        Returns: undefined;
+      };
       module_enabled: {
         Args: { p_business_id: string; p_module: string };
         Returns: boolean;
@@ -1215,7 +1466,6 @@ export type Database = {
           worked_minutes: number;
         }[];
       };
-      my_staff_id: { Args: { p_business_id: string }; Returns: string };
       override_attendance_day: {
         Args: {
           p_date: string;
@@ -1225,11 +1475,45 @@ export type Database = {
         };
         Returns: undefined;
       };
+      payroll_folder: {
+        Args: { p_business: string };
+        Returns: boolean;
+      };
+      payroll_inputs: {
+        Args: { p_business_id: string; p_month: string };
+        Returns: Json;
+      };
+      payroll_months: {
+        Args: { p_business_id: string };
+        Returns: {
+          month: string;
+          net_total: number;
+          paid_count: number;
+          staff_count: number;
+          status: string;
+        }[];
+      };
+      payroll_run_finalized: {
+        Args: { p_run_id: string };
+        Returns: boolean;
+      };
       plan_rank: {
         Args: { p: Database['public']['Enums']['plan_key'] };
         Returns: number;
       };
-      random_invite_code: { Args: Record<PropertyKey, never>; Returns: string };
+      record_advance: {
+        Args: {
+          p_amount: number;
+          p_given_on: string;
+          p_instalment_amount: number;
+          p_note: string;
+          p_paid_via: Database['public']['Enums']['advance_paid_via'];
+          p_recovery_mode: Database['public']['Enums']['recovery_mode'];
+          p_staff_id: string;
+          p_start_month: string;
+        };
+        Returns: string;
+      };
       record_punch: {
         Args: {
           p_accuracy_m: number;
@@ -1245,8 +1529,8 @@ export type Database = {
         };
         Returns: string;
       };
-      refresh_attendance_day: {
-        Args: { p_date: string; p_staff_id: string };
+      record_repayment: {
+        Args: { p_amount: number; p_note: string; p_on_date: string; p_staff_id: string };
         Returns: undefined;
       };
       request_leave: {
@@ -1259,62 +1543,46 @@ export type Database = {
         };
         Returns: string;
       };
-      require_note: { Args: { p_note: string }; Returns: string };
-      resolve_shift: {
-        Args: { p_business_id: string; p_shift_id: string };
-        Returns: string;
-      };
       review_punch: {
         Args: { p_approve: boolean; p_event_id: string; p_note?: string };
         Returns: undefined;
-      };
-      reviewable_staff: {
-        Args: { p_staff_id: string };
-        Returns: {
-          active: boolean;
-          business_id: string;
-          created_at: string;
-          designation: string | null;
-          id: string;
-          join_date: string;
-          left_on: string | null;
-          name: string;
-          phone: string | null;
-          shift_id: string | null;
-          updated_at: string;
-          user_id: string | null;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'staff';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      rollup_all_yesterday: {
-        Args: Record<PropertyKey, never>;
-        Returns: number;
       };
       rollup_attendance: {
         Args: { p_business_id: string; p_date: string };
         Returns: number;
       };
-      rollup_business: {
-        Args: { p_business_id: string; p_date: string };
-        Returns: number;
+      save_payroll_draft: {
+        Args: { p_business_id: string; p_fingerprint: string; p_month: string; p_payslips: Json };
+        Returns: string;
+      };
+      set_advance_slip: {
+        Args: { p_advance_id: string; p_slip_path: string };
+        Returns: undefined;
       };
       set_member_role: {
-        Args: {
-          p_membership_id: string;
-          p_role: Database['public']['Enums']['member_role'];
-        };
+        Args: { p_membership_id: string; p_role: Database['public']['Enums']['member_role'] };
+        Returns: undefined;
+      };
+      set_payroll_access: {
+        Args: { p_allow: boolean; p_membership_id: string };
+        Returns: undefined;
+      };
+      set_payroll_settings: {
+        Args: { p_business_id: string; p_period_days: number };
         Returns: undefined;
       };
       set_staff_active: {
         Args: { p_active: boolean; p_left_on?: string; p_staff_id: string };
         Returns: undefined;
       };
-      staff_snapshot: { Args: { p_staff_id: string }; Returns: Json };
+      staff_advance_balances: {
+        Args: { p_business_id: string };
+        Returns: { open_count: number; outstanding: number; staff_id: string }[];
+      };
+      unlock_payroll: {
+        Args: { p_reason: string; p_run_id: string };
+        Returns: undefined;
+      };
       update_staff: {
         Args: {
           p_base_rate?: number;
@@ -1330,8 +1598,16 @@ export type Database = {
         };
         Returns: undefined;
       };
+      void_advance: {
+        Args: { p_advance_id: string; p_reason: string };
+        Returns: undefined;
+      };
     };
     Enums: {
+      adjustment_kind: 'bonus' | 'commission' | 'fine' | 'deduction';
+      advance_paid_via: 'cash' | 'upi' | 'bank';
+      advance_status: 'active' | 'settled' | 'void';
+      advance_tx_kind: 'recovery' | 'repayment' | 'reversal';
       business_type: 'workshop' | 'tuition' | 'salon' | 'generic';
       day_status: 'present' | 'half_day' | 'absent' | 'leave' | 'holiday' | 'weekly_off';
       member_role: 'owner' | 'manager' | 'staff';
@@ -1340,138 +1616,8 @@ export type Database = {
       plan_key: 'free' | 'pro' | 'business';
       punch_kind: 'in' | 'out';
       punch_source: 'self' | 'manager' | 'kiosk';
+      recovery_mode: 'full' | 'instalment' | 'manual';
     };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
+    CompositeTypes: { [_ in never]: never };
   };
 };
-
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
-
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
-
-export type Tables<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
-    : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
-      Row: infer R;
-    }
-    ? R
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
-    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R;
-      }
-      ? R
-      : never
-    : never;
-
-export type TablesInsert<
-  DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
-      Insert: infer I;
-    }
-    ? I
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I;
-      }
-      ? I
-      : never
-    : never;
-
-export type TablesUpdate<
-  DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
-      Update: infer U;
-    }
-    ? U
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U;
-      }
-      ? U
-      : never
-    : never;
-
-export type Enums<
-  DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
-    : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
-    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
-    : never;
-
-export type CompositeTypes<
-  PublicCompositeTypeNameOrOptions extends
-    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
-    : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
-    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
-    : never;
-
-export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
-  public: {
-    Enums: {
-      business_type: ['workshop', 'tuition', 'salon', 'generic'],
-      day_status: ['present', 'half_day', 'absent', 'leave', 'holiday', 'weekly_off'],
-      member_role: ['owner', 'manager', 'staff'],
-      member_status: ['active', 'invited', 'removed'],
-      pay_type: ['monthly', 'daily', 'hourly'],
-      plan_key: ['free', 'pro', 'business'],
-      punch_kind: ['in', 'out'],
-      punch_source: ['self', 'manager', 'kiosk'],
-    },
-  },
-} as const;

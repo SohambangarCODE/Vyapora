@@ -1,3 +1,4 @@
+import { computePayroll, type PayrollInputs } from '@vyapora/payroll';
 /** Shared setup helpers for Phase 1+ database tests. */
 import { asUser, createUser, rows, type Db, type Tx } from './harness';
 
@@ -130,4 +131,32 @@ export async function recordAdvance(
     ],
   );
   return r!.id;
+}
+
+/** Works out a month the way the app does (inputs → engine → save) and finalizes it. Returns the run id. */
+export async function finalizeMonth(
+  db: Db,
+  user: string,
+  biz: string,
+  month: string,
+): Promise<string> {
+  return asUser(db, user, async (tx) => {
+    const [r] = await rows<{ i: PayrollInputs & { fingerprint: string } }>(
+      tx,
+      'select public.payroll_inputs($1, $2::date) as i',
+      [biz, month],
+    );
+    const drafts = computePayroll(r!.i).map((d) => ({
+      staffId: d.staffId,
+      lines: d.lines,
+      days: d.days,
+    }));
+    const [run] = await rows<{ id: string }>(
+      tx,
+      'select public.save_payroll_draft($1, $2::date, $3::jsonb, $4) as id',
+      [biz, month, JSON.stringify(drafts), r!.i.fingerprint],
+    );
+    await tx.query('select public.finalize_payroll($1)', [run!.id]);
+    return run!.id;
+  });
 }
