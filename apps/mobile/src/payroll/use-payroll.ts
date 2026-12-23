@@ -12,14 +12,7 @@ const raise = (error: { message: string } | null) => {
   if (error) throw Object.assign(new Error(error.message), error);
 };
 
-/** "January 2026" in the app's language. */
-export function monthLabel(month: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${month}T00:00:00Z`));
-}
+export { monthLabel } from './month-label';
 
 export interface PayrollMonth {
   month: string;
@@ -264,5 +257,72 @@ export function useDeleteAdjustment(businessId: string, month: string) {
       await workOutPayroll(businessId, month);
     },
     onSettled: invalidate,
+  });
+}
+
+export function useFinalizePayroll() {
+  const invalidate = useInvalidatePayroll();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (runId: string) => {
+      const { error } = await supabase.rpc('finalize_payroll', { p_run_id: runId });
+      raise(error);
+    },
+    onSuccess: () =>
+      Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: ['advances'] })]),
+  });
+}
+
+export function useUnlockPayroll() {
+  const invalidate = useInvalidatePayroll();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ runId, reason }: { runId: string; reason: string }) => {
+      const { error } = await supabase.rpc('unlock_payroll', { p_run_id: runId, p_reason: reason });
+      raise(error);
+    },
+    onSuccess: () =>
+      Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: ['advances'] })]),
+  });
+}
+
+/** Marks a payslip paid (date + how), or clears the mark when both are null. */
+export function useMarkPaid() {
+  const invalidate = useInvalidatePayroll();
+  return useMutation({
+    mutationFn: async ({
+      payslipId,
+      paidOn,
+      paidVia,
+    }: {
+      payslipId: string;
+      paidOn: string | null;
+      paidVia: 'cash' | 'upi' | 'bank' | null;
+    }) => {
+      const { error } = await supabase.rpc('mark_payslip_paid', {
+        p_payslip_id: payslipId,
+        p_paid_on: paidOn as string,
+        p_paid_via: paidVia as 'cash',
+      });
+      raise(error);
+    },
+    onSuccess: invalidate,
+  });
+}
+
+/** Name and address printed at the top of payslips. */
+export function usePayslipBusiness(businessId: string | null | undefined) {
+  return useQuery({
+    queryKey: ['payroll', 'business', businessId],
+    enabled: !!businessId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('businesses')
+        .select('name, address')
+        .eq('id', businessId!)
+        .maybeSingle();
+      raise(error);
+      return { name: data?.name ?? '', address: data?.address ?? null };
+    },
   });
 }

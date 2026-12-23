@@ -8,11 +8,14 @@ import { supabase } from '@/lib/supabase';
 import { fakeTables } from '@/test-utils/supabase-mock';
 import { renderWithClient } from '@/test-utils/render';
 import { PayrollDraftScreen } from './payroll-draft-screen';
+import { sharePayslip } from './share-payslip';
 import { INPUTS, JAN, RUN } from './payroll-test-data';
 
 jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn(), rpc: jest.fn() } }));
 jest.mock('@/business/use-active-business', () => ({ useActiveBusiness: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock('@/components/date-field', () => jest.requireActual('@/test-utils/date-field-mock'));
+jest.mock('./share-payslip', () => ({ sharePayslip: jest.fn(async () => undefined) }));
 
 const rpc = supabase.rpc as jest.Mock;
 const MODULES = [{ module_key: 'staff' }, { module_key: 'attendance' }, { module_key: 'payroll' }];
@@ -22,7 +25,9 @@ const tables = (run: unknown) =>
     payroll_runs: run,
     staff_adjustments: [],
     staff: [],
+    businesses: { name: 'Glow Salon', address: null },
   });
+const finalized = () => ({ ...structuredClone(RUN), status: 'finalized' as const });
 
 beforeAll(() => initI18n('en'));
 beforeEach(() => {
@@ -135,5 +140,117 @@ describe('PayrollDraftScreen', () => {
     await renderWithClient(<PayrollDraftScreen month={month} />);
     expect(await screen.findByText(i18n.t('errors.payrollMonthNotOver'))).toBeTruthy();
     expect(screen.queryByTestId('work-out')).toBeNull();
+  });
+});
+
+describe('PayrollDraftScreen — finalize, paid, unlock', () => {
+  it('finalize confirms first; a stale draft offers recalculate', async () => {
+    tables(RUN);
+    rpc.mockImplementation(async (fn: string) => {
+      if (fn === 'finalize_payroll') return { data: null, error: { message: 'PAYROLL_STALE' } };
+      if (fn === 'payroll_inputs') return { data: INPUTS, error: null };
+      if (fn === 'save_payroll_draft') return { data: 'run-1', error: null };
+      return { data: null, error: null };
+    });
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    alert.mockClear();
+    await renderWithClient(<PayrollDraftScreen month={JAN} />);
+    await fireEvent.press(await screen.findByTestId('finalize'));
+    expect(alert.mock.calls[0]![0]).toBe(
+      i18n.t('payroll.finalizeTitle', { month: 'January 2026' }),
+    );
+    expect(rpc).not.toHaveBeenCalledWith('finalize_payroll', expect.anything());
+    await alert.mock.calls[0]![2]!.find((b) => b.text === i18n.t('payroll.finalize'))!.onPress!();
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('finalize_payroll', { p_run_id: 'run-1' }),
+    );
+    expect(await screen.findByText(i18n.t('errors.payrollStale'))).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('stale-recalculate'));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('save_payroll_draft', expect.anything()));
+  });
+
+  it('a finalized run offers share and mark paid; paid count updates', async () => {
+    let run = finalized();
+    tables(run);
+    rpc.mockImplementation(async (fn: string) => {
+      if (fn === 'mark_payslip_paid') {
+        run = finalized();
+        run.payslips[0] = { ...run.payslips[0]!, paid_at: '2026-02-01', paid_via: 'upi' } as never;
+        tables(run);
+      }
+      return { data: null, error: null };
+    });
+    await renderWithClient(<PayrollDraftScreen month={JAN} />);
+    expect(await screen.findByTestId('paid-summary')).toHaveTextContent(
+      i18n.t('payroll.paidCount', { paid: 0, total: 2 }),
+    );
+    expect(screen.queryByTestId('finalize')).toBeNull();
+    expect(screen.queryByTestId('recalculate')).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('share-s1'));
+    await waitFor(() => expect(sharePayslip).toHaveBeenCalled());
+    const [html, fileName] = (sharePayslip as jest.Mock).mock.calls[0]!;
+    expect(html).toContain('Asha Patil');
+    expect(fileName).toMatch(/\.pdf$/);
+
+    await fireEvent.press(screen.getByTestId('paid-s1'));
+    await fireEvent.changeText(screen.getByTestId('paid-date'), '2026-02-01');
+    await fireEvent.press(screen.getByTestId('paid-via-upi'));
+    await fireEvent.press(screen.getByTestId('save-paid'));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('mark_payslip_paid', {
+        p_payslip_id: 'p1',
+        p_paid_on: '2026-02-01',
+        p_paid_via: 'upi',
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('paid-summary')).toHaveTextContent(
+        i18n.t('payroll.paidCount', { paid: 1, total: 2 }),
+      ),
+    );
+
+    await fireEvent.press(screen.getByTestId('paid-s1'));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('mark_payslip_paid', {
+        p_payslip_id: 'p1',
+        p_paid_on: null,
+        p_paid_via: null,
+      }),
+    );
+  });
+
+  it('unlock is shown to the owner only and asks for a reason', async () => {
+    tables(finalized());
+    rpc.mockResolvedValue({ data: null, error: null });
+    await renderWithClient(<PayrollDraftScreen month={JAN} />);
+    await fireEvent.press(await screen.findByTestId('unlock'));
+    expect(screen.getByTestId('note-save')).toBeDisabled();
+    await fireEvent.changeText(screen.getByTestId('note-input'), 'Wrong bonus');
+    await fireEvent.press(screen.getByTestId('note-save'));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('unlock_payroll', {
+        p_run_id: 'run-1',
+        p_reason: 'Wrong bonus',
+      }),
+    );
+  });
+
+  it('a manager with payroll access sees everything except Unlock', async () => {
+    (useActiveBusiness as jest.Mock).mockReturnValue({
+      id: 'biz-1',
+      name: 'Glow Salon',
+      role: 'manager',
+      staffId: null,
+    });
+    tables(finalized());
+    rpc.mockImplementation(async (fn: string) => ({
+      data: fn === 'can_payroll' ? true : null,
+      error: null,
+    }));
+    await renderWithClient(<PayrollDraftScreen month={JAN} />);
+    expect(await screen.findByTestId('share-s1')).toBeTruthy();
+    expect(screen.getByTestId('paid-s1')).toBeTruthy();
+    expect(screen.queryByTestId('unlock')).toBeNull();
   });
 });
