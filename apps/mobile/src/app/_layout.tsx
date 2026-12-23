@@ -19,14 +19,13 @@ function RootNavigator() {
   const { session, loading } = useSession();
   const businesses = useMyBusinesses();
   const businessCount = session && businesses.data ? businesses.data.length : null;
-  const route = resolveRoute({ loading, session, businessCount });
-  const failed = !!session && businesses.isError;
+  const route = resolveRoute({ loading, session, businessCount, loadFailed: businesses.isError });
 
   useEffect(() => {
-    if (route !== 'loading' || failed) void SplashScreen.hideAsync();
-  }, [route, failed]);
+    if (route !== 'loading') void SplashScreen.hideAsync();
+  }, [route]);
 
-  if (failed) return <LoadError onRetry={() => void businesses.refetch()} />;
+  if (route === 'error') return <LoadError onRetry={() => void businesses.refetch()} />;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
