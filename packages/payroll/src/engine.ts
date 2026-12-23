@@ -84,7 +84,7 @@ export interface PayslipDraft {
 export const EARNING_CODES: readonly LineCode[] = ['base', 'overtime', 'bonus', 'commission'];
 export const DEDUCTION_CODES: readonly LineCode[] = ['fine', 'deduction', 'advance'];
 
-function summarize(days: PayDay[], periodDays: PeriodDays): DaySummary {
+function summarize(days: PayDay[], periodDays: PeriodDays, daysInMonth: number): DaySummary {
   const s: DaySummary = {
     paidDays: 0,
     present: 0,
@@ -108,13 +108,14 @@ function summarize(days: PayDay[], periodDays: PeriodDays): DaySummary {
     else if (d.paidLeave) s.paidLeave++;
     else s.unpaidLeave++;
   }
-  // Fixed 26/30-day months count working days only, so weekly offs are left out.
-  s.paidDays =
-    s.present +
-    s.halfDay / 2 +
-    s.paidLeave +
-    s.holiday +
-    (periodDays === 'calendar' ? s.weeklyOff : 0);
+  const worked = s.present + s.halfDay / 2 + s.paidLeave + s.holiday;
+  if (periodDays === 'calendar') s.paidDays = worked + s.weeklyOff;
+  else if (days.length >= daysInMonth)
+    // Employed all month on a fixed 26/30: the full month is N days and only lost days come off,
+    // so perfect attendance pays exactly base whatever the month's number of working days.
+    s.paidDays = Math.max(0, periodDays - (s.absent + s.unpaidLeave + s.halfDay / 2));
+  // Joined or left mid-month: each working day is worth base ÷ N, never more than N days.
+  else s.paidDays = Math.min(periodDays, worked);
   return s;
 }
 
@@ -168,7 +169,7 @@ export function computePayslip(
   daysInMonth: number,
   periodDays: PeriodDays,
 ): PayslipDraft {
-  const days = summarize(input.days, periodDays);
+  const days = summarize(input.days, periodDays, daysInMonth);
   const paise: [LineCode, number, string | null][] = [
     ['base', basePaise(input, days, daysInMonth, periodDays), null],
   ];

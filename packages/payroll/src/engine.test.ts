@@ -114,12 +114,63 @@ describe('monthly pay on a fixed 26 days', () => {
       baseRate: 26000,
       days: days(1, 31, { 5: { status: 'absent' }, 6: { status: 'absent' } }),
     });
-    expect(line(slip(two, 26), 'base')).toBe(25000);
+    expect(line(slip(two, 26), 'base')).toBe(24000);
+  });
+
+  it('a full February (24 working days) still pays exactly base on 26', () => {
+    // Feb 2026: 28 days, Sundays the 1st, 8th, 15th and 22nd.
+    const feb: PayDay[] = [];
+    for (let d = 1; d <= 28; d++) {
+      const day = `2026-02-${String(d).padStart(2, '0')}`;
+      feb.push(
+        [1, 8, 15, 22].includes(d)
+          ? { date: day, status: 'weekly_off', paidLeave: false, workedMinutes: 0, otMinutes: 0 }
+          : { date: day, status: 'present', paidLeave: false, workedMinutes: 480, otMinutes: 0 },
+      );
+    }
+    const p = computePayslip(staff({ baseRate: 26000, days: feb }), '2026-02-01', 28, 26);
+    expect(line(p, 'base')).toBe(26000);
+    expect(p.days.paidDays).toBe(26);
+    const halfAndUnpaid = feb.map((d) =>
+      d.date === '2026-02-02'
+        ? { ...d, status: 'half_day' as const }
+        : d.date === '2026-02-03'
+          ? { ...d, status: 'leave' as const }
+          : d,
+    );
+    // ½ day + 1 unpaid leave day = 1.5 days × 1000
+    expect(
+      line(
+        computePayslip(staff({ baseRate: 26000, days: halfAndUnpaid }), '2026-02-01', 28, 26),
+        'base',
+      ),
+    ).toBe(24500);
   });
 
   it('weekly offs are not paid days', () => {
     // 16th–31st: 16 days, of which the 18th and 25th are Sundays → 14 working days
     expect(line(slip(staff({ baseRate: 26000, days: days(16, 31) }), 26), 'base')).toBe(14000);
+  });
+});
+
+describe('monthly pay on a fixed 30 days', () => {
+  it('a full month pays exactly base even with 4 weekly offs', () => {
+    const p = slip(staff({ baseRate: 30000 }), 30);
+    expect(line(p, 'base')).toBe(30000);
+    expect(p.days.paidDays).toBe(30);
+  });
+
+  it('each absence costs base ÷ 30', () => {
+    const two = staff({
+      baseRate: 30000,
+      days: days(1, 31, { 5: { status: 'absent' }, 6: { status: 'absent' } }),
+    });
+    expect(line(slip(two, 30), 'base')).toBe(28000);
+  });
+
+  it('someone who joins mid-month is paid per working day, never more than base', () => {
+    // 16th–31st: 14 working days
+    expect(line(slip(staff({ baseRate: 30000, days: days(16, 31) }), 30), 'base')).toBe(14000);
   });
 });
 
