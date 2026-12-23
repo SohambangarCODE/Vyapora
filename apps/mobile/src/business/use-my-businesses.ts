@@ -9,6 +9,8 @@ export interface MyBusiness {
   name: string;
   type: BusinessType;
   role: Role;
+  /** This member's staff record (null for an owner who hasn't added themselves as staff). */
+  staffId: string | null;
 }
 
 export function useMyBusinesses() {
@@ -20,12 +22,12 @@ export function useMyBusinesses() {
     queryFn: async (): Promise<MyBusiness[]> => {
       const { data, error } = await supabase
         .from('memberships')
-        .select('role, business:businesses(id, name, type)')
+        .select('role, staff_id, business:businesses(id, name, type)')
         .eq('user_id', userId!)
         .eq('status', 'active')
         .order('created_at');
       if (error) throw Object.assign(new Error(error.message), error);
-      return data.flatMap((m) => (m.business ? [{ ...m.business, role: m.role }] : []));
+      return data.flatMap((m) => (m.business ? [{ ...m.business, role: m.role, staffId: m.staff_id }] : []));
     },
   });
 }

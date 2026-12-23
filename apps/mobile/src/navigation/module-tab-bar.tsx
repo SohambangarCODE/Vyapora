@@ -36,7 +36,7 @@ export function ModuleTabBar({ modules, activePath, onNavigate }: ModuleTabBarPr
   return (
     <View accessibilityRole="tablist" style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
       {tabs.map((tab) => {
-        const selected = tab.path === activePath;
+        const selected = tab.path === activePath || (tab.path !== '/' && activePath.startsWith(`${tab.path}/`));
         const color = selected ? colors.primary : colors.textMuted;
         return (
           <Pressable

@@ -1,3 +1,4 @@
+import { modulesForRole } from '@vyapora/modules';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { BusinessSwitcher } from '@/business/business-switcher';
@@ -12,7 +13,7 @@ import { spacing } from '@/theme/tokens';
 export default function Home() {
   const { t } = useTranslation();
   const active = useActiveBusiness();
-  const modules = useEnabledModules(active?.id ?? null);
+  const modules = modulesForRole(useEnabledModules(active?.id ?? null), active?.role ?? 'staff');
   return (
     <Screen>
       <BusinessSwitcher />

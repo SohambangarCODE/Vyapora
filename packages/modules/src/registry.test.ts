@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MODULE_KEYS, MODULES, resolveEnabledModules } from './registry';
+import { MODULE_KEYS, MODULES, modulesForRole, resolveEnabledModules } from './registry';
 
 describe('module registry', () => {
   it('MODULE_KEYS is exactly the 11 spec modules', () => {
@@ -37,5 +37,18 @@ describe('module registry', () => {
 
   it('ignores duplicate keys', () => {
     expect(resolveEnabledModules(['staff', 'staff']).map((m) => m.key)).toEqual(['staff']);
+  });
+});
+
+describe('modulesForRole', () => {
+  const all = resolveEnabledModules([...MODULE_KEYS]);
+
+  it('staff see only attendance, leave and payroll', () => {
+    expect(modulesForRole(all, 'staff').map((m) => m.key)).toEqual(['attendance', 'payroll', 'leave']);
+  });
+
+  it('owners and managers see everything enabled', () => {
+    expect(modulesForRole(all, 'owner')).toEqual(all);
+    expect(modulesForRole(all, 'manager')).toEqual(all);
   });
 });

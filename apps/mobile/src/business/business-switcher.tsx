@@ -61,6 +61,14 @@ export function BusinessSwitcher() {
               router.push('/create-business');
             }}
           />
+          <Button
+            variant="secondary"
+            label={t('home.joinBusiness')}
+            onPress={() => {
+              setOpen(false);
+              router.push('/join');
+            }}
+          />
         </View>
       </Modal>
     </>

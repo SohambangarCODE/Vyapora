@@ -18,3 +18,21 @@ describe('mapRpcError', () => {
     expect(mapRpcError({})).toBe('errors.generic');
   });
 });
+
+describe('mapRpcError — Phase 1 codes', () => {
+  it.each([
+    ['NOT_ALLOWED', 'errors.notAllowed'],
+    ['MODULE_DISABLED', 'errors.moduleDisabled'],
+    ['PLAN_LIMIT_STAFF', 'errors.planLimitStaff'],
+    ['STAFF_ALREADY_JOINED', 'errors.staffAlreadyJoined'],
+    ['INVITE_TOO_MANY_ATTEMPTS', 'errors.inviteTooManyAttempts'],
+    ['ALREADY_MEMBER', 'errors.alreadyMember'],
+    ['NOT_A_STAFF_MEMBER', 'errors.notAStaffMember'],
+    ['NOTE_REQUIRED', 'errors.noteRequired'],
+    ['LEAVE_OVERLAP', 'errors.leaveOverlap'],
+    ['LEAVE_INVALID_RANGE', 'errors.leaveInvalidRange'],
+    ['LEAVE_NOT_PENDING', 'errors.leaveNotPending'],
+  ])('maps %s to %s', (code, key) => {
+    expect(mapRpcError({ message: code })).toBe(key);
+  });
+});

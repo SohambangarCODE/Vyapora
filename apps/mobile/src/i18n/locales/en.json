@@ -100,7 +100,18 @@
     "planLimitModule": "This feature isn't included in your plan.",
     "emailSendFailed": "We couldn't send the sign-in email right now. Please try again in a few minutes.",
     "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
-    "loadFailed": "We couldn't load your businesses. Please try again."
+    "loadFailed": "We couldn't load your businesses. Please try again.",
+    "notAllowed": "You don't have permission to do this.",
+    "moduleDisabled": "This feature is switched off for this business.",
+    "planLimitStaff": "You've reached your plan's staff limit. Upgrade or deactivate someone to add more.",
+    "staffAlreadyJoined": "This person has already joined.",
+    "inviteTooManyAttempts": "Too many wrong codes. Please wait an hour and try again.",
+    "alreadyMember": "You're already a member of this business.",
+    "notAStaffMember": "You're no longer on this business's staff list. Ask your employer.",
+    "noteRequired": "Please add a note explaining the change.",
+    "leaveOverlap": "You already have leave on some of these days.",
+    "leaveInvalidRange": "Check the dates: up to 60 days, starting no more than 30 days ago.",
+    "leaveNotPending": "This request has already been decided or has started."
   },
   "home": {
     "greeting": "Welcome",
@@ -114,6 +125,21 @@
       "owner": "Owner",
       "manager": "Manager",
       "staff": "Staff"
-    }
+    },
+    "joinBusiness": "Join with a code"
+  },
+  "start": {
+    "title": "Welcome to Vyapora",
+    "subtitle": "Run your own business, or join the business you work at.",
+    "create": "Set up my business",
+    "joinHint": "Work at a shop that uses Vyapora? Ask the owner for an invite code.",
+    "join": "Join with an invite code"
+  },
+  "join": {
+    "title": "Join your workplace",
+    "subtitle": "Enter the 6-character code your employer shared with you.",
+    "codeLabel": "Invite code",
+    "submit": "Join",
+    "invalidCode": "That code doesn't work. Check it, or ask your employer for a new one."
   }
 }

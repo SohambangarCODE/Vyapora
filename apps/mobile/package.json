@@ -58,7 +58,7 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "test": "jest"
+    "test": "jest --maxWorkers=50%"
   },
   "private": true,
   "jest": {

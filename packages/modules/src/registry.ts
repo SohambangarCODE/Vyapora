@@ -1,4 +1,4 @@
-import type { PlanKey } from '@vyapora/shared';
+import type { PlanKey, Role } from '@vyapora/shared';
 
 /** Display order: vertical modules first so a business's own flow is most prominent. */
 export const MODULE_KEYS = [
@@ -18,6 +18,8 @@ export interface ModuleManifest {
   minPlan: PlanKey;
   /** Build phase in which the module's real screens arrive. */
   phase: number;
+  /** Shown to staff (workers see only their own attendance, leave and salary). */
+  forStaff: boolean;
 }
 
 const m = (
@@ -26,7 +28,9 @@ const m = (
   dependsOn: ModuleKey[],
   minPlan: PlanKey,
   phase: number,
-): ModuleManifest => ({ key, titleKey: `modules.${key}.title`, icon, dependsOn, minPlan, phase });
+): ModuleManifest => ({ key, titleKey: `modules.${key}.title`, icon, dependsOn, minPlan, phase, forStaff: STAFF_MODULES.includes(key) });
+
+const STAFF_MODULES: readonly ModuleKey[] = ['attendance', 'leave', 'payroll'];
 
 export const MODULES: Record<ModuleKey, ModuleManifest> = {
   staff: m('staff', 'people-outline', [], 'free', 1),
@@ -57,4 +61,9 @@ export function resolveEnabledModules(keys: readonly string[]): ModuleManifest[]
     }
   }
   return MODULE_KEYS.filter((k) => enabled.has(k)).map((k) => MODULES[k]);
+}
+
+/** The modules a member with this role works with: owners and managers get all, staff only their own. */
+export function modulesForRole(modules: ModuleManifest[], role: Role): ModuleManifest[] {
+  return role === 'staff' ? modules.filter((m) => m.forStaff) : modules;
 }
