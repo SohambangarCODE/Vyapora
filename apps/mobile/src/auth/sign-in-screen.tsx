@@ -7,7 +7,7 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
-import { mapRpcError } from '@/business/map-rpc-error';
+import { mapAuthError } from './map-auth-error';
 import { supabase } from '@/lib/supabase';
 import { spacing } from '@/theme/tokens';
 import { isGoogleSignInConfigured, signInWithGoogle } from './google';
@@ -32,7 +32,7 @@ export function SignInScreen() {
     const { error: err } = await supabase.auth.signInWithOtp({ email: normalized, options: { shouldCreateUser: true } });
     setSending(false);
     if (err) {
-      setError(t(mapRpcError(err)));
+      setError(t(mapAuthError(err)));
       return;
     }
     router.push({ pathname: '/verify', params: { email: normalized } });
@@ -44,7 +44,7 @@ export function SignInScreen() {
     try {
       await signInWithGoogle();
     } catch (e) {
-      setError(t(mapRpcError(e as { message?: string })));
+      setError(t(mapAuthError(e as { message?: string })));
     } finally {
       setGoogleBusy(false);
     }

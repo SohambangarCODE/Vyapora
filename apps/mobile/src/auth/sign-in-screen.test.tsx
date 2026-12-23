@@ -43,4 +43,15 @@ describe('SignInScreen', () => {
     await waitFor(() => expect(screen.getByText(i18n.t('errors.network'))).toBeTruthy());
     expect(router.push).not.toHaveBeenCalled();
   });
+
+  it('says the email could not be sent when Supabase fails to send it', async () => {
+    signInWithOtp.mockResolvedValue({
+      error: { code: 'unexpected_failure', status: 500, message: 'Error sending confirmation email' },
+    });
+    await render(<SignInScreen />);
+    await fireEvent.changeText(screen.getByTestId('email-input'), 'owner@test.dev');
+    await fireEvent.press(screen.getByTestId('send-code-button'));
+    await waitFor(() => expect(screen.getByText(i18n.t('errors.emailSendFailed'))).toBeTruthy());
+    expect(router.push).not.toHaveBeenCalled();
+  });
 });

@@ -7,6 +7,7 @@ import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { supabase } from '@/lib/supabase';
 import { useCountdown } from './use-countdown';
+import { mapAuthError } from './map-auth-error';
 
 export const RESEND_WAIT_SECONDS = 60;
 
@@ -25,7 +26,7 @@ export function VerifyCodeScreen() {
     const { error: err } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
     setVerifying(false);
     // On success the session provider receives the new session and the root layout navigates.
-    if (err) setError(t('auth.invalidCode'));
+    if (err) setError(t(mapAuthError(err)));
   };
 
   const resend = async () => {
@@ -33,7 +34,7 @@ export function VerifyCodeScreen() {
     setError(null);
     const { error: err } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
     setResending(false);
-    if (err) setError(t('errors.generic'));
+    if (err) setError(t(mapAuthError(err)));
     restart();
   };
 

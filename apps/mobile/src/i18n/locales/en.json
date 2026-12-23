@@ -97,7 +97,9 @@
     "generic": "Something went wrong. Please try again.",
     "network": "No internet connection. Check your network and try again.",
     "planLimitBusinesses": "Your plan allows only one business. Upgrade to add more.",
-    "planLimitModule": "This feature isn't included in your plan."
+    "planLimitModule": "This feature isn't included in your plan.",
+    "emailSendFailed": "We couldn't send the sign-in email right now. Please try again in a few minutes.",
+    "rateLimited": "Too many attempts. Please wait a few minutes and try again."
   },
   "home": {
     "greeting": "Welcome",

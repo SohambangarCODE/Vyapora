@@ -24,13 +24,22 @@ afterEach(() => jest.useRealTimers());
 
 describe('VerifyCodeScreen', () => {
   it('shows an inline error for a wrong or expired code and stays on the screen', async () => {
-    verifyOtp.mockResolvedValue({ data: {}, error: { message: 'Token has expired or is invalid' } });
+    verifyOtp.mockResolvedValue({ data: {}, error: { code: 'otp_expired', status: 403, message: 'Token has expired or is invalid' } });
     await render(<VerifyCodeScreen />);
     await fireEvent.changeText(screen.getByTestId('code-input'), '123456');
     await fireEvent.press(screen.getByTestId('verify-button'));
     await waitFor(() => expect(screen.getByText(i18n.t('auth.invalidCode'))).toBeTruthy());
     expect(verifyOtp).toHaveBeenCalledWith({ email: 'owner@test.dev', token: '123456', type: 'email' });
     expect(screen.getByTestId('code-input')).toBeTruthy();
+  });
+
+  it('says there is no internet instead of "wrong code" when offline', async () => {
+    verifyOtp.mockResolvedValue({ data: {}, error: { message: 'Network request failed' } });
+    await render(<VerifyCodeScreen />);
+    await fireEvent.changeText(screen.getByTestId('code-input'), '123456');
+    await fireEvent.press(screen.getByTestId('verify-button'));
+    await waitFor(() => expect(screen.getByText(i18n.t('errors.network'))).toBeTruthy());
+    expect(screen.queryByText(i18n.t('auth.invalidCode'))).toBeNull();
   });
 
   it('disables resend for 60 seconds after mount', async () => {
