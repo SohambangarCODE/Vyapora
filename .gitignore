@@ -1,0 +1,15 @@
+node_modules/
+.turbo/
+dist/
+coverage/
+.env
+.env.local
+*.log
+.superpowers/
+# expo
+.expo/
+apps/mobile/android/
+apps/mobile/ios/
+# supabase
+supabase/.branches/
+supabase/.temp/

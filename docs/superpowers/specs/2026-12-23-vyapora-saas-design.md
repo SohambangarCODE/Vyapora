@@ -32,6 +32,7 @@ One person can be Owner of several businesses (branches, or completely different
 - An owner can sign up, set up their business and add staff in under 5 minutes.
 - Workers clock in with a selfie and location proof. The owner trusts the record.
 - Month-end salary is calculated automatically from attendance, with advances, overtime and commission, and payslips are shared on WhatsApp.
+- **Every advance given to an employee is recorded** (date, amount, how it was paid), with the outstanding balance always visible and recovered automatically from salary.
 - Stock in and out, with low-stock alerts.
 - Business-type modules: workshop job cards, tuition batches and fees, salon appointments and commission.
 - Plans and limits that are enforced, with subscription payments.
@@ -193,6 +194,23 @@ A pg_cron job each night (and on demand) turns raw punches into one `attendance_
 5. Payslip PDFs are made on the phone → shared on WhatsApp. Owner marks each as paid (cash / UPI / bank) with the date.
 6. Workers see their own payslips in the app.
 
+### 8.4a Salary advances (requested by the user)
+Owners regularly hand workers cash before payday. Vyapora keeps a ledger of this per employee.
+
+- **Record an advance:** from the employee's page or a quick "Give advance" button. Fields: amount, date, paid via (cash / UPI / bank), given by (defaults to the logged-in owner/manager), note/reason, optional photo of a signed slip.
+- **Recovery plan**, chosen when recording:
+  - *Full* from the next salary (default),
+  - *Instalments*: a fixed amount per month (e.g. ₹1,000/month), or split over N months,
+  - *Manual*: the owner decides each payroll how much to deduct.
+- **Outstanding balance** per employee = total advances − total recovered. Shown on the employee card, on the staff list, and on the payroll draft.
+- **In payroll:** the run adds a deduction line for each employee's due instalment(s). The owner can change or skip it for that month (with a note). The deduction is **capped at the net pay** so salary never goes negative; anything not recovered carries forward to next month.
+- **Repayment in cash:** the owner can also record a direct repayment outside payroll, which reduces the balance.
+- **On finalize** the recoveries are written to the ledger. Unlocking a payroll run reverses them.
+- **Worker view:** each worker sees their own advances, repayments and remaining balance, so there are no disputes. Each new advance can trigger a push notification to the worker ("₹2,000 advance recorded on 12 Jan").
+- **Leaving employees:** the final settlement shows the outstanding balance clearly before the employee is deactivated.
+- **Report:** all outstanding advances across staff, with totals, exportable.
+- Managers can record advances only if the owner allows it (same permission as payroll). Every edit or delete is audited; recorded advances are never hard-deleted, only voided with a reason.
+
 ### 8.5 Inventory
 - `items` (name, SKU, unit, cost, sale price, reorder level, category).
 - **Every stock change is a row in `stock_movements`** (purchase, sale, used in a job, adjustment, transfer between branches). Current stock = sum of movements, cached on the item and kept up to date by a trigger.
@@ -228,7 +246,7 @@ All tables have `id uuid`, `created_at`, `updated_at`. Business-data tables have
 
 **People & time:** `staff` (name, phone, designation, join_date, pay_type, base_rate, ot_rate, commission_pct, user_id, active), `shifts`, `staff_shifts`, `attendance_events` (staff_id, kind in/out, device_time, server_time, lat, lng, accuracy_m, selfie_path, source self/manager/kiosk, client_uuid unique, flags[], approved_by), `attendance_days`, `holidays`, `leave_types`, `leave_balances`, `leave_requests`.
 
-**Money to staff:** `staff_adjustments` (advance / bonus / fine / deduction, amount, month to recover in), `payroll_runs` (period, status draft/finalized), `payslips` (run_id, staff_id, gross, deductions, net, breakdown jsonb, pdf_path, paid_at, paid_via).
+**Money to staff:** `staff_advances` (staff_id, amount, given_on, paid_via, given_by, note, slip_path, recovery_mode full/instalment/manual, instalment_amount, start_month, status active/settled/void, void_reason), `advance_transactions` (advance_id, kind recovery/repayment/reversal, amount, payslip_id nullable, on_date, by_user), `staff_adjustments` (bonus / fine / other deduction for a given month), `payroll_runs` (period, status draft/finalized), `payslips` (run_id, staff_id, gross, deductions, net, breakdown jsonb, pdf_path, paid_at, paid_via).
 
 **Stock & sales:** `item_categories`, `items`, `stock_movements` (item_id, qty ±, kind, ref_type, ref_id), `suppliers`, `purchases`, `purchase_lines`, `customers`, `services`, `invoices`, `invoice_lines` (item_id or service_id, qty, rate, tax, staff_id), `payments`.
 
@@ -249,7 +267,7 @@ Large, fast-growing table: `attendance_events`. Indexed on `(business_id, staff_
 - Errors and crashes go to Sentry. Product analytics (PostHog free tier) is optional, Phase 4.
 
 ## 11. Testing approach
-- `packages/payroll`: pure functions, unit tested with Vitest, covering every pay type, half days, joining/leaving mid-month, advances spread across months, overtime, commission.
+- `packages/payroll`: pure functions, unit tested with Vitest, covering every pay type, half days, joining/leaving mid-month, advances spread across months, advance deduction capped at net pay with carry-forward, multiple open advances, overtime, commission.
 - Database: pgTAP tests for RLS isolation, triggers (stock totals), plan limits.
 - Edge Functions: tested against a local Supabase (`supabase start`).
 - Mobile: component tests for key screens. Maestro end-to-end flows (sign up → add staff → clock in → run payroll) in Phase 3+.
@@ -260,7 +278,7 @@ Large, fast-growing table: `attendance_events`. Indexed on `(business_id, staff_
 |---|---|---|
 | **0. Foundation** | Monorepo, Supabase project + local dev, CI, auth (Google + email OTP), organizations/businesses/memberships, RLS helpers + tests, module registry, app shell with business switcher, i18n, theming | An owner can sign up, create a business of any type, and see a module-driven home screen |
 | **1. Staff & attendance** | Staff, invites, roles, shifts, clock-in with selfie + geofence + offline queue, flags review, daily roll-up, leave & holidays, worker's own history | Workers clock in from their phones; owner sees an accurate daily board |
-| **2. Payroll** | Adjustments/advances, payroll run, drafts, finalize/lock, payslip PDF + WhatsApp, worker payslip view, kiosk mode | A month's salary for all pay types is right and shared in minutes |
+| **2. Payroll** | Advances ledger (record, instalments, balances, worker view), adjustments, payroll run, drafts, finalize/lock, payslip PDF + WhatsApp, worker payslip view, kiosk mode | A month's salary for all pay types is right and shared in minutes |
 | **3. Inventory, customers, invoices** | Items, movements, purchases, low-stock alerts, customers, invoices with GST option + UPI QR, payments, basic reports | A shop can track stock and bill customers |
 | **4. Vertical modules** | Workshop job cards, tuition batches/fees/student attendance, salon appointments/commission | Each of the 3 business types has its own day-to-day flow |
 | **5. SaaS layer** | Plans, limits, Razorpay subscriptions, trial/expiry, platform admin web panel, Play Store release | A stranger can download, subscribe and pay without talking to you |
