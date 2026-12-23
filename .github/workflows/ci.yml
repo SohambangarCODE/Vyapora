@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    name: Typecheck, lint, unit and database tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Includes the database tests (PGlite with a Supabase auth/roles stub).
+      - run: pnpm turbo run typecheck lint test
+
+  supabase:
+    name: Migrations on a real Supabase stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Applies every migration to real Supabase Postgres (catches differences from the test stub).
+      - run: pnpm exec supabase db start
+      - run: pnpm exec supabase db lint --level error
+      - name: Database types are up to date
+        run: |
+          pnpm db:types
+          git diff --exit-code packages/shared/src/database.types.ts
