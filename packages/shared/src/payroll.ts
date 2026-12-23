@@ -71,7 +71,8 @@ export function monthStart(date: string): string {
   return `${date.slice(0, 7)}-01`;
 }
 
-function addMonths(month: string, n: number): string {
+/** YYYY-MM-01 of the month `n` months after (or before, if negative) `month`. */
+export function addMonths(month: string, n: number): string {
   const y = Number(month.slice(0, 4));
   const m = Number(month.slice(5, 7)) - 1 + n;
   const year = y + Math.floor(m / 12);

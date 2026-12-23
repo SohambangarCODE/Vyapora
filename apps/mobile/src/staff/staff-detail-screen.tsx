@@ -1,3 +1,4 @@
+import { formatMoney } from '@vyapora/payroll';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +8,7 @@ import { useActiveBusiness } from '@/business/use-active-business';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
+import { useAdvanceBalances, useCanPayroll } from '@/payroll/use-advances';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { inviteMessage, openInvite, useCreateInvite, useSetMemberRole, useSetStaffActive, useStaff } from './use-staff';
 
@@ -18,6 +20,9 @@ export function StaffDetailScreen({ staffId }: { staffId: string }) {
   const createInvite = useCreateInvite(staffId);
   const setActive = useSetStaffActive(staffId);
   const setRole = useSetMemberRole();
+  const canPayroll = useCanPayroll();
+  const balances = useAdvanceBalances(active?.id, canPayroll);
+  const advanceBalance = balances.data?.get(staffId)?.outstanding ?? 0;
   const [newCode, setNewCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const onError = (e: Error) => setError(mapRpcError(e));
@@ -35,14 +40,20 @@ export function StaffDetailScreen({ staffId }: { staffId: string }) {
   const membership = s.memberships.find((m) => m.status === 'active');
 
   const confirmActive = (next: boolean) =>
-    Alert.alert(t(next ? 'staff.reactivateTitle' : 'staff.deactivateTitle', { name: s.name }), t(next ? 'staff.reactivateBody' : 'staff.deactivateBody'), [
+    Alert.alert(
+      t(next ? 'staff.reactivateTitle' : 'staff.deactivateTitle', { name: s.name }),
+      next || advanceBalance <= 0
+        ? t(next ? 'staff.reactivateBody' : 'staff.deactivateBody')
+        : `${t('staff.deactivateBody')}\n\n${t('advances.stillOutstanding', { amount: formatMoney(advanceBalance) })}`,
+      [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t(next ? 'staff.reactivate' : 'staff.deactivate'),
         style: next ? 'default' : 'destructive',
         onPress: () => setActive.mutate(next, { onError }),
       },
-    ]);
+      ],
+    );
 
   return (
     <Screen>
@@ -58,12 +69,29 @@ export function StaffDetailScreen({ staffId }: { staffId: string }) {
             {t('staff.shift')}: {s.shift.name} {s.shift.start_time.slice(0, 5)}–{s.shift.end_time.slice(0, 5)}
           </AppText>
         ) : null}
-        {isOwner && s.staff_pay ? (
+        {canPayroll && s.staff_pay ? (
           <AppText>
             {t('staff.paySection')}: ₹{s.staff_pay.base_rate} / {t(`staff.payPer.${s.staff_pay.pay_type}`)}
           </AppText>
         ) : null}
       </View>
+
+      {canPayroll ? (
+        <View style={styles.card}>
+          <AppText testID="advance-balance" variant="heading">
+            {t('payroll.advanceBalance', { amount: formatMoney(advanceBalance) })}
+          </AppText>
+          {s.active ? (
+            <Button testID="give-advance" label={t('advances.give')} onPress={() => router.push(`/m/staff/${staffId}/advance`)} />
+          ) : null}
+          <Button
+            testID="view-advances"
+            variant="secondary"
+            label={t('advances.title')}
+            onPress={() => router.push(`/m/staff/${staffId}/advances`)}
+          />
+        </View>
+      ) : null}
 
       {isOwner && s.active && !s.user_id ? (
         <View style={styles.card}>

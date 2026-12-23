@@ -1,3 +1,4 @@
+import { formatMoney } from '@vyapora/payroll';
 import { screen, within } from '@testing-library/react-native';
 import { useActiveBusiness } from '@/business/use-active-business';
 import { i18n, initI18n } from '@/i18n';
@@ -19,7 +20,8 @@ const STAFF = [
 ];
 
 beforeAll(() => initI18n('en'));
-beforeEach(() => fakeTables(supabase.from as jest.Mock, { staff: STAFF }));
+const MODULES = [{ module_key: 'staff' }, { module_key: 'attendance' }, { module_key: 'payroll' }];
+beforeEach(() => fakeTables(supabase.from as jest.Mock, { staff: STAFF, business_modules: MODULES }));
 
 const asRole = (role: string) => (useActiveBusiness as jest.Mock).mockReturnValue({ id: 'biz-1', name: 'Glow Salon', role, staffId: null });
 
@@ -40,5 +42,17 @@ describe('StaffListScreen', () => {
     await renderWithClient(<StaffListScreen />);
     await screen.findByTestId('staff-row-s1');
     expect(screen.queryByTestId('add-staff')).toBeNull();
+  });
+});
+
+describe('StaffListScreen — advances', () => {
+  it('the staff list shows the advance badge', async () => {
+    asRole('owner');
+    (supabase.rpc as jest.Mock).mockImplementation(async (fn: string) =>
+      fn === 'staff_advance_balances' ? { data: [{ staff_id: 's1', outstanding: 1200, open_count: 2 }], error: null } : { data: null, error: null },
+    );
+    await renderWithClient(<StaffListScreen />);
+    expect(await screen.findByTestId('advance-badge-s1')).toHaveTextContent(i18n.t('advances.badge', { amount: formatMoney(1200) }));
+    expect(screen.queryByTestId('advance-badge-s2')).toBeNull();
   });
 });
