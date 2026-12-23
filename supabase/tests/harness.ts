@@ -31,10 +31,10 @@ $$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
+-- Like new Supabase projects: schema usage only, no automatic table grants to anon/authenticated.
+-- Migrations must grant table access explicitly.
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to service_role;
 `;
 
 const MIGRATIONS_DIR = join(__dirname, '..', 'migrations');

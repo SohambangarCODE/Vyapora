@@ -2,15 +2,13 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { I18nextProvider, useTranslation } from 'react-i18next';
+import { I18nextProvider } from 'react-i18next';
 import { SessionProvider, useSession } from '@/auth/session-provider';
 import { useMyBusinesses } from '@/business/use-my-businesses';
-import { AppText } from '@/components/app-text';
-import { Button } from '@/components/button';
-import { Screen } from '@/components/screen';
 import { i18n, initI18n } from '@/i18n';
 import { queryClient } from '@/lib/query-client';
 import { resolveRoute } from '@/navigation/resolve-route';
+import { LoadError } from '@/navigation/load-error';
 
 initI18n();
 void SplashScreen.preventAutoHideAsync();
@@ -25,7 +23,7 @@ function RootNavigator() {
     if (route !== 'loading') void SplashScreen.hideAsync();
   }, [route]);
 
-  if (route === 'error') return <LoadError onRetry={() => void businesses.refetch()} />;
+  if (route === 'error') return <LoadError error={businesses.error} onRetry={() => void businesses.refetch()} />;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -42,15 +40,6 @@ function RootNavigator() {
   );
 }
 
-function LoadError({ onRetry }: { onRetry: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <Screen>
-      <AppText>{t('errors.network')}</AppText>
-      <Button label={t('common.retry')} onPress={onRetry} />
-    </Screen>
-  );
-}
 
 export default function RootLayout() {
   return (

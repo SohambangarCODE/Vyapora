@@ -99,7 +99,8 @@
     "planLimitBusinesses": "Your plan allows only one business. Upgrade to add more.",
     "planLimitModule": "This feature isn't included in your plan.",
     "emailSendFailed": "We couldn't send the sign-in email right now. Please try again in a few minutes.",
-    "rateLimited": "Too many attempts. Please wait a few minutes and try again."
+    "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+    "loadFailed": "We couldn't load your businesses. Please try again."
   },
   "home": {
     "greeting": "Welcome",

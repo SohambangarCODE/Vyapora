@@ -128,10 +128,13 @@ describe('row level security', () => {
   });
 
   it('signed-out visitors see nothing', async () => {
-    await asAnon(db, async (tx) => {
-      expect(await rows(tx, 'select 1 from public.businesses')).toEqual([]);
-      expect(await rows(tx, 'select 1 from public.plans')).toEqual([]);
-      expect(await rows(tx, 'select 1 from public.profiles')).toEqual([]);
-    });
+    // Either no rows or no access at all: a signed-out visitor must never see data.
+    for (const table of ['businesses', 'plans', 'profiles', 'memberships']) {
+      const seen = await asAnon(db, (tx) => rows(tx, `select 1 from public.${table}`)).catch((e: { code?: string }) => {
+        if (e.code === '42501') return [];
+        throw e;
+      });
+      expect(seen).toEqual([]);
+    }
   });
 });
