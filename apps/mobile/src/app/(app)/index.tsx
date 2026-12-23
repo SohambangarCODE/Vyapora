@@ -1,16 +1,27 @@
 import { useTranslation } from 'react-i18next';
-import { AppText } from '@/components/app-text';
+import { View } from 'react-native';
+import { BusinessSwitcher } from '@/business/business-switcher';
+import { ModuleCard } from '@/business/module-card';
+import { useActiveBusiness } from '@/business/use-active-business';
+import { useEnabledModules } from '@/business/use-enabled-modules';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { supabase } from '@/lib/supabase';
+import { spacing } from '@/theme/tokens';
 
-// Placeholder until the app-shell task builds the module-driven home.
 export default function Home() {
   const { t } = useTranslation();
+  const active = useActiveBusiness();
+  const modules = useEnabledModules(active?.id ?? null);
   return (
     <Screen>
-      <AppText variant="title">{t('home.greeting')}</AppText>
-      <Button variant="secondary" label={t('auth.signOut')} onPress={() => supabase.auth.signOut()} />
+      <BusinessSwitcher />
+      <View style={{ gap: spacing.sm }}>
+        {modules.map((m) => (
+          <ModuleCard key={m.key} module={m} />
+        ))}
+      </View>
+      <Button variant="link" label={t('auth.signOut')} onPress={() => supabase.auth.signOut()} />
     </Screen>
   );
 }

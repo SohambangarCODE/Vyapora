@@ -1,11 +1,13 @@
 import type { CreateBusinessInput } from '@vyapora/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { useActiveBusinessStore } from './active-business-store';
 
 export const MY_BUSINESSES_KEY = ['my-businesses'] as const;
 
 export function useCreateBusiness() {
   const queryClient = useQueryClient();
+  const setActive = useActiveBusinessStore((s) => s.setActiveBusinessId);
   return useMutation<string, Error, CreateBusinessInput>({
     mutationFn: async (input) => {
       const { data, error } = await supabase.rpc('create_business', {
@@ -19,6 +21,9 @@ export function useCreateBusiness() {
       if (error) throw Object.assign(new Error(error.message), error);
       return data as string;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: MY_BUSINESSES_KEY }),
+    onSuccess: (id) => {
+      setActive(id);
+      return queryClient.invalidateQueries({ queryKey: MY_BUSINESSES_KEY });
+    },
   });
 }
