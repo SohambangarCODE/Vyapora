@@ -20,7 +20,11 @@ interface PunchArgs {
 async function punch(tx: Tx, biz: string, a: PunchArgs = {}): Promise<string> {
   const [r] = await rows<{ id: string }>(
     tx,
-    'select public.record_punch($1::uuid, $2::uuid, $3::public.punch_kind, $4::timestamptz, $5, $6, $7, $8, $9, $10) as id',
+    // By default the selfie path is the caller's own, as the app uploads it: <business>/<staff>/<punch>.jpg.
+    `select public.record_punch($1::uuid, $2::uuid, $3::public.punch_kind, $4::timestamptz, $5, $6, $7, $8, $9,
+       coalesce($10, case when $11 then $2 || '/' ||
+         (select s.id from public.staff s where s.business_id = $2::uuid and s.user_id = auth.uid() and s.active)::text
+         || '/' || $1 || '.jpg' end)) as id`,
     [
       a.clientUuid ?? randomUUID(),
       biz,
@@ -31,7 +35,8 @@ async function punch(tx: Tx, biz: string, a: PunchArgs = {}): Promise<string> {
       a.accuracyM === undefined ? 12 : a.accuracyM,
       a.mocked ?? false,
       a.offline ?? false,
-      a.selfiePath === undefined ? 'x/y/z.jpg' : a.selfiePath,
+      a.selfiePath ?? null,
+      a.selfiePath === undefined,
     ],
   );
   return r!.id;

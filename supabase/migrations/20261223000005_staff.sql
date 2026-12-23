@@ -248,6 +248,8 @@ alter table public.shifts enable row level security;
 alter table public.staff enable row level security;
 alter table public.staff_pay enable row level security;
 
+-- Older projects and the local stack grant new tables to everyone by default: start from nothing.
+revoke all on public.shifts, public.staff, public.staff_pay from anon, authenticated;
 grant select on public.shifts, public.staff, public.staff_pay to authenticated;
 grant insert (business_id, name, start_time, end_time, grace_minutes, break_minutes, min_full_day_minutes, min_half_day_minutes, weekly_off)
   on public.shifts to authenticated;

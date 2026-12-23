@@ -77,9 +77,16 @@ export interface Db extends Tx {
   transaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T>;
 }
 
-export async function createPgliteDb(): Promise<Db> {
+/**
+ * `legacyDefaultGrants` mimics older Supabase projects and the local stack, which grant every new
+ * table to anon/authenticated by default; migrations must still end up with only what they grant.
+ */
+export async function createPgliteDb(opts: { legacyDefaultGrants?: boolean } = {}): Promise<Db> {
   const db = new PGlite();
   await db.exec(SUPABASE_STUB);
+  if (opts.legacyDefaultGrants) {
+    await db.exec('alter default privileges in schema public grant all on tables to anon, authenticated;');
+  }
   for (const file of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort()) {
     await db.exec(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'));
   }

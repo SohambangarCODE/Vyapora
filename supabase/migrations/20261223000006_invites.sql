@@ -150,7 +150,20 @@ begin
   end if;
   if p_active then
     perform public.assert_staff_capacity(v_staff.business_id);
-    update public.staff set active = true, left_on = null where id = p_staff_id;
+    if v_staff.user_id is not null and exists (
+      select 1 from public.staff s
+      where s.business_id = v_staff.business_id and s.user_id = v_staff.user_id and s.active and s.id <> p_staff_id
+    ) then
+      -- They already came back under another staff record: free this one for a fresh invite.
+      update public.staff set active = true, left_on = null, user_id = null where id = p_staff_id;
+    else
+      update public.staff set active = true, left_on = null where id = p_staff_id;
+      -- Give a worker who had joined their access back.
+      if v_staff.user_id is not null then
+        update public.memberships set status = 'active', staff_id = p_staff_id
+        where business_id = v_staff.business_id and user_id = v_staff.user_id and role <> 'owner';
+      end if;
+    end if;
   else
     update public.staff
     set active = false, left_on = coalesce(p_left_on, public.local_today(v_staff.business_id))
@@ -170,6 +183,8 @@ $$;
 alter table public.invites enable row level security;
 alter table public.invite_attempts enable row level security;
 
+-- Older projects and the local stack grant new tables to everyone by default: start from nothing.
+revoke all on public.invites, public.invite_attempts from anon, authenticated;
 grant select on public.invites to authenticated;
 create policy invites_read_owner on public.invites for select to authenticated
   using (public.has_role(business_id, '{owner}'));

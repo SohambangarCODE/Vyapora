@@ -512,6 +512,8 @@ create trigger holidays_refresh after insert or delete on public.holidays
 -- ---------------------------------------------------------------- RLS and grants
 
 alter table public.attendance_days enable row level security;
+-- Older projects and the local stack grant new tables to everyone by default: start from nothing.
+revoke all on public.attendance_days from anon, authenticated;
 grant select on public.attendance_days to authenticated;
 create policy attendance_days_read on public.attendance_days for select to authenticated
   using (

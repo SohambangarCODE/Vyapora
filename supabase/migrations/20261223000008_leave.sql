@@ -232,6 +232,8 @@ alter table public.holidays enable row level security;
 alter table public.leave_types enable row level security;
 alter table public.leave_requests enable row level security;
 
+-- Older projects and the local stack grant new tables to everyone by default: start from nothing.
+revoke all on public.holidays, public.leave_types, public.leave_requests from anon, authenticated;
 grant select on public.holidays, public.leave_types, public.leave_requests to authenticated;
 grant insert (business_id, on_date, name), delete on public.holidays to authenticated;
 grant insert (business_id, name, paid, annual_quota) on public.leave_types to authenticated;

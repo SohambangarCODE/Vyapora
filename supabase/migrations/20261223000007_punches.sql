@@ -27,6 +27,8 @@ create table public.attendance_events (
   created_at timestamptz not null default now()
 );
 create index attendance_events_staff_time_idx on public.attendance_events (business_id, staff_id, punched_at);
+-- Per-person day queries (roll-up, live status, board flags, staff-day screen) filter on staff and time only.
+create index attendance_events_staff_punched_idx on public.attendance_events (staff_id, punched_at);
 
 -- Great-circle distance in metres (haversine).
 create function public.distance_m(lat1 float8, lng1 float8, lat2 float8, lng2 float8) returns float8
@@ -57,6 +59,7 @@ declare
   v_biz public.businesses%rowtype;
   v_device timestamptz := coalesce(p_device_time, now());
   v_flags text[] := '{}';
+  v_selfie text;
   v_id uuid;
 begin
   -- A retry of a punch that already reached us returns the same row.
@@ -100,7 +103,10 @@ begin
   if coalesce(p_offline, false) and now() - v_device > interval '10 minutes' then
     v_flags := array_append(v_flags, 'synced_late');
   end if;
-  if p_selfie_path is null then
+  -- A punch may only carry its own photo: <business>/<staff>/<client uuid>.jpg (the app's upload path).
+  v_selfie := case when p_selfie_path = p_business_id::text || '/' || v_staff_id::text || '/' || p_client_uuid::text || '.jpg'
+                   then p_selfie_path end;
+  if v_selfie is null then
     v_flags := array_append(v_flags, 'no_selfie');
   end if;
 
@@ -110,7 +116,7 @@ begin
   values (
     p_business_id, v_staff_id, p_kind,
     case when coalesce(p_offline, false) then least(v_device, now()) else now() end,
-    p_device_time, p_lat, p_lng, p_accuracy_m, p_selfie_path,
+    p_device_time, p_lat, p_lng, p_accuracy_m, v_selfie,
     'self', p_client_uuid, v_flags, case when cardinality(v_flags) > 0 then 'flagged' else 'ok' end, v_uid)
   returning id into v_id;
   return v_id;
@@ -120,6 +126,8 @@ $$;
 -- ---------------------------------------------------------------- RLS and grants
 
 alter table public.attendance_events enable row level security;
+-- Older projects and the local stack grant new tables to everyone by default: start from nothing.
+revoke all on public.attendance_events from anon, authenticated;
 grant select on public.attendance_events to authenticated;
 create policy attendance_events_read on public.attendance_events for select to authenticated
   using (
