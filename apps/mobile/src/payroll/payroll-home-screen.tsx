@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { mapRpcError } from '@/business/map-rpc-error';
 import { useActiveBusiness } from '@/business/use-active-business';
 import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
 import { ChipGroup } from '@/components/chip-group';
 import { Screen } from '@/components/screen';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -78,6 +79,12 @@ export function PayrollHomeScreen() {
           </Pressable>
         );
       })}
+      <Button
+        testID="advances-report"
+        variant="secondary"
+        label={t('advances.report')}
+        onPress={() => router.push('/m/payroll/advances')}
+      />
       {isOwner ? (
         <View style={styles.card}>
           <AppText variant="heading">{t('payroll.periodTitle')}</AppText>

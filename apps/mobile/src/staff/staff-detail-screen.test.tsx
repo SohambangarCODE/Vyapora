@@ -95,3 +95,55 @@ describe('StaffDetailScreen — advances', () => {
     expect(alert.mock.calls[0]![1]).toContain(i18n.t('advances.stillOutstanding', { amount: formatMoney(2500) }));
   });
 });
+
+describe('StaffDetailScreen — payroll access', () => {
+  const MANAGER = {
+    ...STAFF,
+    user_id: 'u-9',
+    memberships: [{ id: 'm-9', role: 'manager', status: 'active', payroll_access: false }],
+  };
+
+  it('the owner can switch payroll access for a manager; nobody else sees the switch', async () => {
+    fakeTables(supabase.from as jest.Mock, { staff: MANAGER, business_modules: MODULES });
+    rpc.mockResolvedValue({ data: null, error: null });
+    await renderWithClient(<StaffDetailScreen staffId="s3" />);
+    const toggle = await screen.findByTestId('payroll-access');
+    expect(toggle.props.value).toBe(false);
+    expect(screen.getByText(i18n.t('payroll.access'))).toBeTruthy();
+    await fireEvent(toggle, 'valueChange', true);
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('set_payroll_access', {
+        p_membership_id: 'm-9',
+        p_allow: true,
+      }),
+    );
+  });
+
+  it('a staff member (not a manager) has no payroll access switch', async () => {
+    fakeTables(supabase.from as jest.Mock, {
+      staff: {
+        ...MANAGER,
+        memberships: [{ id: 'm-9', role: 'staff', status: 'active', payroll_access: false }],
+      },
+      business_modules: MODULES,
+    });
+    rpc.mockResolvedValue({ data: null, error: null });
+    await renderWithClient(<StaffDetailScreen staffId="s3" />);
+    await screen.findByTestId('toggle-role');
+    expect(screen.queryByTestId('payroll-access')).toBeNull();
+  });
+
+  it('a manager looking at another manager sees no payroll access switch', async () => {
+    fakeTables(supabase.from as jest.Mock, { staff: MANAGER, business_modules: MODULES });
+    (useActiveBusiness as jest.Mock).mockReturnValue({
+      id: 'biz-1',
+      name: 'Glow Salon',
+      role: 'manager',
+      staffId: 's1',
+    });
+    rpc.mockResolvedValue({ data: true, error: null });
+    await renderWithClient(<StaffDetailScreen staffId="s3" />);
+    await screen.findByText(MANAGER.name);
+    expect(screen.queryByTestId('payroll-access')).toBeNull();
+  });
+});

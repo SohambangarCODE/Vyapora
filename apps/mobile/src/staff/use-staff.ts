@@ -56,7 +56,7 @@ export function useStaff(staffId: string | undefined) {
           'id, business_id, name, phone, designation, join_date, active, left_on, user_id, shift_id, ' +
             'shift:shifts(id, name, start_time, end_time), ' +
             'staff_pay(pay_type, base_rate, ot_rate, commission_pct), ' +
-            'memberships(id, role, status), invites(code, used_at, expires_at)',
+            'memberships(id, role, status, payroll_access), invites(code, used_at, expires_at)',
         )
         .eq('id', staffId!)
         .maybeSingle();
@@ -79,7 +79,7 @@ export interface StaffDetail {
   shift_id: string | null;
   shift: { id: string; name: string; start_time: string; end_time: string } | null;
   staff_pay: { pay_type: 'monthly' | 'daily' | 'hourly'; base_rate: number; ot_rate: number | null; commission_pct: number | null } | null;
-  memberships: { id: string; role: 'owner' | 'manager' | 'staff'; status: string }[];
+  memberships: { id: string; role: 'owner' | 'manager' | 'staff'; status: string; payroll_access: boolean }[];
   invites: OpenInvite[];
 }
 
@@ -176,6 +176,18 @@ export function useSetMemberRole() {
       raise(error);
     },
     onSettled: () => Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: ['my-businesses'] })]),
+  });
+}
+
+/** Owner only: lets a manager see pay, give advances and work out salary (or takes that away). */
+export function useSetPayrollAccess() {
+  const invalidate = useInvalidateStaff();
+  return useMutation<void, Error, { membershipId: string; allow: boolean }>({
+    mutationFn: async ({ membershipId, allow }) => {
+      const { error } = await supabase.rpc('set_payroll_access', { p_membership_id: membershipId, p_allow: allow });
+      raise(error);
+    },
+    onSettled: invalidate,
   });
 }
 

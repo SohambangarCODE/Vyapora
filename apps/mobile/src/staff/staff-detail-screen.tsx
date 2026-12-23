@@ -2,7 +2,7 @@ import { formatMoney } from '@vyapora/payroll';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Share, StyleSheet, View } from 'react-native';
+import { Alert, Share, StyleSheet, Switch, View } from 'react-native';
 import { mapRpcError } from '@/business/map-rpc-error';
 import { useActiveBusiness } from '@/business/use-active-business';
 import { AppText } from '@/components/app-text';
@@ -10,7 +10,15 @@ import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { useAdvanceBalances, useCanPayroll } from '@/payroll/use-advances';
 import { colors, radius, spacing } from '@/theme/tokens';
-import { inviteMessage, openInvite, useCreateInvite, useSetMemberRole, useSetStaffActive, useStaff } from './use-staff';
+import {
+  inviteMessage,
+  openInvite,
+  useCreateInvite,
+  useSetMemberRole,
+  useSetPayrollAccess,
+  useSetStaffActive,
+  useStaff,
+} from './use-staff';
 
 export function StaffDetailScreen({ staffId }: { staffId: string }) {
   const { t } = useTranslation();
@@ -20,6 +28,7 @@ export function StaffDetailScreen({ staffId }: { staffId: string }) {
   const createInvite = useCreateInvite(staffId);
   const setActive = useSetStaffActive(staffId);
   const setRole = useSetMemberRole();
+  const setPayrollAccess = useSetPayrollAccess();
   const canPayroll = useCanPayroll();
   const balances = useAdvanceBalances(active?.id, canPayroll);
   const advanceBalance = balances.data?.get(staffId)?.outstanding ?? 0;
@@ -138,6 +147,21 @@ export function StaffDetailScreen({ staffId }: { staffId: string }) {
               setRole.mutate({ membershipId: membership.id, role: membership.role === 'staff' ? 'manager' : 'staff' }, { onError })
             }
           />
+          {membership.role === 'manager' ? (
+            <View style={styles.switchRow}>
+              <View style={{ flex: 1, gap: spacing.xs }}>
+                <AppText>{t('payroll.access')}</AppText>
+                <AppText variant="small">{t('payroll.accessHint')}</AppText>
+              </View>
+              <Switch
+                testID="payroll-access"
+                accessibilityLabel={t('payroll.access')}
+                value={membership.payroll_access}
+                disabled={setPayrollAccess.isPending}
+                onValueChange={(allow) => setPayrollAccess.mutate({ membershipId: membership.id, allow }, { onError })}
+              />
+            </View>
+          ) : null}
         </View>
       ) : null}
 
@@ -168,5 +192,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   code: { fontSize: 32, fontWeight: '700', letterSpacing: 6, textAlign: 'center', color: colors.primary },
 });
