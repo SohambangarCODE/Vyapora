@@ -102,6 +102,28 @@ cd apps/mobile && npx eas-cli@latest build --profile preview --platform android
 
 The new app needs camera and location permissions; the texts are in `apps/mobile/app.json`, so a new build is required (an over-the-air update is not enough).
 
+## Phase 2a: salary and advances
+
+**Who can see pay.** The owner always can. A manager can only after the owner turns on **Can see and run payroll** on that manager's staff page. Everyone else sees nothing about pay except their own payslips and advances. All of it needs the Payroll module switched on.
+
+**Giving an advance.** On a staff member's page tap **Give advance**: amount, date, how it was paid (cash, UPI, bank), an optional note and an optional photo of the signed slip. Choose how it is paid back: **all from the next salary**, **a fixed amount every month** (or split over 2, 3, 4 or 6 months), or **manually**. If the slip photo fails to upload, the advance is still saved. The staff list shows a badge for everyone who owes money. Under **Advances**, **Record repayment** takes back cash (it pays off the oldest advance first), and **Void** cancels an advance that nothing has been recovered from yet (a reason is required). **Outstanding advances** on the payroll screen lists everyone who owes, largest first, with the total and **Export CSV**.
+
+**Working out a month.** Salary can only be worked out after the month has ended. Open **Payroll**, pick the month, tap **Work out salary**. The phone computes every payslip from the month's attendance, leave, holidays, pay settings, bonuses/fines and advances, and saves it as a draft. You can open a person and change any line, but every change needs a reason and is marked "Changed by hand". **Add bonus or fine** adds a bonus, commission, fine or other deduction and recalculates straight away. If attendance changed after the draft was made, the app refuses to save edits or finalize until you tap **Recalculate**, so nobody is paid from old numbers. The owner chooses how daily pay is counted for monthly salaries: calendar days, 26 or 30.
+
+**Finalizing.** **Finalize** locks the month: advance recoveries are taken off the balances, and that month's attendance, leave and holidays can no longer change. A worker who clocks in on a locked day is still recorded, but flagged "After salary was finalized". After finalizing, each person has **Share payslip** (a PDF in the app's language, via WhatsApp or anything else) and **Mark paid** (date plus cash/UPI/bank; tap again to clear it). Only the owner can **Unlock** a month (a reason is required). Unlocking puts the recovered advance money back and opens the month for changes. Everything is written to `audit_log`.
+
+**Workers.** A worker's home has **My salary**: their finalized payslips, newest first, each with net pay and whether it has been paid, plus **Download / share** as PDF. **My advances** shows what they still owe and every recovery and repayment. Drafts are never visible to workers.
+
+**Rolling Phase 2a out to the cloud project:**
+
+```sh
+pnpm exec supabase db push --remote   # applies migrations 10–12
+pnpm db:types:linked                   # regenerate database types from the cloud schema
+pnpm turbo run typecheck lint test --concurrency=1
+```
+
+The app now uses the camera for slip photos, plus `expo-print` and `expo-sharing`, so it needs a new build (an over-the-air update is not enough).
+
 ## Going to production — checklist
 
 - **Email:** Supabase's built-in email sender is heavily rate-limited. Configure a free custom SMTP (e.g. Resend or Brevo) in the Supabase dashboard before real users sign in.
