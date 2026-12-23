@@ -6,6 +6,7 @@
     "@expo/ui": "~58.2.1",
     "@expo/vector-icons": "^15.0.2",
     "@hookform/resolvers": "^7.0.26",
+    "@react-native-google-signin/google-signin": "^17.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.108.9",
     "@vyapora/modules": "workspace:*",
@@ -63,6 +64,9 @@
     "preset": "jest-expo",
     "setupFiles": [
       "./jest.setup.js"
-    ]
+    ],
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1"
+    }
   }
 }
