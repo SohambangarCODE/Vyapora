@@ -1,4 +1,4 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -7,6 +7,7 @@ import { SessionProvider, useSession } from '@/auth/session-provider';
 import { useMyBusinesses } from '@/business/use-my-businesses';
 import { i18n, initI18n } from '@/i18n';
 import { queryClient } from '@/lib/query-client';
+import { persistOptions } from '@/lib/query-persist';
 import { resolveRoute } from '@/navigation/resolve-route';
 import { LoadError } from '@/navigation/load-error';
 
@@ -44,12 +45,13 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={queryClient}>
+      {/* A saved copy of the key data lets a worker open the app and clock in with no signal. */}
+      <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
         <SessionProvider>
           <StatusBar style="dark" />
           <RootNavigator />
         </SessionProvider>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </I18nextProvider>
   );
 }
