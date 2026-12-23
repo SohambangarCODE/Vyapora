@@ -19,7 +19,7 @@ const getPosition = Location.getCurrentPositionAsync as jest.Mock;
 
 const renderScreen = () =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: 0 } } })}>
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity }, mutations: { retry: 0, gcTime: Infinity } } })}>
       <CreateBusinessScreen />
     </QueryClientProvider>,
   );
