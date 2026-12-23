@@ -64,7 +64,8 @@ create table public.staff (
   updated_at timestamptz not null default now()
 );
 create index staff_business_active_idx on public.staff (business_id, active);
-create unique index staff_business_user_idx on public.staff (business_id, user_id) where user_id is not null;
+-- One active staff record per user per business; deactivated records keep their link as history.
+create unique index staff_business_user_idx on public.staff (business_id, user_id) where user_id is not null and active;
 create index staff_user_idx on public.staff (user_id) where user_id is not null;
 create trigger set_updated_at before update on public.staff for each row execute function public.set_updated_at();
 
