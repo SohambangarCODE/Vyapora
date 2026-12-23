@@ -63,7 +63,7 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "test": "jest --maxWorkers=50%"
+    "test": "jest --maxWorkers=2 --workerIdleMemoryLimit=700MB"
   },
   "private": true,
   "jest": {
