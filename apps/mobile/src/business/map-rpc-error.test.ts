@@ -36,3 +36,21 @@ describe('mapRpcError — Phase 1 codes', () => {
     expect(mapRpcError({ message: code })).toBe(key);
   });
 });
+
+describe('mapRpcError — Phase 2a codes', () => {
+  it.each([
+    ['PAYROLL_MONTH_NOT_OVER', 'errors.payrollMonthNotOver'],
+    ['PAYROLL_FINALIZED', 'errors.payrollFinalized'],
+    ['PAYROLL_NOT_FINALIZED', 'errors.payrollNotFinalized'],
+    ['PAYROLL_STALE', 'errors.payrollStale'],
+    ['PAYROLL_LOCKED', 'errors.payrollLocked'],
+    ['PAYSLIP_NEGATIVE', 'errors.payslipNegative'],
+    ['ADVANCE_RECOVERY_TOO_HIGH', 'errors.advanceRecoveryTooHigh'],
+    ['ADVANCE_HAS_RECOVERIES', 'errors.advanceHasRecoveries'],
+    ['REPAYMENT_TOO_HIGH', 'errors.repaymentTooHigh'],
+    ['INSTALMENT_REQUIRED', 'errors.instalmentRequired'],
+    ['PERIOD_DAYS_INVALID', 'errors.periodDaysInvalid'],
+  ])('maps %s to %s', (code, key) => {
+    expect(mapRpcError({ message: code })).toBe(key);
+  });
+});
