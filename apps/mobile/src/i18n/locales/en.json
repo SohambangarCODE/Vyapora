@@ -1,0 +1,77 @@
+{
+  "common": {
+    "appName": "Vyapora",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "save": "Save",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "or": "or"
+  },
+  "auth": {
+    "title": "Run your business from your phone",
+    "subtitle": "Sign in to continue",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "Send code",
+    "google": "Continue with Google",
+    "codeTitle": "Enter the code",
+    "codeSent": "We sent a 6-digit code to {{email}}",
+    "codeLabel": "6-digit code",
+    "verify": "Verify",
+    "resend": "Resend code",
+    "resendIn": "Resend in {{seconds}}s",
+    "invalidCode": "That code is wrong or has expired. Check it or request a new one.",
+    "invalidEmail": "Enter a valid email address",
+    "changeEmail": "Use a different email",
+    "signOut": "Sign out"
+  },
+  "onboarding": {
+    "title": "Set up your business",
+    "nameLabel": "Business name",
+    "namePlaceholder": "e.g. Sharma Auto Works",
+    "nameInvalid": "Name must be 2–80 characters",
+    "typeLabel": "What kind of business is it?",
+    "addressLabel": "Address (optional)",
+    "locationLabel": "Shop location",
+    "useLocation": "Use my current location",
+    "locationSet": "Location saved",
+    "locationSkipped": "Location not set. You can add it later — staff need it to clock in.",
+    "create": "Create business"
+  },
+  "businessTypes": {
+    "workshop": { "label": "Car / bike workshop", "description": "Job cards, vehicles, parts and mechanics" },
+    "tuition": { "label": "Tuition / coaching", "description": "Students, batches, fees and teachers" },
+    "salon": { "label": "Salon / barber", "description": "Appointments, services and staff commission" },
+    "generic": { "label": "Other business", "description": "Staff, attendance, salary and stock" }
+  },
+  "modules": {
+    "workshop": { "title": "Workshop" },
+    "tuition": { "title": "Tuition" },
+    "salon": { "title": "Salon" },
+    "attendance": { "title": "Attendance" },
+    "staff": { "title": "Staff" },
+    "payroll": { "title": "Salary" },
+    "leave": { "title": "Leave" },
+    "inventory": { "title": "Inventory" },
+    "customers": { "title": "Customers" },
+    "invoices": { "title": "Invoices" },
+    "reports": { "title": "Reports" }
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "No internet connection. Check your network and try again.",
+    "planLimitBusinesses": "Your plan allows only one business. Upgrade to add more.",
+    "planLimitModule": "This feature isn't included in your plan."
+  },
+  "home": {
+    "greeting": "Welcome",
+    "homeTab": "Home",
+    "more": "More",
+    "comingInPhase": "Coming soon (phase {{phase}})",
+    "switchBusiness": "Switch business",
+    "addBusiness": "Add business",
+    "yourBusinesses": "Your businesses",
+    "role": { "owner": "Owner", "manager": "Manager", "staff": "Staff" }
+  }
+}

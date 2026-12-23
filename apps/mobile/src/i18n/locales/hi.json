@@ -1,0 +1,77 @@
+{
+  "common": {
+    "appName": "Vyapora",
+    "continue": "आगे बढ़ें",
+    "cancel": "रद्द करें",
+    "save": "सहेजें",
+    "loading": "लोड हो रहा है…",
+    "retry": "फिर से कोशिश करें",
+    "or": "या"
+  },
+  "auth": {
+    "title": "अपना व्यवसाय फ़ोन से चलाएँ",
+    "subtitle": "जारी रखने के लिए साइन इन करें",
+    "emailLabel": "ईमेल",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "कोड भेजें",
+    "google": "Google से जारी रखें",
+    "codeTitle": "कोड डालें",
+    "codeSent": "हमने {{email}} पर 6 अंकों का कोड भेजा है",
+    "codeLabel": "6 अंकों का कोड",
+    "verify": "पुष्टि करें",
+    "resend": "कोड दोबारा भेजें",
+    "resendIn": "{{seconds}} सेकंड में दोबारा भेजें",
+    "invalidCode": "यह कोड गलत है या इसकी समय-सीमा खत्म हो गई है। जाँचें या नया कोड मँगाएँ।",
+    "invalidEmail": "सही ईमेल पता डालें",
+    "changeEmail": "दूसरा ईमेल इस्तेमाल करें",
+    "signOut": "साइन आउट"
+  },
+  "onboarding": {
+    "title": "अपना व्यवसाय सेट करें",
+    "nameLabel": "व्यवसाय का नाम",
+    "namePlaceholder": "जैसे शर्मा ऑटो वर्क्स",
+    "nameInvalid": "नाम 2 से 80 अक्षरों का होना चाहिए",
+    "typeLabel": "यह किस तरह का व्यवसाय है?",
+    "addressLabel": "पता (वैकल्पिक)",
+    "locationLabel": "दुकान की लोकेशन",
+    "useLocation": "मेरी मौजूदा लोकेशन लें",
+    "locationSet": "लोकेशन सेव हो गई",
+    "locationSkipped": "लोकेशन सेट नहीं है। आप इसे बाद में जोड़ सकते हैं — कर्मचारियों को हाज़िरी लगाने के लिए इसकी ज़रूरत होगी।",
+    "create": "व्यवसाय बनाएँ"
+  },
+  "businessTypes": {
+    "workshop": { "label": "कार / बाइक वर्कशॉप", "description": "जॉब कार्ड, वाहन, पुर्ज़े और मैकेनिक" },
+    "tuition": { "label": "ट्यूशन / कोचिंग", "description": "छात्र, बैच, फ़ीस और शिक्षक" },
+    "salon": { "label": "सैलून / नाई की दुकान", "description": "अपॉइंटमेंट, सेवाएँ और स्टाफ़ कमीशन" },
+    "generic": { "label": "अन्य व्यवसाय", "description": "स्टाफ़, हाज़िरी, वेतन और स्टॉक" }
+  },
+  "modules": {
+    "workshop": { "title": "वर्कशॉप" },
+    "tuition": { "title": "ट्यूशन" },
+    "salon": { "title": "सैलून" },
+    "attendance": { "title": "हाज़िरी" },
+    "staff": { "title": "स्टाफ़" },
+    "payroll": { "title": "वेतन" },
+    "leave": { "title": "छुट्टी" },
+    "inventory": { "title": "स्टॉक" },
+    "customers": { "title": "ग्राहक" },
+    "invoices": { "title": "बिल" },
+    "reports": { "title": "रिपोर्ट" }
+  },
+  "errors": {
+    "generic": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
+    "network": "इंटरनेट कनेक्शन नहीं है। नेटवर्क जाँचें और फिर से कोशिश करें।",
+    "planLimitBusinesses": "आपके प्लान में सिर्फ़ एक व्यवसाय की अनुमति है। और जोड़ने के लिए अपग्रेड करें।",
+    "planLimitModule": "यह सुविधा आपके प्लान में शामिल नहीं है।"
+  },
+  "home": {
+    "greeting": "स्वागत है",
+    "homeTab": "होम",
+    "more": "और",
+    "comingInPhase": "जल्द आ रहा है (चरण {{phase}})",
+    "switchBusiness": "व्यवसाय बदलें",
+    "addBusiness": "व्यवसाय जोड़ें",
+    "yourBusinesses": "आपके व्यवसाय",
+    "role": { "owner": "मालिक", "manager": "मैनेजर", "staff": "स्टाफ़" }
+  }
+}

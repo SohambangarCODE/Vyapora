@@ -13,3 +13,5 @@ apps/mobile/ios/
 # supabase
 supabase/.branches/
 supabase/.temp/
+apps/mobile/.claude/
+expo-env.d.ts
