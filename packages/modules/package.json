@@ -1,0 +1,15 @@
+{
+  "name": "@vyapora/modules",
+  "version": "0.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vyapora/shared": "workspace:*"
+  }
+}
