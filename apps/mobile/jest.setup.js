@@ -16,3 +16,5 @@ if (!globalThis.localStorage) {
     },
   };
 }
+// The native localStorage shim is replaced by the in-memory one above.
+jest.mock('expo-sqlite/localStorage/install', () => ({}));
