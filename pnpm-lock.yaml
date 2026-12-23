@@ -14,6 +14,9 @@ importers:
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
+      supabase:
+        specifier: ^3.8.0
+        version: 3.8.0
       turbo:
         specifier: ^2.11.17
         version: 2.11.17
@@ -25,7 +28,7 @@ importers:
         version: 8.77.0(eslint@10.17.0)(typescript@5.9.3)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(vite@8.4.5)
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8))
 
   packages/modules:
     dependencies:
@@ -44,7 +47,22 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(vite@8.4.5)
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8))
+
+  supabase:
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.6.4
+        version: 0.6.4
+      '@types/node':
+        specifier: ^22
+        version: 22.20.8
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8))
 
 packages:
 
@@ -53,6 +71,9 @@ packages:
 
   '@cacheable/utils@2.5.2':
     resolution: {integrity: sha512-tg+/fHidqcD3cDa1n3CzrGjCVL9UzxP4UORvMgNtR1qSa3k95v8qkD3JfigHJwkoyec3ewI4pDlSIvWbs709pQ==}
+
+  '@electric-sql/pglite@0.6.4':
+    resolution: {integrity: sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ==}
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -227,6 +248,46 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
+  '@supabase/cli-darwin-arm64@3.8.0':
+    resolution: {integrity: sha512-SiZPq584JZOPQK4NEK0KPlajuaI4xnIyIkGyKK6ZGPs7VPpr2Yy2XSSlRqSSanY+GbLHXQmHpC+hcGzXFQnerw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@supabase/cli-darwin-x64@3.8.0':
+    resolution: {integrity: sha512-Q+XOLuaHet83Eleu4HzLlwxfP52FwLf3pGey0zxmNUSgDTj987fflw/52S0CbNpMtnRbACHtkaJ4mb5J3t0YUA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@supabase/cli-linux-arm64-musl@3.8.0':
+    resolution: {integrity: sha512-Z6uHaMszsF8PR+LfmPIaWWkBmvSk5XOPJE92srtxJiPIeQaGMXqJem8CXmUcBfeRWQxrv7KSeGU6H8BnfcAZqg==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@supabase/cli-linux-arm64@3.8.0':
+    resolution: {integrity: sha512-SO0JSNA54GFgWeSxpCzDcXFiFtpVDFV8c5qF7ijBxMYpIqo8zrjU2nln8Vj1nLxLqEYANtgBs61sgeDGQfE1+w==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@supabase/cli-linux-x64-musl@3.8.0':
+    resolution: {integrity: sha512-6qbIDB7Ix5uDVM9HnvuK5bOLjA0zDvqTXuisyvocN5ESoZIRy9fNWF4V/nVtJRr6XlfMth+gS0M6yei6RXJd0g==}
+    cpu: [x64]
+    os: [linux]
+
+  '@supabase/cli-linux-x64@3.8.0':
+    resolution: {integrity: sha512-Q2D/0aJbegBa2KYcF683AocbbUX+B3idCBY+ptFdpCM8QMoU7v57iIBJJwWoU2ntYI5bu3TAsS1I5OSX2Yu77Q==}
+    cpu: [x64]
+    os: [linux]
+
+  '@supabase/cli-windows-arm64@3.8.0':
+    resolution: {integrity: sha512-rnzgXpKMrQE3fy+hL9h/6rgCNegrWJt8Sj00869FuKc8eUrKkHAFS9c67ILHstYKg3ygvKiyROlspooQP9xgIQ==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@supabase/cli-windows-x64@3.8.0':
+    resolution: {integrity: sha512-2w1qzg3DW4lxOMsYqstODx/NtxYCBZBYc5/YRALLAvRPgwXKh9CW04skv2pPiMXhfFuzY5VxhaihPOWQwE4RTw==}
+    cpu: [x64]
+    os: [win32]
+
   '@turbo/darwin-64@2.11.17':
     resolution: {integrity: sha512-MpAFeWLH3DSXtT/N47Ix8LceqMuFXiPc9PBkRSu7vcx+0rUcQwzWP0SOfhxeceKxcoyT15H4LTxKb8JCwtrE8Q==}
     cpu: [x64]
@@ -268,6 +329,9 @@ packages:
 
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
+
+  '@types/node@22.20.8':
+    resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
 
   '@typescript-eslint/eslint-plugin@8.77.0':
     resolution: {integrity: sha512-qmuBlHsAtV301V38eoukXa5A61kTrAk3RCl0CDdoHryCo3z0Sq0+o8KqtYoLFSX5BtSYprI8BabtDa9CYXjyLA==}
@@ -719,6 +783,10 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
+  supabase@3.8.0:
+    resolution: {integrity: sha512-vn7R4bNzeyVPfnFHEGx6oGkOxUwCD/A1Pt6pPyYkRDTgHK1vVK6PjRUFKwx7CHmUAn1CTuniZPMwOKspXWlVdg==}
+    hasBin: true
+
   tinybench@6.2.6:
     resolution: {integrity: sha512-0VTuwLCnhglnPcrN1N4QAE2OIjYP25YJy6/o5YEYG6I9vrJ+z60WX4tLgozOyxo4M5P0XwLO/SnwPfH+mlR/Yg==}
     engines: {node: '>=20.0.0'}
@@ -756,6 +824,9 @@ packages:
     resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
     engines: {node: '>=14.17'}
     hasBin: true
+
+  undici-types@6.21.0:
+    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
 
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
@@ -879,6 +950,8 @@ snapshots:
       hashery: 3.0.6
       keyv: 5.6.0
 
+  '@electric-sql/pglite@0.6.4': {}
+
   '@eslint-community/eslint-utils@4.10.1(eslint@10.17.0)':
     dependencies:
       eslint: 10.17.0
@@ -998,6 +1071,30 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
+  '@supabase/cli-darwin-arm64@3.8.0':
+    optional: true
+
+  '@supabase/cli-darwin-x64@3.8.0':
+    optional: true
+
+  '@supabase/cli-linux-arm64-musl@3.8.0':
+    optional: true
+
+  '@supabase/cli-linux-arm64@3.8.0':
+    optional: true
+
+  '@supabase/cli-linux-x64-musl@3.8.0':
+    optional: true
+
+  '@supabase/cli-linux-x64@3.8.0':
+    optional: true
+
+  '@supabase/cli-windows-arm64@3.8.0':
+    optional: true
+
+  '@supabase/cli-windows-x64@3.8.0':
+    optional: true
+
   '@turbo/darwin-64@2.11.17':
     optional: true
 
@@ -1026,6 +1123,10 @@ snapshots:
   '@types/estree@1.0.11': {}
 
   '@types/json-schema@7.0.15': {}
+
+  '@types/node@22.20.8':
+    dependencies:
+      undici-types: 6.21.0
 
   '@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3)':
     dependencies:
@@ -1126,14 +1227,14 @@ snapshots:
       '@typescript-eslint/types': 8.77.0
       eslint-visitor-keys: 5.0.1
 
-  '@vitest/mocker@5.1.2(vite@8.4.5)':
+  '@vitest/mocker@5.1.2(vite@8.4.5(@types/node@22.20.8))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.5.3
     optionalDependencies:
-      vite: 8.4.5
+      vite: 8.4.5(@types/node@22.20.8)
 
   '@vitest/spy@5.1.2': {}
 
@@ -1471,6 +1572,17 @@ snapshots:
 
   std-env@4.3.0: {}
 
+  supabase@3.8.0:
+    optionalDependencies:
+      '@supabase/cli-darwin-arm64': 3.8.0
+      '@supabase/cli-darwin-x64': 3.8.0
+      '@supabase/cli-linux-arm64': 3.8.0
+      '@supabase/cli-linux-arm64-musl': 3.8.0
+      '@supabase/cli-linux-x64': 3.8.0
+      '@supabase/cli-linux-x64-musl': 3.8.0
+      '@supabase/cli-windows-arm64': 3.8.0
+      '@supabase/cli-windows-x64': 3.8.0
+
   tinybench@6.2.6: {}
 
   tinyexec@1.6.0: {}
@@ -1512,11 +1624,13 @@ snapshots:
 
   typescript@5.9.3: {}
 
+  undici-types@6.21.0: {}
+
   uri-js@4.4.1:
     dependencies:
       punycode: 2.3.1
 
-  vite@8.4.5:
+  vite@8.4.5(@types/node@22.20.8):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -1524,13 +1638,14 @@ snapshots:
       rolldown: 1.5.1
       tinyglobby: 0.2.17
     optionalDependencies:
+      '@types/node': 22.20.8
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vitest@5.1.2(vite@8.4.5):
+  vitest@5.1.2(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.5)
+      '@vitest/mocker': 5.1.2(vite@8.4.5(@types/node@22.20.8))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -1541,8 +1656,10 @@ snapshots:
       tinybench: 6.2.6
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
-      vite: 8.4.5
+      vite: 8.4.5(@types/node@22.20.8)
       why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@types/node': 22.20.8
     transitivePeerDependencies:
       - msw
 

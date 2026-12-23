@@ -9,11 +9,16 @@
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "test": "turbo run test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "pnpm --filter @vyapora/db test"
   },
   "devDependencies": {
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",
+    "supabase": "^3.8.0",
     "turbo": "^2.11.17",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.77.0",
