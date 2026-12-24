@@ -24,8 +24,14 @@ export default function AppLayout() {
       <Tabs.Screen name="m/staff" />
       <Tabs.Screen name="m/attendance" />
       <Tabs.Screen name="m/leave" />
+      <Tabs.Screen name="m/payroll" />
+      <Tabs.Screen name="m/inventory" />
+      <Tabs.Screen name="m/customers" />
+      <Tabs.Screen name="m/invoices" />
+      <Tabs.Screen name="m/reports" />
       <Tabs.Screen name="m/[module]" />
       <Tabs.Screen name="more" />
+      <Tabs.Screen name="billing-settings" />
     </Tabs>
   );
 }
