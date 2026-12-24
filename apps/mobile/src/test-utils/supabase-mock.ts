@@ -13,6 +13,7 @@ const CHAIN = [
   'lte',
   'order',
   'limit',
+  'range',
   'single',
   'maybeSingle',
   'insert',

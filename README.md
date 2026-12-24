@@ -162,6 +162,20 @@ select job, last_run_at, last_ok_at from public.maintenance_runs;
 
 `last_ok_at` for `cleanup-selfies` should be within the last day. If it's older (or empty) while `last_run_at` is recent, the function is failing: see its logs. If both are old, the nightly job isn't reaching the function: check `select * from cron.job_run_details order by start_time desc limit 5;`.
 
+## Phase 3a: inventory
+
+Owners and managers keep a stock list: items with a unit (pcs, kg, litre and so on), category, SKU, prices and a reorder level; stock in, stock out (used, sold, damaged, lost, returned) and counts, each kept forever in the item's history, with Undo for a mistaken entry. Suppliers and multi-item purchases (cancel with a reason) stock several items in at once; the home screen shows how many items are low, and the list exports to CSV.
+
+Stock changes need an internet connection (they are checked on the server so two phones can't double-count). Cost on the free plan: none.
+
+**Rolling Phase 3a out to the cloud project** (one time):
+
+```sh
+pnpm exec supabase db push --remote   # applies migrations 16 and 17
+```
+
+Inventory is already switched on for general, workshop and salon businesses (tuition businesses don't get it). It shows on the home screen for owners and managers; workers don't see it.
+
 ## Going to production — checklist
 
 - **Email:** Supabase's built-in email sender is heavily rate-limited. Configure a free custom SMTP (e.g. Resend or Brevo) in the Supabase dashboard before real users sign in.
