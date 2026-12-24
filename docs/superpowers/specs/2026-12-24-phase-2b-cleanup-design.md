@@ -19,8 +19,8 @@ trimmed so it doesn't grow without end.
   file itself in storage, still using quota. So the cleanup is an Edge Function using the service-role
   client's `storage.from('selfies').remove(paths)`.
 - **Schedule:** pg_cron runs nightly at 21:00 UTC (02:30 IST), after the attendance roll-up (19:30 UTC),
-  and calls the function through `pg_net` (`net.http_post`). The project URL and publishable key come from
-  Vault secrets the owner creates once; no secret key passes through Claude.
+  and calls the function through `pg_net` (`net.http_post`). The project URL comes from a Vault secret the
+  owner creates once (the function needs no key, since JWT verification is off); no secret key passes through Claude.
 - **What gets deleted:** selfies of punches whose `punched_at` is more than 90 days ago. The punch row
   stays; its `selfie_path` is set to null and a new `selfie_deleted_at timestamptz` records when. Updating
   these columns is allowed in finalized months (the payroll lock only fires on punched_at, kind, status,
@@ -39,8 +39,7 @@ trimmed so it doesn't grow without end.
 
 1. Deploy the function: `pnpm exec supabase functions deploy cleanup-selfies`.
 2. Enable the `pg_net` extension in the dashboard (if the migration can't).
-3. Run one SQL statement in the dashboard SQL editor creating the two Vault secrets (project URL,
-   publishable key).
+3. Run one SQL statement in the dashboard SQL editor creating the Vault secret with the project URL.
 
 ## Approaches considered
 
