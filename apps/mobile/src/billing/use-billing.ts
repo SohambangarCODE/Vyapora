@@ -1,4 +1,9 @@
-import type { BillingSettingsForm, CustomerForm, PaymentMethod } from '@vyapora/shared';
+import type {
+  BillingSettingsForm,
+  CustomerForm,
+  InvoiceForm,
+  PaymentMethod,
+} from '@vyapora/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 
@@ -135,10 +140,14 @@ export type CustomerFilter = 'all' | 'owes' | 'archived';
 const CUSTOMER_COLUMNS = 'id, business_id, name, phone, gstin, address, note, active, due';
 const toCustomer = (r: Customer): Customer => ({ ...r, due: Number(r.due) });
 
-/** Letters, digits and spaces only, so a search can't change the filter it is put into. */
-export function cleanSearch(s: string): string {
+/**
+ * Letters, digits, spaces and the `keep` characters only, so a search can't change the PostgREST
+ * filter it is put into (commas, brackets, dots and wildcards are dropped).
+ */
+export function cleanSearch(s: string, keep = ''): string {
+  const extra = keep.replace(/[\\\]^-]/g, '\\$&');
   return s
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(new RegExp(`[^\\p{L}\\p{N}\\s${extra}]`, 'gu'), ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 40);
@@ -298,5 +307,106 @@ export function useCustomerActivity(customerId: string | undefined) {
         })),
       };
     },
+  });
+}
+
+// ---------------------------------------------------------------- invoices
+
+export type InvoiceFilter = 'all' | 'unpaid' | 'cancelled';
+export type InvoiceBadge = 'paid' | 'part' | 'unpaid' | 'cancelled';
+
+export interface InvoiceSummary {
+  id: string;
+  number: string;
+  invoice_date: string;
+  customer_name: string | null;
+  grand_total: number;
+  paid_amount: number;
+  balance_due: number;
+  status: InvoiceStatus;
+}
+
+/** Paid / Part paid / Unpaid / Cancelled, from the invoice's amounts. */
+export function invoiceBadge(i: {
+  status: InvoiceStatus;
+  balance_due: number;
+  paid_amount: number;
+}): InvoiceBadge {
+  if (i.status === 'cancelled') return 'cancelled';
+  if (i.balance_due <= 0) return 'paid';
+  return i.paid_amount > 0 ? 'part' : 'unpaid';
+}
+
+/** Invoices newest first: all, unpaid (active with a balance) or cancelled; search by number or customer. */
+export function useInvoices(
+  businessId: string | null | undefined,
+  filter: InvoiceFilter,
+  search = '',
+) {
+  const term = cleanSearch(search, '/-');
+  return useQuery({
+    queryKey: ['billing', 'invoices', businessId, filter, term],
+    enabled: !!businessId,
+    queryFn: async () => {
+      const rows: InvoiceSummary[] = [];
+      for (let start = 0; ; start += PAGE) {
+        let q = supabase
+          .from('invoices')
+          .select(
+            'id, number, invoice_date, customer_name, grand_total, paid_amount, balance_due, status, created_at',
+          )
+          .eq('business_id', businessId!);
+        if (filter === 'unpaid') q = q.eq('status', 'active').gt('balance_due', 0);
+        if (filter === 'cancelled') q = q.eq('status', 'cancelled');
+        if (term) q = q.or(`number.ilike.%${term}%,customer_name.ilike.%${term}%`);
+        const { data, error } = await q
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(start, start + PAGE - 1);
+        raise(error);
+        const page = (data ?? []) as unknown as InvoiceSummary[];
+        rows.push(...page);
+        if (page.length < PAGE) break;
+      }
+      return rows.map((r) => ({
+        id: r.id,
+        number: r.number,
+        invoice_date: r.invoice_date,
+        customer_name: r.customer_name,
+        grand_total: Number(r.grand_total),
+        paid_amount: Number(r.paid_amount),
+        balance_due: Number(r.balance_due),
+        status: r.status,
+      }));
+    },
+  });
+}
+
+/** Save an invoice (number, stock out and the payment taken now, in one transaction); returns its id. */
+export function useCreateInvoice() {
+  return useBillingMutation(async (a: { businessId: string; values: InvoiceForm }) => {
+    const v = a.values;
+    const { data, error } = await supabase.rpc('create_invoice', {
+      p_business_id: a.businessId,
+      p_customer_id: (v.customerId ?? null) as string,
+      p_invoice_date: v.invoiceDate,
+      p_prices_include_gst: v.pricesIncludeGst,
+      p_note: (v.note ?? null) as string,
+      p_lines: v.lines.map((l) => ({
+        item_id: l.kind === 'item' ? l.itemId : null,
+        description: l.kind === 'text' ? l.description : null,
+        unit: l.kind === 'text' ? (l.unit ?? null) : null,
+        hsn: l.hsn ?? null,
+        qty: l.qty,
+        rate: l.rate,
+        discount: l.discount,
+        gst_rate: l.gstRate,
+      })),
+      p_payment_mode: v.payment.mode,
+      p_payment_amount: (v.payment.mode === 'part' ? (v.payment.amount ?? null) : null) as number,
+      p_payment_method: v.payment.method,
+    });
+    raise(error);
+    return data as string;
   });
 }
