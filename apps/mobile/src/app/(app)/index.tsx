@@ -2,6 +2,7 @@ import { modulesForRole } from '@vyapora/modules';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { WorkerHome } from '@/attendance/worker-home';
+import { BillingTodayCard } from '@/billing/billing-today-card';
 import { BusinessSwitcher } from '@/business/business-switcher';
 import { ModuleCard } from '@/business/module-card';
 import { useActiveBusiness } from '@/business/use-active-business';
@@ -25,6 +26,7 @@ export default function Home() {
       {canClock ? <WorkerHome /> : <BusinessSwitcher />}
       {role !== 'staff' ? (
         <View style={{ gap: spacing.sm }}>
+          {enabled.some((m) => m.key === 'invoices') ? <BillingTodayCard /> : null}
           {enabled.some((m) => m.key === 'inventory') ? <LowStockCard /> : null}
           {modules.map((m) => (
             <ModuleCard key={m.key} module={m} />

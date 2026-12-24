@@ -1,16 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   DECIMAL_UNITS,
+  GST_RATES,
   STOCK_UNITS,
-  itemSchema,
-  type ItemFormInput,
-  type ItemFormValues,
+  itemGstSchema,
+  type ItemGstFormInput as ItemFormInput,
+  type ItemGstFormValues as ItemFormValues,
 } from '@vyapora/shared';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Alert, View } from 'react-native';
+import { useBillingSettings } from '@/billing/use-billing';
 import { mapRpcError } from '@/business/map-rpc-error';
 import { useActiveBusiness } from '@/business/use-active-business';
 import { AppText } from '@/components/app-text';
@@ -31,6 +33,8 @@ const EMPTY: ItemFormValues = {
   salePrice: '',
   reorderLevel: '',
   openingQty: '',
+  gstRate: '0',
+  hsn: '',
 };
 const text = (v: unknown) => (v === undefined || v === null ? '' : String(v));
 
@@ -42,6 +46,7 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
   const moved = useHasMovements(itemId);
   const save = useSaveItem();
   const setActive = useSetItemActive();
+  const billing = useBillingSettings(active?.id);
   const submitting = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,7 +57,7 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
     reset,
     setError: setFieldError,
   } = useForm<ItemFormValues, unknown, ItemFormInput>({
-    resolver: zodResolver(itemSchema),
+    resolver: zodResolver(itemGstSchema),
     defaultValues: EMPTY,
   });
   const unit = useWatch({ control, name: 'unit' });
@@ -69,6 +74,8 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
         salePrice: text(loaded.sale_price),
         reorderLevel: text(loaded.reorder_level),
         openingQty: '',
+        gstRate: String(loaded.gst_rate),
+        hsn: loaded.hsn ?? '',
       });
   }, [loaded, reset]);
 
@@ -94,6 +101,7 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
           const key = mapRpcError(e);
           if (key === 'errors.itemNameTaken') setFieldError('name', { message: key });
           else if (key === 'errors.skuTaken') setFieldError('sku', { message: key });
+          else if (key === 'errors.hsnInvalid') setFieldError('hsn', { message: key });
           else setError(key);
         },
         onSettled: () => (submitting.current = false),
@@ -225,6 +233,39 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
         )}
       />
       <AppText variant="small">{t('inventory.reorderHint')}</AppText>
+      {billing.data?.chargeGst ? (
+        <>
+          <View style={{ gap: spacing.sm }}>
+            <AppText variant="small">{t('billing.gstRate')}</AppText>
+            <Controller
+              control={control}
+              name="gstRate"
+              render={({ field }) => (
+                <ChipGroup
+                  testID="item-gst"
+                  options={GST_RATES.map((r) => ({ value: String(r), label: `${r}%` }))}
+                  value={text(field.value)}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+          </View>
+          <Controller
+            control={control}
+            name="hsn"
+            render={({ field }) => (
+              <TextField
+                testID="item-hsn"
+                label={t('billing.hsn')}
+                value={text(field.value)}
+                onChangeText={field.onChange}
+                keyboardType="number-pad"
+                error={fieldError('hsn', 'errors.hsnInvalid')}
+              />
+            )}
+          />
+        </>
+      ) : null}
       {!editing ? (
         <Controller
           control={control}

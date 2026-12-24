@@ -56,6 +56,8 @@ describe('ItemFormScreen', () => {
         p_sale_price: null,
         p_reorder_level: 5,
         p_opening_qty: 12.5,
+        p_gst_rate: 0,
+        p_hsn: null,
       }),
     );
     expect(router.replace).toHaveBeenCalledWith('/m/inventory/items/new-item');
@@ -144,6 +146,48 @@ describe('ItemFormScreen', () => {
     expect(alert).toHaveBeenCalled();
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith('set_item_active', { p_item_id: 'i1', p_active: false }),
+    );
+  });
+
+  it('shows GST rate chips and HSN only when the business charges GST, and sends them', async () => {
+    fakeTables(from, {
+      item_categories: CATEGORIES,
+      items: ITEM({ gst_rate: 5, hsn: '2710' }),
+      stock_movements: [],
+      businesses: { charge_gst: true, gstin: '27ABCDE1234F1Z5' },
+    });
+    await renderWithClient(<ItemFormScreen itemId="i1" />);
+    await waitFor(() => expect(screen.getByTestId('item-hsn').props.value).toBe('2710'));
+    expect(screen.getByTestId('item-gst-5').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    await fireEvent.press(screen.getByTestId('item-gst-18'));
+    await fireEvent.changeText(screen.getByTestId('item-hsn'), '27101980');
+    await fireEvent.press(screen.getByTestId('item-save'));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith(
+        'save_item',
+        expect.objectContaining({ p_item_id: 'i1', p_gst_rate: 18, p_hsn: '27101980' }),
+      ),
+    );
+  });
+
+  it("keeps an item's GST rate when the business does not charge GST", async () => {
+    fakeTables(from, {
+      item_categories: CATEGORIES,
+      items: ITEM({ gst_rate: 18, hsn: '2710' }),
+      stock_movements: [],
+    });
+    await renderWithClient(<ItemFormScreen itemId="i1" />);
+    await waitFor(() => expect(screen.getByTestId('item-name').props.value).toBe('Engine oil'));
+    expect(screen.queryByTestId('item-gst-18')).toBeNull();
+    expect(screen.queryByTestId('item-hsn')).toBeNull();
+    await fireEvent.press(screen.getByTestId('item-save'));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith(
+        'save_item',
+        expect.objectContaining({ p_gst_rate: 18, p_hsn: '2710' }),
+      ),
     );
   });
 

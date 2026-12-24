@@ -400,12 +400,15 @@ export type Database = {
       businesses: {
         Row: {
           address: string | null;
+          charge_gst: boolean;
           created_at: string;
           creation_request_id: string | null;
           currency: string;
           geofence_radius_m: number;
           gstin: string | null;
           id: string;
+          invoice_footer: string | null;
+          invoice_phone: string | null;
           lat: number | null;
           lng: number | null;
           name: string;
@@ -419,12 +422,15 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           address?: string | null;
+          charge_gst?: boolean;
           created_at?: string;
           creation_request_id?: string | null;
           currency?: string;
           geofence_radius_m?: number;
           gstin?: string | null;
           id?: string;
+          invoice_footer?: string | null;
+          invoice_phone?: string | null;
           lat?: number | null;
           lng?: number | null;
           name: string;
@@ -437,12 +443,15 @@ export type Database = {
         };
         Update: {
           address?: string | null;
+          charge_gst?: boolean;
           created_at?: string;
           creation_request_id?: string | null;
           currency?: string;
           geofence_radius_m?: number;
           gstin?: string | null;
           id?: string;
+          invoice_footer?: string | null;
+          invoice_phone?: string | null;
           lat?: number | null;
           lng?: number | null;
           name?: string;
@@ -459,6 +468,54 @@ export type Database = {
             columns: ['org_id'];
             isOneToOne: false;
             referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      customers: {
+        Row: {
+          active: boolean;
+          address: string | null;
+          business_id: string;
+          created_at: string;
+          gstin: string | null;
+          id: string;
+          name: string;
+          note: string | null;
+          phone: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          address?: string | null;
+          business_id: string;
+          created_at?: string;
+          gstin?: string | null;
+          id?: string;
+          name: string;
+          note?: string | null;
+          phone?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          address?: string | null;
+          business_id?: string;
+          created_at?: string;
+          gstin?: string | null;
+          id?: string;
+          name?: string;
+          note?: string | null;
+          phone?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'customers_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
             referencedColumns: ['id'];
           },
         ];
@@ -589,6 +646,255 @@ export type Database = {
           },
         ];
       };
+      invoice_counters: {
+        Row: {
+          business_id: string;
+          fy: string;
+          next_no: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          fy: string;
+          next_no?: number;
+        };
+        Update: {
+          business_id?: string;
+          fy?: string;
+          next_no?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invoice_counters_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      invoice_lines: {
+        Row: {
+          business_id: string;
+          cgst: number;
+          description: string;
+          discount: number;
+          gst_rate: number;
+          hsn: string | null;
+          id: string;
+          invoice_id: string;
+          item_id: string | null;
+          line_total: number;
+          movement_id: string | null;
+          position: number;
+          qty: number;
+          rate: number;
+          sgst: number;
+          taxable: number;
+          unit: Database['public']['Enums']['stock_unit'] | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          cgst: number;
+          description: string;
+          discount?: number;
+          gst_rate: number;
+          hsn?: string | null;
+          id?: string;
+          invoice_id: string;
+          item_id?: string | null;
+          line_total: number;
+          movement_id?: string | null;
+          position: number;
+          qty: number;
+          rate: number;
+          sgst: number;
+          taxable: number;
+          unit?: Database['public']['Enums']['stock_unit'] | null;
+        };
+        Update: {
+          business_id?: string;
+          cgst?: number;
+          description?: string;
+          discount?: number;
+          gst_rate?: number;
+          hsn?: string | null;
+          id?: string;
+          invoice_id?: string;
+          item_id?: string | null;
+          line_total?: number;
+          movement_id?: string | null;
+          position?: number;
+          qty?: number;
+          rate?: number;
+          sgst?: number;
+          taxable?: number;
+          unit?: Database['public']['Enums']['stock_unit'] | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invoice_lines_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoice_lines_invoice_id_fkey';
+            columns: ['invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoice_lines_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoice_lines_movement_id_fkey';
+            columns: ['movement_id'];
+            isOneToOne: true;
+            referencedRelation: 'stock_movements';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      invoices: {
+        Row: {
+          balance_due: number;
+          biz_address: string | null;
+          biz_footer: string | null;
+          biz_gstin: string | null;
+          biz_name: string;
+          biz_phone: string | null;
+          business_id: string;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cgst: number;
+          charge_gst: boolean;
+          created_at: string;
+          created_by: string | null;
+          customer_address: string | null;
+          customer_gstin: string | null;
+          customer_id: string | null;
+          customer_name: string | null;
+          customer_phone: string | null;
+          fy: string;
+          grand_total: number;
+          id: string;
+          invoice_date: string;
+          note: string | null;
+          number: string;
+          paid_amount: number;
+          prices_include_gst: boolean;
+          round_off: number;
+          seq: number;
+          sgst: number;
+          status: string;
+          subtotal: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          balance_due: number;
+          biz_address?: string | null;
+          biz_footer?: string | null;
+          biz_gstin?: string | null;
+          biz_name: string;
+          biz_phone?: string | null;
+          business_id: string;
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          cgst: number;
+          charge_gst: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          customer_address?: string | null;
+          customer_gstin?: string | null;
+          customer_id?: string | null;
+          customer_name?: string | null;
+          customer_phone?: string | null;
+          fy: string;
+          grand_total: number;
+          id?: string;
+          invoice_date: string;
+          note?: string | null;
+          number: string;
+          paid_amount?: number;
+          prices_include_gst: boolean;
+          round_off: number;
+          seq: number;
+          sgst: number;
+          status?: string;
+          subtotal: number;
+        };
+        Update: {
+          balance_due?: number;
+          biz_address?: string | null;
+          biz_footer?: string | null;
+          biz_gstin?: string | null;
+          biz_name?: string;
+          biz_phone?: string | null;
+          business_id?: string;
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          cgst?: number;
+          charge_gst?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          customer_address?: string | null;
+          customer_gstin?: string | null;
+          customer_id?: string | null;
+          customer_name?: string | null;
+          customer_phone?: string | null;
+          fy?: string;
+          grand_total?: number;
+          id?: string;
+          invoice_date?: string;
+          note?: string | null;
+          number?: string;
+          paid_amount?: number;
+          prices_include_gst?: boolean;
+          round_off?: number;
+          seq?: number;
+          sgst?: number;
+          status?: string;
+          subtotal?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invoices_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoices_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoices_customer_id_fkey';
+            columns: ['customer_id'];
+            isOneToOne: false;
+            referencedRelation: 'customer_dues';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoices_customer_id_fkey';
+            columns: ['customer_id'];
+            isOneToOne: false;
+            referencedRelation: 'customers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       item_categories: {
         Row: {
           business_id: string;
@@ -626,6 +932,8 @@ export type Database = {
           category_id: string | null;
           cost_price: number | null;
           created_at: string;
+          gst_rate: number;
+          hsn: string | null;
           id: string;
           is_low: boolean | null;
           name: string;
@@ -643,6 +951,8 @@ export type Database = {
           category_id?: string | null;
           cost_price?: number | null;
           created_at?: string;
+          gst_rate?: number;
+          hsn?: string | null;
           id?: string;
           is_low?: never;
           name: string;
@@ -659,6 +969,8 @@ export type Database = {
           category_id?: string | null;
           cost_price?: number | null;
           created_at?: string;
+          gst_rate?: number;
+          hsn?: string | null;
           id?: string;
           is_low?: never;
           name?: string;
@@ -960,6 +1272,98 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'plans';
             referencedColumns: ['key'];
+          },
+        ];
+      };
+      payments: {
+        Row: {
+          amount: number;
+          business_id: string;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string | null;
+          id: string;
+          invoice_id: string;
+          method: string;
+          note: string | null;
+          paid_on: string;
+          void_reason: string | null;
+          voided_at: string | null;
+          voided_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          business_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string | null;
+          id?: string;
+          invoice_id: string;
+          method: string;
+          note?: string | null;
+          paid_on: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+        };
+        Update: {
+          amount?: number;
+          business_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string | null;
+          id?: string;
+          invoice_id?: string;
+          method?: string;
+          note?: string | null;
+          paid_on?: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'payments_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_customer_id_fkey';
+            columns: ['customer_id'];
+            isOneToOne: false;
+            referencedRelation: 'customer_dues';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_customer_id_fkey';
+            columns: ['customer_id'];
+            isOneToOne: false;
+            referencedRelation: 'customers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_invoice_id_fkey';
+            columns: ['invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_voided_by_fkey';
+            columns: ['voided_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -1654,6 +2058,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           id: string;
+          invoice_id: string | null;
           item_id: string;
           kind: Database['public']['Enums']['stock_move_kind'];
           note: string | null;
@@ -1669,6 +2074,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           id?: string;
+          invoice_id?: string | null;
           item_id: string;
           kind: Database['public']['Enums']['stock_move_kind'];
           note?: string | null;
@@ -1683,6 +2089,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           id?: string;
+          invoice_id?: string | null;
           item_id?: string;
           kind?: Database['public']['Enums']['stock_move_kind'];
           note?: string | null;
@@ -1705,6 +2112,13 @@ export type Database = {
             columns: ['created_by'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'stock_movements_invoice_id_fkey';
+            columns: ['invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
             referencedColumns: ['id'];
           },
           {
@@ -1784,7 +2198,30 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      customer_dues: {
+        Row: {
+          active: boolean | null;
+          address: string | null;
+          business_id: string | null;
+          created_at: string | null;
+          due: number | null;
+          gstin: string | null;
+          id: string | null;
+          name: string | null;
+          note: string | null;
+          phone: string | null;
+          updated_at: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'customers_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Functions: {
       accept_invite: { Args: { p_code: string }; Returns: string };
@@ -1804,6 +2241,16 @@ export type Database = {
           p_note: string;
           p_punched_at: string;
           p_staff_id: string;
+        };
+        Returns: string;
+      };
+      add_payment: {
+        Args: {
+          p_amount: number;
+          p_invoice_id: string;
+          p_method: string;
+          p_note: string;
+          p_paid_on: string;
         };
         Returns: string;
       };
@@ -1844,12 +2291,63 @@ export type Database = {
           worked_minutes: number;
         }[];
       };
+      bill_gst_rate: { Args: { p_rate: number }; Returns: number };
+      bill_gstin: { Args: { p_gstin: string }; Returns: string };
+      bill_hsn: { Args: { p_hsn: string }; Returns: string };
+      bill_phone: { Args: { p_phone: string }; Returns: string };
+      bill_text: { Args: { p_max: number; p_text: string }; Returns: string };
+      bill_invoice_for_change: {
+        Args: { p_invoice_id: string };
+        Returns: {
+          balance_due: number;
+          biz_address: string | null;
+          biz_footer: string | null;
+          biz_gstin: string | null;
+          biz_name: string;
+          biz_phone: string | null;
+          business_id: string;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cgst: number;
+          charge_gst: boolean;
+          created_at: string;
+          created_by: string | null;
+          customer_address: string | null;
+          customer_gstin: string | null;
+          customer_id: string | null;
+          customer_name: string | null;
+          customer_phone: string | null;
+          fy: string;
+          grand_total: number;
+          id: string;
+          invoice_date: string;
+          note: string | null;
+          number: string;
+          paid_amount: number;
+          prices_include_gst: boolean;
+          round_off: number;
+          seq: number;
+          sgst: number;
+          status: string;
+          subtotal: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'invoices';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       business_date: {
         Args: { p_at: string; p_business_id: string };
         Returns: string;
       };
       can_payroll: { Args: { p_business_id: string }; Returns: boolean };
       can_view_staff: { Args: { p_staff_id: string }; Returns: boolean };
+      cancel_invoice: {
+        Args: { p_invoice_id: string; p_reason: string };
+        Returns: undefined;
+      };
       cancel_leave: { Args: { p_request_id: string }; Returns: undefined };
       cancel_purchase: {
         Args: { p_purchase_id: string; p_reason: string };
@@ -1914,6 +2412,20 @@ export type Database = {
           p_name: string;
           p_request_id?: string;
           p_type: Database['public']['Enums']['business_type'];
+        };
+        Returns: string;
+      };
+      create_invoice: {
+        Args: {
+          p_business_id: string;
+          p_customer_id: string;
+          p_invoice_date: string;
+          p_lines: Json;
+          p_note: string;
+          p_payment_amount: number;
+          p_payment_method: string;
+          p_payment_mode: string;
+          p_prices_include_gst: boolean;
         };
         Returns: string;
       };
@@ -2002,6 +2514,7 @@ export type Database = {
       expired_selfie_paths: { Args: { p_limit?: number }; Returns: string[] };
       finalize_payroll: { Args: { p_run_id: string }; Returns: undefined };
       finish_maintenance_run: { Args: { p_job: string }; Returns: undefined };
+      fy_label: { Args: { p_date: string }; Returns: string };
       has_role: {
         Args: {
           p_business_id: string;
@@ -2233,8 +2746,37 @@ export type Database = {
         Args: { p_business_id: string; p_date: string };
         Returns: number;
       };
+      sales_report: {
+        Args: { p_business_id: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
+      save_billing_settings: {
+        Args: {
+          p_address: string;
+          p_business_id: string;
+          p_charge_gst: boolean;
+          p_gstin: string;
+          p_invoice_footer: string;
+          p_invoice_phone: string;
+          p_name: string;
+          p_upi_id: string;
+        };
+        Returns: undefined;
+      };
       save_category: {
         Args: { p_business_id: string; p_category_id: string; p_name: string };
+        Returns: string;
+      };
+      save_customer: {
+        Args: {
+          p_address: string;
+          p_business_id: string;
+          p_customer_id: string;
+          p_gstin: string;
+          p_name: string;
+          p_note: string;
+          p_phone: string;
+        };
         Returns: string;
       };
       save_item: {
@@ -2242,6 +2784,8 @@ export type Database = {
           p_business_id: string;
           p_category_id: string;
           p_cost_price: number;
+          p_gst_rate?: number;
+          p_hsn?: string;
           p_item_id: string;
           p_name: string;
           p_opening_qty: number;
@@ -2276,6 +2820,10 @@ export type Database = {
         Args: { p_advance_id: string; p_slip_path: string };
         Returns: undefined;
       };
+      set_customer_active: {
+        Args: { p_active: boolean; p_customer_id: string };
+        Returns: undefined;
+      };
       set_item_active: {
         Args: { p_active: boolean; p_item_id: string };
         Returns: undefined;
@@ -2285,6 +2833,10 @@ export type Database = {
           p_membership_id: string;
           p_role: Database['public']['Enums']['member_role'];
         };
+        Returns: undefined;
+      };
+      set_next_invoice_number: {
+        Args: { p_business_id: string; p_next: number };
         Returns: undefined;
       };
       set_payroll_access: {
@@ -2361,6 +2913,10 @@ export type Database = {
       };
       void_advance: {
         Args: { p_advance_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      void_payment: {
+        Args: { p_payment_id: string; p_reason: string };
         Returns: undefined;
       };
     };

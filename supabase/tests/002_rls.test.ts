@@ -37,7 +37,7 @@ describe('row level security', () => {
   it("owner cannot read or change another business's data", async () => {
     await asUser(db, ownerA, async (tx) => {
       expect(await rows(tx, 'select id from public.businesses where id = $1', [bizB])).toEqual([]);
-      expect((await tx.query("update public.businesses set name = 'Hacked' where id = $1", [bizB])).affectedRows).toBe(0);
+      expect((await tx.query("update public.businesses set geofence_radius_m = 999 where id = $1", [bizB])).affectedRows).toBe(0);
       expect(await rows(tx, 'select 1 from public.memberships where business_id = $1', [bizB])).toEqual([]);
       expect(await rows(tx, 'select 1 from public.business_modules where business_id = $1', [bizB])).toEqual([]);
       expect(await rows(tx, 'select 1 from public.audit_log where business_id = $1', [bizB])).toEqual([]);
@@ -78,7 +78,10 @@ describe('row level security', () => {
   it('owner can rename their organization and business', async () => {
     await asUser(db, ownerA, async (tx) => {
       expect((await tx.query("update public.organizations set name = 'A Group' where owner_id = $1", [ownerA])).affectedRows).toBe(1);
-      expect((await tx.query("update public.businesses set name = 'A Salon & Spa' where id = $1", [bizA])).affectedRows).toBe(1);
+      // Name, address, GSTIN and UPI ID change through save_billing_settings (Phase 3b); other columns directly.
+      await tx.query("select public.save_billing_settings($1, 'A Salon & Spa', null, null, false, null, null, null)", [bizA]);
+      expect((await rows<{ name: string }>(tx, 'select name from public.businesses where id = $1', [bizA]))[0]!.name).toBe('A Salon & Spa');
+      expect((await tx.query('update public.businesses set geofence_radius_m = 200 where id = $1', [bizA])).affectedRows).toBe(1);
     });
   });
 
@@ -94,7 +97,7 @@ describe('row level security', () => {
   it('staff can see their business but not change it or its modules', async () => {
     await asUser(db, staffA, async (tx) => {
       expect((await rows<{ id: string }>(tx, 'select id from public.businesses')).map((b) => b.id)).toEqual([bizA]);
-      expect((await tx.query("update public.businesses set name = 'Mine now' where id = $1", [bizA])).affectedRows).toBe(0);
+      expect((await tx.query("update public.businesses set geofence_radius_m = 999 where id = $1", [bizA])).affectedRows).toBe(0);
       expect((await tx.query("update public.business_modules set enabled = false where business_id = $1", [bizA])).affectedRows).toBe(0);
     });
   });

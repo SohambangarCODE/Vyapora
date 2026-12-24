@@ -1,5 +1,5 @@
 import type {
-  ItemFormInput,
+  ItemGstFormInput,
   OutKind,
   PurchaseFormInput,
   StockUnit,
@@ -34,6 +34,8 @@ export interface Item {
   stock_qty: number;
   is_low: boolean;
   active: boolean;
+  gst_rate: number;
+  hsn: string | null;
 }
 
 type ItemRow = Omit<Item, 'category_name'> & { item_categories?: { name: string } | null };
@@ -47,11 +49,13 @@ function toItem(r: ItemRow): Item {
     sale_price: num(r.sale_price),
     reorder_level: Number(r.reorder_level),
     stock_qty: Number(r.stock_qty),
+    gst_rate: Number(r.gst_rate ?? 0),
+    hsn: r.hsn ?? null,
   };
 }
 
 const ITEM_COLUMNS =
-  'id, business_id, name, category_id, unit, sku, cost_price, sale_price, reorder_level, stock_qty, is_low, active, item_categories(name)';
+  'id, business_id, name, category_id, unit, sku, cost_price, sale_price, reorder_level, stock_qty, is_low, active, gst_rate, hsn, item_categories(name)';
 
 /** Items of a business, by name: active ones, only the low ones, or the archived ones. */
 export function useItems(businessId: string | null | undefined, filter: ItemFilter) {
@@ -163,7 +167,7 @@ function useInventoryMutation<A, R>(fn: (args: A) => Promise<R>) {
 
 export function useSaveItem() {
   return useInventoryMutation(
-    async (a: { businessId: string; itemId: string | null; values: ItemFormInput }) => {
+    async (a: { businessId: string; itemId: string | null; values: ItemGstFormInput }) => {
       const v = a.values;
       const { data, error } = await supabase.rpc('save_item', {
         p_business_id: a.businessId,
@@ -176,6 +180,8 @@ export function useSaveItem() {
         p_sale_price: (v.salePrice ?? null) as number,
         p_reorder_level: v.reorderLevel,
         p_opening_qty: (a.itemId ? null : (v.openingQty ?? null)) as number,
+        p_gst_rate: v.gstRate,
+        p_hsn: (v.hsn ?? null) as string,
       });
       raise(error);
       return data as string;

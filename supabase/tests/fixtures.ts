@@ -191,3 +191,65 @@ export async function createItem(tx: Tx, biz: string, input: ItemInput = {}): Pr
   );
   return r!.id;
 }
+
+/** Calls save_customer (create) as the current user of `tx`. */
+export async function createCustomer(
+  tx: Tx,
+  biz: string,
+  input: { name?: string; phone?: string | null } = {},
+): Promise<string> {
+  const [r] = await rows<{ id: string }>(
+    tx,
+    'select public.save_customer($1, null, $2, $3, null, null, null) as id',
+    [biz, input.name ?? 'Asha Patil', input.phone ?? null],
+  );
+  return r!.id;
+}
+
+export interface InvoiceLineInput {
+  item_id?: string | null;
+  description?: string | null;
+  unit?: string | null;
+  hsn?: string | null;
+  qty: number;
+  rate: number;
+  discount: number;
+  gst_rate: number;
+}
+export interface InvoiceInput {
+  customerId?: string | null;
+  date?: string | null;
+  pricesIncludeGst?: boolean;
+  note?: string | null;
+  lines?: InvoiceLineInput[];
+  paymentMode?: 'full' | 'part' | 'none';
+  paymentAmount?: number | null;
+  paymentMethod?: string;
+}
+
+/** Calls create_invoice as the current user of `tx`. Defaults: walk-in, today, one ₹100 text line, paid in cash. */
+export async function createInvoice(
+  tx: Tx,
+  biz: string,
+  input: InvoiceInput = {},
+): Promise<string> {
+  const lines = input.lines ?? [
+    { description: 'Labour', qty: 1, rate: 100, discount: 0, gst_rate: 0 },
+  ];
+  const [r] = await rows<{ id: string }>(
+    tx,
+    'select public.create_invoice($1, $2::uuid, $3::date, $4, $5, $6::jsonb, $7, $8, $9) as id',
+    [
+      biz,
+      input.customerId ?? null,
+      input.date ?? null,
+      input.pricesIncludeGst ?? true,
+      input.note ?? null,
+      JSON.stringify(lines),
+      input.paymentMode ?? 'full',
+      input.paymentAmount ?? null,
+      input.paymentMethod ?? 'cash',
+    ],
+  );
+  return r!.id;
+}

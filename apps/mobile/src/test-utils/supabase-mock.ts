@@ -15,6 +15,8 @@ const CHAIN = [
   'limit',
   'range',
   'single',
+  'or',
+  'ilike',
   'maybeSingle',
   'insert',
   'update',
