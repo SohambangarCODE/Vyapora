@@ -160,3 +160,34 @@ export async function finalizeMonth(
     return run!.id;
   });
 }
+
+export interface ItemInput {
+  name?: string;
+  categoryId?: string | null;
+  unit?: string;
+  sku?: string | null;
+  costPrice?: number | null;
+  salePrice?: number | null;
+  reorderLevel?: number;
+  openingQty?: number | null;
+}
+
+/** Calls save_item (create) as the current user of `tx`. */
+export async function createItem(tx: Tx, biz: string, input: ItemInput = {}): Promise<string> {
+  const [r] = await rows<{ id: string }>(
+    tx,
+    'select public.save_item($1, null, $2, $3::uuid, $4::public.stock_unit, $5, $6, $7, $8, $9) as id',
+    [
+      biz,
+      input.name ?? 'Brake pad',
+      input.categoryId ?? null,
+      input.unit ?? 'pcs',
+      input.sku ?? null,
+      input.costPrice ?? null,
+      input.salePrice ?? null,
+      input.reorderLevel ?? 0,
+      input.openingQty ?? null,
+    ],
+  );
+  return r!.id;
+}

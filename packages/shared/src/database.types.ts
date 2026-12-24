@@ -589,6 +589,103 @@ export type Database = {
           },
         ];
       };
+      item_categories: {
+        Row: {
+          business_id: string;
+          created_at: string;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          business_id?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'item_categories_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      items: {
+        Row: {
+          active: boolean;
+          business_id: string;
+          category_id: string | null;
+          cost_price: number | null;
+          created_at: string;
+          id: string;
+          is_low: boolean | null;
+          name: string;
+          reorder_level: number;
+          sale_price: number | null;
+          sku: string | null;
+          stock_qty: number;
+          unit: Database['public']['Enums']['stock_unit'];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          business_id: string;
+          category_id?: string | null;
+          cost_price?: number | null;
+          created_at?: string;
+          id?: string;
+          is_low?: never;
+          name: string;
+          reorder_level?: number;
+          sale_price?: number | null;
+          sku?: string | null;
+          stock_qty?: number;
+          unit?: Database['public']['Enums']['stock_unit'];
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          business_id?: string;
+          category_id?: string | null;
+          cost_price?: number | null;
+          created_at?: string;
+          id?: string;
+          is_low?: never;
+          name?: string;
+          reorder_level?: number;
+          sale_price?: number | null;
+          sku?: string | null;
+          stock_qty?: number;
+          unit?: Database['public']['Enums']['stock_unit'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'items_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'items_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'item_categories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       leave_requests: {
         Row: {
           business_id: string;
@@ -1426,6 +1523,133 @@ export type Database = {
           },
         ];
       };
+      stock_movements: {
+        Row: {
+          business_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          item_id: string;
+          kind: Database['public']['Enums']['stock_move_kind'];
+          note: string | null;
+          purchase_id: string | null;
+          qty: number;
+          reverses_id: string | null;
+          supplier_id: string | null;
+          unit_cost: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          item_id: string;
+          kind: Database['public']['Enums']['stock_move_kind'];
+          note?: string | null;
+          purchase_id?: string | null;
+          qty: number;
+          reverses_id?: string | null;
+          supplier_id?: string | null;
+          unit_cost?: number | null;
+        };
+        Update: {
+          business_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          item_id?: string;
+          kind?: Database['public']['Enums']['stock_move_kind'];
+          note?: string | null;
+          purchase_id?: string | null;
+          qty?: number;
+          reverses_id?: string | null;
+          supplier_id?: string | null;
+          unit_cost?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'stock_movements_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'stock_movements_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'stock_movements_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'stock_movements_reverses_id_fkey';
+            columns: ['reverses_id'];
+            isOneToOne: true;
+            referencedRelation: 'stock_movements';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'stock_movements_supplier_id_fkey';
+            columns: ['supplier_id'];
+            isOneToOne: false;
+            referencedRelation: 'suppliers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      suppliers: {
+        Row: {
+          active: boolean;
+          business_id: string;
+          created_at: string;
+          gstin: string | null;
+          id: string;
+          name: string;
+          note: string | null;
+          phone: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          business_id: string;
+          created_at?: string;
+          gstin?: string | null;
+          id?: string;
+          name: string;
+          note?: string | null;
+          phone?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          business_id?: string;
+          created_at?: string;
+          gstin?: string | null;
+          id?: string;
+          name?: string;
+          note?: string | null;
+          phone?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'suppliers_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1541,6 +1765,10 @@ export type Database = {
         Args: { p_from: string; p_staff_id: string; p_to: string };
         Returns: number;
       };
+      count_stock: {
+        Args: { p_counted: number; p_item_id: string; p_note: string };
+        Returns: string;
+      };
       create_business: {
         Args: {
           p_address?: string;
@@ -1581,6 +1809,10 @@ export type Database = {
       };
       delete_adjustment: {
         Args: { p_adjustment_id: string };
+        Returns: undefined;
+      };
+      delete_category: {
+        Args: { p_category_id: string };
         Returns: undefined;
       };
       display_status: {
@@ -1829,6 +2061,25 @@ export type Database = {
         Args: { p_business_id: string; p_date: string };
         Returns: number;
       };
+      save_category: {
+        Args: { p_business_id: string; p_category_id: string; p_name: string };
+        Returns: string;
+      };
+      save_item: {
+        Args: {
+          p_business_id: string;
+          p_category_id: string;
+          p_cost_price: number;
+          p_item_id: string;
+          p_name: string;
+          p_opening_qty: number;
+          p_reorder_level: number;
+          p_sale_price: number;
+          p_sku: string;
+          p_unit: Database['public']['Enums']['stock_unit'];
+        };
+        Returns: string;
+      };
       save_payroll_draft: {
         Args: {
           p_business_id: string;
@@ -1838,8 +2089,23 @@ export type Database = {
         };
         Returns: string;
       };
+      save_supplier: {
+        Args: {
+          p_business_id: string;
+          p_gstin: string;
+          p_name: string;
+          p_note: string;
+          p_phone: string;
+          p_supplier_id: string;
+        };
+        Returns: string;
+      };
       set_advance_slip: {
         Args: { p_advance_id: string; p_slip_path: string };
+        Returns: undefined;
+      };
+      set_item_active: {
+        Args: { p_active: boolean; p_item_id: string };
         Returns: undefined;
       };
       set_member_role: {
@@ -1861,6 +2127,10 @@ export type Database = {
         Args: { p_active: boolean; p_left_on?: string; p_staff_id: string };
         Returns: undefined;
       };
+      set_supplier_active: {
+        Args: { p_active: boolean; p_supplier_id: string };
+        Returns: undefined;
+      };
       staff_advance_balances: {
         Args: { p_business_id: string };
         Returns: {
@@ -1870,9 +2140,32 @@ export type Database = {
         }[];
       };
       staff_snapshot: { Args: { p_staff_id: string }; Returns: Json };
+      stock_in: {
+        Args: {
+          p_item_id: string;
+          p_note: string;
+          p_qty: number;
+          p_supplier_id: string;
+          p_unit_cost: number;
+        };
+        Returns: string;
+      };
+      stock_out: {
+        Args: {
+          p_item_id: string;
+          p_kind: Database['public']['Enums']['stock_move_kind'];
+          p_note: string;
+          p_qty: number;
+        };
+        Returns: string;
+      };
       trigger_selfie_cleanup: {
         Args: Record<PropertyKey, never>;
         Returns: number;
+      };
+      undo_movement: {
+        Args: { p_movement_id: string; p_note: string };
+        Returns: string;
       };
       unlock_payroll: {
         Args: { p_reason: string; p_run_id: string };
@@ -1913,6 +2206,19 @@ export type Database = {
       punch_kind: 'in' | 'out';
       punch_source: 'self' | 'manager' | 'kiosk';
       recovery_mode: 'full' | 'instalment' | 'manual';
+      stock_move_kind:
+        | 'purchase'
+        | 'stock_in'
+        | 'used'
+        | 'sold'
+        | 'damaged'
+        | 'lost'
+        | 'returned_to_supplier'
+        | 'adjustment'
+        | 'reversal'
+        | 'invoice'
+        | 'job';
+      stock_unit: 'pcs' | 'kg' | 'g' | 'l' | 'ml' | 'm' | 'box' | 'pack' | 'set' | 'pair';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -2050,6 +2356,20 @@ export const Constants = {
       punch_kind: ['in', 'out'],
       punch_source: ['self', 'manager', 'kiosk'],
       recovery_mode: ['full', 'instalment', 'manual'],
+      stock_move_kind: [
+        'purchase',
+        'stock_in',
+        'used',
+        'sold',
+        'damaged',
+        'lost',
+        'returned_to_supplier',
+        'adjustment',
+        'reversal',
+        'invoice',
+        'job',
+      ],
+      stock_unit: ['pcs', 'kg', 'g', 'l', 'ml', 'm', 'box', 'pack', 'set', 'pair'],
     },
   },
 } as const;
