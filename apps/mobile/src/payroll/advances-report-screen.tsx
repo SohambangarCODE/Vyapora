@@ -1,9 +1,7 @@
 import { formatMoney } from '@vyapora/payroll';
 import { toLocalDateString } from '@vyapora/shared';
 import { useQuery } from '@tanstack/react-query';
-import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
-import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -12,6 +10,7 @@ import { useActiveBusiness } from '@/business/use-active-business';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
+import { shareCsv } from '@/lib/share-csv';
 import { supabase } from '@/lib/supabase';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { advancesCsv } from './advances-csv';
@@ -66,15 +65,11 @@ export function AdvancesReportScreen() {
     setError(null);
     setExporting(true);
     try {
-      const file = new File(Paths.cache, `advances-${toLocalDateString()}.csv`);
-      if (file.exists) file.delete();
-      file.create();
-      file.write(advancesCsv(rows));
-      await Sharing.shareAsync(file.uri, {
-        mimeType: 'text/csv',
-        UTI: 'public.comma-separated-values-text',
-        dialogTitle: t('advances.report'),
-      });
+      await shareCsv(
+        `advances-${toLocalDateString()}.csv`,
+        advancesCsv(rows),
+        t('advances.report'),
+      );
     } catch {
       setError('errors.generic');
     } finally {
