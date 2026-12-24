@@ -886,6 +886,35 @@
       "generated": "Generated with Vyapora",
       "share": "Share PDF",
       "shareFailed": "Couldn't make the PDF. Please try again."
+    },
+    "todayCard": "Today {{sales}} · Owed {{owed}}",
+    "todayCardHint": "Tap to see invoices",
+    "reports": {
+      "title": "Reports",
+      "presets": {
+        "today": "Today",
+        "month": "This month",
+        "lastMonth": "Last month",
+        "custom": "Custom"
+      },
+      "from": "From",
+      "to": "To",
+      "apply": "Show",
+      "reversed": "The start date must be on or before the end date.",
+      "tooLong": "Pick a period of at most 366 days.",
+      "sales": "Sales",
+      "invoiceCount_one": "{{count}} invoice",
+      "invoiceCount_other": "{{count}} invoices",
+      "collected": "Collected",
+      "gst": "GST collected",
+      "purchases": "Purchases",
+      "owed": "Owed to you now",
+      "owedHint": "All customers, whatever the period",
+      "byDay": "Day by day",
+      "byMonth": "Month by month",
+      "noSales": "No sales or payments in this period.",
+      "topItems": "Top items",
+      "exportCsv": "Export invoices (CSV)"
     }
   }
 }

@@ -7,9 +7,17 @@ import type {
 } from '@vyapora/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
-import { toInvoiceView, type Row } from './invoice-view';
+import type { InvoiceCsvRow } from './invoices-csv';
+import { toInvoiceView, type InvoiceStatus, type Row } from './invoice-view';
 
-export type { InvoiceLineView, InvoiceView, PaymentView } from './invoice-view';
+export { invoiceBadge } from './invoice-view';
+export type {
+  InvoiceBadge,
+  InvoiceLineView,
+  InvoiceStatus,
+  InvoiceView,
+  PaymentView,
+} from './invoice-view';
 
 const raise = (error: { message: string } | null) => {
   if (error) throw Object.assign(new Error(error.message), error);
@@ -236,8 +244,6 @@ export function useSetCustomerActive() {
   });
 }
 
-export type InvoiceStatus = 'active' | 'cancelled';
-
 export interface CustomerInvoice {
   id: string;
   number: string;
@@ -317,8 +323,6 @@ export function useCustomerActivity(customerId: string | undefined) {
 // ---------------------------------------------------------------- invoices
 
 export type InvoiceFilter = 'all' | 'unpaid' | 'cancelled';
-export type InvoiceBadge = 'paid' | 'part' | 'unpaid' | 'cancelled';
-
 export interface InvoiceSummary {
   id: string;
   number: string;
@@ -328,17 +332,6 @@ export interface InvoiceSummary {
   paid_amount: number;
   balance_due: number;
   status: InvoiceStatus;
-}
-
-/** Paid / Part paid / Unpaid / Cancelled, from the invoice's amounts. */
-export function invoiceBadge(i: {
-  status: InvoiceStatus;
-  balance_due: number;
-  paid_amount: number;
-}): InvoiceBadge {
-  if (i.status === 'cancelled') return 'cancelled';
-  if (i.balance_due <= 0) return 'paid';
-  return i.paid_amount > 0 ? 'part' : 'unpaid';
 }
 
 /** Invoices newest first: all, unpaid (active with a balance) or cancelled; search by number or customer. */
@@ -486,4 +479,88 @@ export function useCancelInvoice() {
     });
     raise(error);
   });
+}
+
+// ---------------------------------------------------------------- reports
+
+export interface SalesReport {
+  sales: number;
+  invoice_count: number;
+  collected: number;
+  cgst: number;
+  sgst: number;
+  purchases: number;
+  owed_now: number;
+  bucket: 'day' | 'month';
+  series: { period: string; sales: number; collected: number }[];
+  top_items: { item_id: string | null; name: string; qty: number; amount: number }[];
+}
+
+/** Totals for a period, worked out in the database (sales_report). */
+export function useSalesReport(
+  businessId: string | null | undefined,
+  from: string,
+  to: string,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: ['billing', 'report', businessId, from, to],
+    enabled: !!businessId && enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('sales_report', {
+        p_business_id: businessId!,
+        p_from: from,
+        p_to: to,
+      });
+      raise(error);
+      const r = data as unknown as SalesReport;
+      return {
+        ...r,
+        series: r.series ?? [],
+        top_items: r.top_items ?? [],
+      };
+    },
+  });
+}
+
+/** Every invoice dated in the period (cancelled ones too), oldest first, for the CSV export. */
+export async function fetchInvoicesForCsv(
+  businessId: string,
+  from: string,
+  to: string,
+): Promise<InvoiceCsvRow[]> {
+  const rows: InvoiceCsvRow[] = [];
+  for (let start = 0; ; start += PAGE) {
+    const { data, error } = await supabase
+      .from('invoices')
+      .select(
+        'number, invoice_date, customer_name, customer_gstin, subtotal, cgst, sgst, round_off, grand_total, paid_amount, balance_due, status',
+      )
+      .eq('business_id', businessId)
+      .gte('invoice_date', from)
+      .lte('invoice_date', to)
+      .order('invoice_date')
+      .order('seq')
+      .range(start, start + PAGE - 1);
+    raise(error);
+    const page = (data ?? []) as unknown as Record<string, unknown>[];
+    for (const r of page) {
+      rows.push({
+        number: String(r.number),
+        invoice_date: String(r.invoice_date),
+        customer_name: (r.customer_name as string | null) ?? null,
+        customer_gstin: (r.customer_gstin as string | null) ?? null,
+        subtotal: Number(r.subtotal ?? 0),
+        cgst: Number(r.cgst ?? 0),
+        sgst: Number(r.sgst ?? 0),
+        round_off: Number(r.round_off ?? 0),
+        grand_total: Number(r.grand_total ?? 0),
+        paid_amount: Number(r.paid_amount ?? 0),
+        balance_due: Number(r.balance_due ?? 0),
+        status: r.status as InvoiceStatus,
+      });
+    }
+    if (page.length < PAGE) break;
+  }
+  return rows;
 }

@@ -176,6 +176,20 @@ pnpm exec supabase db push --remote   # applies migrations 16 and 17
 
 Inventory is already switched on for general, workshop and salon businesses (tuition businesses don't get it). It shows on the home screen for owners and managers; workers don't see it.
 
+## Phase 3b: billing
+
+Owners and managers bill customers or walk-ins with simple GST (CGST + SGST): numbered invoices (`INV/2026-27/0001`, a new series each financial year, no gaps), share a PDF with a UPI QR for the balance, and record payments later with Undo. A saved invoice never changes; cancel it with a reason (stock goes back). Customers show what they owe, and Reports total sales, collections, GST, purchases and dues for any period up to a year, with a CSV of the period's invoices for the accountant.
+
+Saving an invoice or a payment needs an internet connection (numbers are handed out on the server). Cost on the free plan: none.
+
+**Rolling Phase 3b out to the cloud project** (one time):
+
+```sh
+pnpm exec supabase db push --remote   # applies migrations 18, 19 and 20
+```
+
+Before the first invoice, the owner opens **More → Billing settings** and fills in the GSTIN (to charge GST), the UPI ID (for the QR), the phone and footer printed on invoices, and optionally the first invoice number. Managers can bill but can't change these settings. Customers, invoices and reports are already switched on for every business type; workers don't see them.
+
 ## Going to production — checklist
 
 - **Email:** Supabase's built-in email sender is heavily rate-limited. Configure a free custom SMTP (e.g. Resend or Brevo) in the Supabase dashboard before real users sign in.

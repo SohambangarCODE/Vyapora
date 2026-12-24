@@ -1,5 +1,18 @@
 import type { PaymentMethod, StockUnit } from '@vyapora/shared';
-import type { InvoiceStatus } from './use-billing';
+export type InvoiceStatus = 'active' | 'cancelled';
+
+export type InvoiceBadge = 'paid' | 'part' | 'unpaid' | 'cancelled';
+
+/** Paid / Part paid / Unpaid / Cancelled, from the invoice's amounts. */
+export function invoiceBadge(i: {
+  status: InvoiceStatus;
+  balance_due: number;
+  paid_amount: number;
+}): InvoiceBadge {
+  if (i.status === 'cancelled') return 'cancelled';
+  if (i.balance_due <= 0) return 'paid';
+  return i.paid_amount > 0 ? 'part' : 'unpaid';
+}
 
 export interface InvoiceLineView {
   position: number;
