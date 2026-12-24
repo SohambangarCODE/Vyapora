@@ -31,6 +31,7 @@ const INVOICE = (over: Record<string, unknown> = {}) => ({
 beforeAll(() => initI18n('en'));
 beforeEach(() => {
   jest.clearAllMocks();
+  from.mockReset();
   (useActiveBusiness as jest.Mock).mockReturnValue(OWNER);
 });
 
@@ -94,5 +95,31 @@ describe('InvoicesScreen', () => {
     expect(await screen.findByText('No invoices yet.')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('invoices-new'));
     expect(router.push).toHaveBeenCalledWith('/m/invoices/new');
+  });
+  it('loads 50 invoices at a time and Load more fetches the next 50', async () => {
+    const page = (n: number, offset: number) =>
+      Array.from({ length: n }, (_, i) =>
+        INVOICE({
+          id: `inv-${offset + i}`,
+          number: `INV/2026-27/${String(offset + i).padStart(4, '0')}`,
+        }),
+      );
+    const q1 = fakeQuery(page(50, 0));
+    const q2 = fakeQuery(page(3, 50));
+    from.mockReturnValueOnce(q1).mockReturnValueOnce(q2);
+    await renderWithClient(<InvoicesScreen />);
+    expect(await screen.findByTestId('invoice-row-inv-49')).toBeTruthy();
+    expect(q1.range).toHaveBeenCalledWith(0, 49);
+    await fireEvent.press(screen.getByTestId('invoices-more'));
+    expect(await screen.findByTestId('invoice-row-inv-52')).toBeTruthy();
+    expect(q2.range).toHaveBeenCalledWith(50, 99);
+    expect(screen.queryByTestId('invoices-more')).toBeNull();
+  });
+
+  it('shows no Load more when the first page is short', async () => {
+    from.mockReturnValue(fakeQuery([INVOICE()]));
+    await renderWithClient(<InvoicesScreen />);
+    expect(await screen.findByTestId('invoice-row-inv-1')).toBeTruthy();
+    expect(screen.queryByTestId('invoices-more')).toBeNull();
   });
 });

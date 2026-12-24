@@ -22,12 +22,14 @@ const STATUS = {
   unpaid: 'Unpaid',
   cancelled: 'Cancelled',
 } as const;
-const money = (v: number) => (Math.round(v * 100) / 100).toFixed(2);
+const amount = (v: number) => (Math.round(v * 100) / 100).toFixed(2);
 
 /** The period's invoices for the accountant: header, then one row per invoice in the given order. */
 export function invoicesCsv(rows: InvoiceCsvRow[]): string {
-  const lines = rows.map((r) =>
-    [
+  const lines = rows.map((r) => {
+    // A cancelled invoice keeps its row (the number series stays complete) but adds nothing to the sums.
+    const money = r.status === 'cancelled' ? () => '0.00' : amount;
+    return [
       csvCell(r.number),
       r.invoice_date,
       csvCell(r.customer_name ?? 'Walk-in'),
@@ -40,8 +42,8 @@ export function invoicesCsv(rows: InvoiceCsvRow[]): string {
       money(r.paid_amount),
       money(r.balance_due),
       STATUS[invoiceBadge(r)],
-    ].join(','),
-  );
+    ].join(',');
+  });
   return (
     [
       'Number,Date,Customer,Customer GSTIN,Taxable,CGST,SGST,Round off,Total,Paid,Balance,Status',

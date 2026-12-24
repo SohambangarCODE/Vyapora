@@ -17,7 +17,7 @@ const row = (over: Partial<InvoiceCsvRow> = {}): InvoiceCsvRow => ({
 });
 
 describe('invoicesCsv', () => {
-  it('has the exact header and one row per invoice', () => {
+  it('has the exact header and one row per invoice; cancelled rows carry 0.00 so column sums stay right', () => {
     const csv = invoicesCsv([
       row(),
       row({ number: 'INV/2026-27/0002', customer_name: null, paid_amount: 500, balance_due: 0 }),
@@ -34,7 +34,7 @@ describe('invoicesCsv', () => {
       'INV/2026-27/0001,2026-12-20,Asha Patil,,423.73,38.14,38.13,0.00,500.00,100.00,400.00,Part paid',
       'INV/2026-27/0002,2026-12-20,Walk-in,,423.73,38.14,38.13,0.00,500.00,500.00,0.00,Paid',
       'INV/2026-27/0003,2026-12-20,Asha Patil,27ABCDE1234F1Z5,423.73,38.14,38.13,0.00,500.00,0.00,500.00,Unpaid',
-      'INV/2026-27/0004,2026-12-20,Asha Patil,,423.73,38.14,38.13,-0.40,500.00,100.00,400.00,Cancelled',
+      'INV/2026-27/0004,2026-12-20,Asha Patil,,0.00,0.00,0.00,0.00,0.00,0.00,0.00,Cancelled',
       '',
     ]);
   });

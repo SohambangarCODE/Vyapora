@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { financialYear, formatInvoiceNo, toLocalDateString } from '@vyapora/shared';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useActiveBusiness } from '@/business/use-active-business';
@@ -117,5 +118,19 @@ describe('BillingSettingsScreen', () => {
       expect(screen.getByTestId('settings-name').props.value).toBe('Speed Garage'),
     );
     await waitFor(() => expect(screen.queryByTestId('settings-next-number')).toBeNull());
+  });
+  it('saving refreshes the business name shown on home and in the switcher', async () => {
+    const spy = jest.spyOn(QueryClient.prototype, 'invalidateQueries');
+    await renderWithClient(<BillingSettingsScreen />);
+    await waitFor(() =>
+      expect(screen.getByTestId('settings-name').props.value).toBe('Speed Garage'),
+    );
+    await fireEvent.press(screen.getByTestId('settings-save'));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('save_billing_settings', expect.anything()),
+    );
+    await waitFor(() => expect(spy).toHaveBeenCalledWith({ queryKey: ['my-businesses'] }));
+    expect(spy).toHaveBeenCalledWith({ queryKey: ['business-details', 'biz-1'] });
+    spy.mockRestore();
   });
 });

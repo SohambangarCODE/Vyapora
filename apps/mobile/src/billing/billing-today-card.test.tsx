@@ -63,4 +63,11 @@ describe('BillingTodayCard', () => {
     await act(async () => {});
     expect(screen.queryByTestId('billing-today-card')).toBeNull();
   });
+  it('stays hidden without asking when reports are off', async () => {
+    (useEnabledModules as jest.Mock).mockReturnValue(mods('invoices', 'customers'));
+    await renderWithClient(<BillingTodayCard />);
+    await act(async () => {});
+    expect(screen.queryByTestId('billing-today-card')).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
+  });
 });

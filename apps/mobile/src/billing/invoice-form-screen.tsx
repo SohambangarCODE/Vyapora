@@ -166,7 +166,10 @@ export function InvoiceFormScreen({ customerId }: { customerId?: string }) {
   return (
     <Screen>
       <AppText variant="title">{t('billing.invoices.new')}</AppText>
-      {s && (!s.chargeGst || !s.upiId) ? (
+      {settings.isError ? (
+        <AppText variant="error">{t('billing.settingsUnavailable')}</AppText>
+      ) : null}
+      {s && !s.upiId ? (
         active.role === 'owner' ? (
           <Button
             testID="invoice-setup-billing"
@@ -311,6 +314,7 @@ export function InvoiceFormScreen({ customerId }: { customerId?: string }) {
         testID="invoice-save"
         label={t('billing.invoices.save')}
         loading={create.isPending}
+        disabled={!s}
         onPress={submit}
       />
     </Screen>

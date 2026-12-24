@@ -190,9 +190,13 @@ export function InvoiceScreen({ invoiceId }: { invoiceId: string }) {
           variant="secondary"
           label={t('billing.pdf.share')}
           loading={sharing}
+          disabled={!settings.data}
           onPress={() => void share()}
         />
       </View>
+      {settings.isError ? (
+        <AppText variant="error">{t('billing.settingsUnavailable')}</AppText>
+      ) : null}
       {error ? <AppText variant="error">{t(error)}</AppText> : null}
 
       {panel?.kind === 'pay' ? (

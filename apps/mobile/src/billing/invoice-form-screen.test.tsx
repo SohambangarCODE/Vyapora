@@ -1,6 +1,6 @@
 import { formatMoney } from '@vyapora/payroll';
 import { invoiceTotals, toLocalDateString } from '@vyapora/shared';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { useActiveBusiness } from '@/business/use-active-business';
 import { initI18n } from '@/i18n';
@@ -281,18 +281,40 @@ describe('InvoiceFormScreen', () => {
     expect(await screen.findByText('Saving an invoice needs an internet connection.')).toBeTruthy();
   });
 
-  it('GST not set up: a "Set up GST and UPI" link for the owner', async () => {
+  it('No UPI ID: a "Set up GST and UPI" link for the owner', async () => {
     setup({ business: BUSINESS() });
     await renderWithClient(<InvoiceFormScreen />);
     await fireEvent.press(await screen.findByTestId('invoice-setup-billing'));
     expect(router.push).toHaveBeenCalledWith('/billing-settings');
   });
 
-  it('GST not set up: a manager gets a note instead of the link', async () => {
+  it('No UPI ID: a manager gets a note instead of the link', async () => {
     setup({ business: BUSINESS() });
     (useActiveBusiness as jest.Mock).mockReturnValue(MANAGER);
     await renderWithClient(<InvoiceFormScreen />);
     expect(await screen.findByTestId('invoice-setup-note')).toBeTruthy();
     expect(screen.queryByTestId('invoice-setup-billing')).toBeNull();
+  });
+  it('a shop without GST but with a UPI ID sees no setup link', async () => {
+    setup({ business: BUSINESS({ upi_id: 'shop@oksbi' }) });
+    await renderWithClient(<InvoiceFormScreen />);
+    expect(await screen.findByTestId('invoice-customer')).toBeTruthy();
+    await waitFor(() => expect(from).toHaveBeenCalledWith('businesses'));
+    await act(async () => {});
+    expect(screen.queryByTestId('invoice-setup-billing')).toBeNull();
+  });
+
+  it('Save waits until the billing settings have loaded (GST depends on them)', async () => {
+    const base = from.getMockImplementation()!;
+    from.mockImplementation((table: string) =>
+      table === 'businesses'
+        ? fakeQuery(null, { message: 'TypeError: Network request failed' })
+        : base(table),
+    );
+    await renderWithClient(<InvoiceFormScreen />);
+    const save = await screen.findByTestId('invoice-save');
+    await waitFor(() => expect(save).toBeDisabled());
+    await fireEvent.press(save);
+    expect(rpc).not.toHaveBeenCalledWith('create_invoice', expect.anything());
   });
 });

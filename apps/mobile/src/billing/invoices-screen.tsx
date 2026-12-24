@@ -28,7 +28,10 @@ export function InvoicesScreen() {
   const [filter, setFilter] = useState<InvoiceFilter>('all');
   const [search, setSearch] = useState('');
   const invoices = useInvoices(active?.id, filter, search);
-  const rows = invoices.data ?? [];
+  const rows = invoices.data?.pages.flat() ?? [];
+  // A page can shift when an invoice is added while scrolling; drop repeats by id.
+  const seen = new Set<string>();
+  const unique = rows.filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)));
 
   return (
     <Screen onRefresh={() => void invoices.refetch()} refreshing={invoices.isRefetching}>
@@ -59,7 +62,7 @@ export function InvoicesScreen() {
       {invoices.isError ? (
         <AppText variant="error">{t(mapRpcError(invoices.error))}</AppText>
       ) : null}
-      {invoices.data && rows.length === 0 ? (
+      {invoices.data && unique.length === 0 ? (
         <AppText variant="muted">
           {t(
             search.trim() || filter !== 'all'
@@ -68,7 +71,7 @@ export function InvoicesScreen() {
           )}
         </AppText>
       ) : null}
-      {rows.map((inv) => {
+      {unique.map((inv) => {
         const badge = invoiceBadge(inv);
         return (
           <Pressable
@@ -100,6 +103,15 @@ export function InvoicesScreen() {
           </Pressable>
         );
       })}
+      {invoices.hasNextPage ? (
+        <Button
+          testID="invoices-more"
+          variant="secondary"
+          label={t('billing.invoices.loadMore')}
+          loading={invoices.isFetchingNextPage}
+          onPress={() => void invoices.fetchNextPage()}
+        />
+      ) : null}
     </Screen>
   );
 }

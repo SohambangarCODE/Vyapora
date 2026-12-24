@@ -11,13 +11,18 @@ import { useSalesReport } from './use-billing';
 
 /**
  * Home-screen card for owners and managers when invoices are on: "Today ₹X · Owed ₹Y", opening the
- * invoices list. Hidden while loading and when the report can't be read (e.g. reports turned off).
+ * invoices list. Hidden without reports, while loading, and when the report can't be read.
  */
 export function BillingTodayCard() {
   const { t } = useTranslation();
   const active = useActiveBusiness();
   const enabled = useEnabledModules(active?.id ?? null);
-  const show = !!active && active.role !== 'staff' && enabled.some((m) => m.key === 'invoices');
+  // The figures come from sales_report, which needs the reports module: don't ask when it's off.
+  const show =
+    !!active &&
+    active.role !== 'staff' &&
+    enabled.some((m) => m.key === 'invoices') &&
+    enabled.some((m) => m.key === 'reports');
   const today = toLocalDateString();
   const report = useSalesReport(active?.id, today, today, show);
   if (!show || !report.data) return null;

@@ -833,7 +833,8 @@
       "cancelHintWalkIn": "The number stays used and the invoice is kept, marked cancelled. The payment is undone and items go back into stock.",
       "cancelNeedsUndo": "To cancel this invoice, undo its payments first.",
       "cancelledBanner": "This invoice is cancelled",
-      "lessDiscount": "less {{amount}}"
+      "lessDiscount": "less {{amount}}",
+      "loadMore": "Load more"
     },
     "payments": {
       "title": "Payments",
@@ -915,6 +916,7 @@
       "noSales": "No sales or payments in this period.",
       "topItems": "Top items",
       "exportCsv": "Export invoices (CSV)"
-    }
+    },
+    "settingsUnavailable": "Couldn't load your billing settings. Check the internet connection and open this screen again."
   }
 }

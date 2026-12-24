@@ -5,7 +5,9 @@ import type {
   PaymentForm,
   PaymentMethod,
 } from '@vyapora/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { businessDetailsKey } from '@/attendance/use-business-details';
+import { MY_BUSINESSES_KEY } from '@/business/use-create-business';
 import { supabase } from '@/lib/supabase';
 import type { InvoiceCsvRow } from './invoices-csv';
 import { toInvoiceView, type InvoiceStatus, type Row } from './invoice-view';
@@ -29,14 +31,18 @@ const PAGE = 1000;
 export const ACTIVITY_LIMIT = 200;
 
 /** A mutation that refreshes everything billing and inventory show (stock moves with invoices). */
-export function useBillingMutation<A, R>(fn: (args: A) => Promise<R>) {
+export function useBillingMutation<A, R>(
+  fn: (args: A) => Promise<R>,
+  alsoRefresh: (args: A) => readonly (readonly unknown[])[] = () => [],
+) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    onSuccess: async () => {
+    onSuccess: async (_data, args) => {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['billing'] }),
         qc.invalidateQueries({ queryKey: ['inventory'] }),
+        ...alsoRefresh(args).map((queryKey) => qc.invalidateQueries({ queryKey })),
       ]);
     },
   });
@@ -89,20 +95,24 @@ export function useBillingSettings(businessId: string | null | undefined) {
 }
 
 export function useSaveBillingSettings() {
-  return useBillingMutation(async (a: { businessId: string; values: BillingSettingsForm }) => {
-    const v = a.values;
-    const { error } = await supabase.rpc('save_billing_settings', {
-      p_business_id: a.businessId,
-      p_name: v.name,
-      p_address: (v.address ?? null) as string,
-      p_gstin: (v.gstin ?? null) as string,
-      p_charge_gst: v.chargeGst,
-      p_upi_id: (v.upiId ?? null) as string,
-      p_invoice_phone: (v.invoicePhone ?? null) as string,
-      p_invoice_footer: (v.invoiceFooter ?? null) as string,
-    });
-    raise(error);
-  });
+  return useBillingMutation(
+    async (a: { businessId: string; values: BillingSettingsForm }) => {
+      const v = a.values;
+      const { error } = await supabase.rpc('save_billing_settings', {
+        p_business_id: a.businessId,
+        p_name: v.name,
+        p_address: (v.address ?? null) as string,
+        p_gstin: (v.gstin ?? null) as string,
+        p_charge_gst: v.chargeGst,
+        p_upi_id: (v.upiId ?? null) as string,
+        p_invoice_phone: (v.invoicePhone ?? null) as string,
+        p_invoice_footer: (v.invoiceFooter ?? null) as string,
+      });
+      raise(error);
+    },
+    // The business name and address also show on home, in the switcher and in attendance.
+    (a) => [MY_BUSINESSES_KEY, businessDetailsKey(a.businessId)],
+  );
 }
 
 /** Whether the business already has an invoice in this financial year (then numbering is fixed). */
@@ -334,38 +344,41 @@ export interface InvoiceSummary {
   status: InvoiceStatus;
 }
 
-/** Invoices newest first: all, unpaid (active with a balance) or cancelled; search by number or customer. */
+export const INVOICE_PAGE = 50;
+
+/**
+ * Invoices newest first, 50 at a time (call fetchNextPage for more): all, unpaid (active with a
+ * balance) or cancelled; search by number or customer. The history grows without limit, so it is
+ * never downloaded whole.
+ */
 export function useInvoices(
   businessId: string | null | undefined,
   filter: InvoiceFilter,
   search = '',
 ) {
   const term = cleanSearch(search, '/-');
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: ['billing', 'invoices', businessId, filter, term],
     enabled: !!businessId,
-    queryFn: async () => {
-      const rows: InvoiceSummary[] = [];
-      for (let start = 0; ; start += PAGE) {
-        let q = supabase
-          .from('invoices')
-          .select(
-            'id, number, invoice_date, customer_name, grand_total, paid_amount, balance_due, status, created_at',
-          )
-          .eq('business_id', businessId!);
-        if (filter === 'unpaid') q = q.eq('status', 'active').gt('balance_due', 0);
-        if (filter === 'cancelled') q = q.eq('status', 'cancelled');
-        if (term) q = q.or(`number.ilike.%${term}%,customer_name.ilike.%${term}%`);
-        const { data, error } = await q
-          .order('created_at', { ascending: false })
-          .order('id')
-          .range(start, start + PAGE - 1);
-        raise(error);
-        const page = (data ?? []) as unknown as InvoiceSummary[];
-        rows.push(...page);
-        if (page.length < PAGE) break;
-      }
-      return rows.map((r) => ({
+    initialPageParam: 0,
+    getNextPageParam: (last: InvoiceSummary[], all: InvoiceSummary[][]) =>
+      last.length < INVOICE_PAGE ? undefined : all.length * INVOICE_PAGE,
+    queryFn: async ({ pageParam }): Promise<InvoiceSummary[]> => {
+      let q = supabase
+        .from('invoices')
+        .select(
+          'id, number, invoice_date, customer_name, grand_total, paid_amount, balance_due, status, created_at',
+        )
+        .eq('business_id', businessId!);
+      if (filter === 'unpaid') q = q.eq('status', 'active').gt('balance_due', 0);
+      if (filter === 'cancelled') q = q.eq('status', 'cancelled');
+      if (term) q = q.or(`number.ilike.%${term}%,customer_name.ilike.%${term}%`);
+      const { data, error } = await q
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(pageParam, pageParam + INVOICE_PAGE - 1);
+      raise(error);
+      return ((data ?? []) as unknown as InvoiceSummary[]).map((r) => ({
         id: r.id,
         number: r.number,
         invoice_date: r.invoice_date,

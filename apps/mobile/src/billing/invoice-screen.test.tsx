@@ -159,4 +159,17 @@ describe('InvoiceScreen', () => {
     );
     expect((shareInvoice as jest.Mock).mock.calls[0][0]).toContain('<svg');
   });
+  it('Share PDF waits until the billing settings (UPI ID) have loaded', async () => {
+    const base = from.getMockImplementation()!;
+    from.mockImplementation((table: string) =>
+      table === 'businesses'
+        ? fakeQuery(null, { message: 'TypeError: Network request failed' })
+        : base(table),
+    );
+    await renderWithClient(<InvoiceScreen invoiceId="inv-1" />);
+    const share = await screen.findByTestId('invoice-share');
+    await waitFor(() => expect(share).toBeDisabled());
+    await fireEvent.press(share);
+    expect(shareInvoice).not.toHaveBeenCalled();
+  });
 });
