@@ -886,7 +886,10 @@
       "pricesIncludeGst": "Rates include GST.",
       "generated": "Generated with Vyapora",
       "share": "Share PDF",
-      "shareFailed": "Couldn't make the PDF. Please try again."
+      "shareFailed": "Couldn't make the PDF. Please try again.",
+      "download": "Download PDF",
+      "saved": "Saved {{name}}",
+      "notSaved": "Not saved — no folder chosen."
     },
     "todayCard": "Today {{sales}} · Owed {{owed}}",
     "todayCardHint": "Tap to see invoices",

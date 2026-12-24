@@ -12,7 +12,7 @@ import { shortDate } from '@/inventory/format';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { invoiceHtml, invoiceLabels } from './invoice-html';
 import { PaymentSheet, ReasonBox } from './payment-sheet';
-import { invoiceFileName, shareInvoice } from './share-invoice';
+import { downloadInvoice, invoiceFileName, shareInvoice } from './share-invoice';
 import {
   invoiceBadge,
   useBillingSettings,
@@ -42,7 +42,8 @@ export function InvoiceScreen({ invoiceId }: { invoiceId: string }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [panelError, setPanelError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [sharing, setSharing] = useState(false);
+  const [busy, setBusy] = useState<'share' | 'download' | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
 
   const inv = invoice.data;
   if (invoice.isError) {
@@ -69,19 +70,28 @@ export function InvoiceScreen({ invoiceId }: { invoiceId: string }) {
     setPanelError(key === 'errors.network' ? 'billing.needsConnection' : key);
   };
 
-  const share = async () => {
+  /** Builds the invoice PDF and hands it to `send` (share sheet or download). */
+  const makePdf = async (kind: 'share' | 'download') => {
     setError(null);
-    setSharing(true);
+    setSaved(null);
+    setBusy(kind);
+    const fileName = invoiceFileName(inv.number);
     try {
       const html = invoiceHtml(inv, {
         upiId: settings.data?.upiId ?? null,
         labels: invoiceLabels(t, inv),
       });
-      await shareInvoice(html, invoiceFileName(inv.number));
+      if (kind === 'share') {
+        await shareInvoice(html, fileName);
+      } else {
+        const result = await downloadInvoice(html, fileName);
+        if (result === 'saved') setSaved(t('billing.pdf.saved', { name: fileName }));
+        if (result === 'cancelled') setSaved(t('billing.pdf.notSaved'));
+      }
     } catch {
       setError('billing.pdf.shareFailed');
     } finally {
-      setSharing(false);
+      setBusy(null);
     }
   };
 
@@ -186,18 +196,31 @@ export function InvoiceScreen({ invoiceId }: { invoiceId: string }) {
           />
         ) : null}
         <Button
+          testID="invoice-download"
+          variant="secondary"
+          label={t('billing.pdf.download')}
+          loading={busy === 'download'}
+          disabled={!settings.data || busy !== null}
+          onPress={() => void makePdf('download')}
+        />
+        <Button
           testID="invoice-share"
           variant="secondary"
           label={t('billing.pdf.share')}
-          loading={sharing}
-          disabled={!settings.data}
-          onPress={() => void share()}
+          loading={busy === 'share'}
+          disabled={!settings.data || busy !== null}
+          onPress={() => void makePdf('share')}
         />
       </View>
       {settings.isError ? (
         <AppText variant="error">{t('billing.settingsUnavailable')}</AppText>
       ) : null}
       {error ? <AppText variant="error">{t(error)}</AppText> : null}
+      {saved ? (
+        <AppText testID="invoice-downloaded" variant="muted">
+          {saved}
+        </AppText>
+      ) : null}
 
       {panel?.kind === 'pay' ? (
         <PaymentSheet invoice={inv} onDone={() => setPanel(null)} onCancel={() => setPanel(null)} />
