@@ -32,6 +32,10 @@ $$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
+-- Supabase Vault, as far as the nightly cleanup trigger reads it (no secrets in tests).
+create schema vault;
+create table vault.decrypted_secrets (name text, decrypted_secret text);
+
 -- Supabase Storage, as far as our policies need it.
 create schema storage;
 create table storage.buckets (

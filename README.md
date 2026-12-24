@@ -146,14 +146,21 @@ Both run nightly at 02:30 IST (21:00 UTC), after the attendance roll-up. Invite 
    select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');
    ```
 
-4. Optional check: run the job by hand in the SQL Editor, then look at **Edge Functions → cleanup-selfies → Logs** for a line like `cleanup-selfies {"skipped":false,"removed":0,"marked":0}`:
+4. Optional check: run the nightly job by hand in the SQL Editor, then look at **Edge Functions → cleanup-selfies → Logs** for a line like `cleanup-selfies {"skipped":false,"removed":0,"marked":0}`. If it ran within the last hour it reports `"skipped":true`; wait an hour and try again.
 
    ```sql
-   select net.http_post(
-     url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/cleanup-selfies',
-     body := '{}'::jsonb
-   );
+   select public.trigger_selfie_cleanup();
    ```
+
+   It fails with `MISSING_PROJECT_URL` if step 3 was skipped.
+
+**Is the cleanup working?** Any time, in the SQL Editor:
+
+```sql
+select job, last_run_at, last_ok_at from public.maintenance_runs;
+```
+
+`last_ok_at` for `cleanup-selfies` should be within the last day. If it's older (or empty) while `last_run_at` is recent, the function is failing: see its logs. If both are old, the nightly job isn't reaching the function: check `select * from cron.job_run_details order by start_time desc limit 5;`.
 
 ## Going to production — checklist
 

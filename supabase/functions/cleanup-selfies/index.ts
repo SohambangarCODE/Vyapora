@@ -34,6 +34,9 @@ Deno.serve(async () => {
       },
       markDeleted: async (paths) =>
         check(await supabase.rpc('mark_selfies_deleted', { p_paths: paths })) ?? 0,
+      finishRun: async () => {
+        check(await supabase.rpc('finish_maintenance_run', { p_job: 'cleanup-selfies' }));
+      },
     });
     console.log('cleanup-selfies', JSON.stringify(result));
     return Response.json(result);

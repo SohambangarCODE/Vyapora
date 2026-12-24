@@ -11,10 +11,12 @@
 
 alter table public.attendance_events add column selfie_deleted_at timestamptz;
 
--- When each maintenance job last started, so a job can refuse to run twice within a short gap.
+-- When each maintenance job last started (so it can refuse to run twice within a short gap) and last
+-- finished without error (so "is the cleanup working?" is one query: see README).
 create table public.maintenance_runs (
   job text primary key,
-  last_run_at timestamptz not null
+  last_run_at timestamptz not null,
+  last_ok_at timestamptz
 );
 alter table public.maintenance_runs enable row level security;
 revoke all on public.maintenance_runs from anon, authenticated;
@@ -30,6 +32,32 @@ begin
     where r.last_run_at < now() - p_min_gap
   returning r.job into v_job;
   return v_job is not null;
+end;
+$$;
+
+-- Called by a job after a run that finished without error.
+create function public.finish_maintenance_run(p_job text) returns void
+language sql security definer set search_path = '' as $$
+  update public.maintenance_runs set last_ok_at = now() where job = p_job
+$$;
+
+-- What the nightly cron job runs: calls the cleanup-selfies Edge Function through pg_net. Raises when the
+-- Vault secret 'project_url' is missing, so cron.job_run_details shows a failure instead of a silent no-op.
+create function public.trigger_selfie_cleanup() returns bigint
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_url text;
+begin
+  select decrypted_secret into v_url from vault.decrypted_secrets where name = 'project_url';
+  if v_url is null or btrim(v_url) = '' then
+    raise exception 'MISSING_PROJECT_URL' using errcode = 'P0001',
+      hint = 'Store it once: select vault.create_secret(''https://<project-ref>.supabase.co'', ''project_url'');';
+  end if;
+  return net.http_post(
+    url := rtrim(btrim(v_url), '/') || '/functions/v1/cleanup-selfies',
+    headers := '{"Content-Type": "application/json"}'::jsonb,
+    body := '{}'::jsonb
+  );
 end;
 $$;
 
@@ -81,14 +109,16 @@ revoke execute on function public.claim_maintenance_run(text, interval) from pub
 revoke execute on function public.expired_selfie_paths(int) from public, anon, authenticated;
 revoke execute on function public.mark_selfies_deleted(text[]) from public, anon, authenticated;
 revoke execute on function public.cleanup_invite_attempts() from public, anon, authenticated;
+revoke execute on function public.finish_maintenance_run(text) from public, anon, authenticated;
+revoke execute on function public.trigger_selfie_cleanup() from public, anon, authenticated, service_role;
 grant execute on function public.claim_maintenance_run(text, interval) to service_role;
 grant execute on function public.expired_selfie_paths(int) to service_role;
 grant execute on function public.mark_selfies_deleted(text[]) to service_role;
 grant execute on function public.cleanup_invite_attempts() to service_role;
+grant execute on function public.finish_maintenance_run(text) to service_role;
 
 -- Nightly at 21:00 UTC (02:30 IST), after the attendance roll-up (19:30 UTC). Only where pg_cron exists
--- (not in local PGlite tests). The selfie job calls the Edge Function through pg_net; its address comes
--- from the Vault secret 'project_url', which the owner creates once (see README).
+-- (not in local PGlite tests). The selfie job is trigger_selfie_cleanup() above.
 do $$
 begin
   if exists (select 1 from pg_available_extensions where name = 'pg_net') then
@@ -98,14 +128,7 @@ begin
     create extension if not exists pg_cron;
     perform cron.schedule('vyapora-invite-attempts-cleanup', '0 21 * * *',
       'select public.cleanup_invite_attempts()');
-    perform cron.schedule('vyapora-selfie-cleanup', '0 21 * * *', $job$
-      select net.http_post(
-        url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
-               || '/functions/v1/cleanup-selfies',
-        headers := '{"Content-Type": "application/json"}'::jsonb,
-        body := '{}'::jsonb
-      )
-    $job$);
+    perform cron.schedule('vyapora-selfie-cleanup', '0 21 * * *', 'select public.trigger_selfie_cleanup()');
   end if;
 end;
 $$;

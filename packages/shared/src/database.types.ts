@@ -712,15 +712,18 @@ export type Database = {
       maintenance_runs: {
         Row: {
           job: string;
+          last_ok_at: string | null;
           last_run_at: string;
         };
         ComputedFields: never;
         Insert: {
           job: string;
+          last_ok_at?: string | null;
           last_run_at: string;
         };
         Update: {
           job?: string;
+          last_ok_at?: string | null;
           last_run_at?: string;
         };
         Relationships: [];
@@ -1625,6 +1628,10 @@ export type Database = {
         Returns: string[];
       };
       finalize_payroll: { Args: { p_run_id: string }; Returns: undefined };
+      finish_maintenance_run: {
+        Args: { p_job: string };
+        Returns: undefined;
+      };
       has_role: {
         Args: {
           p_business_id: string;
@@ -1863,6 +1870,10 @@ export type Database = {
         }[];
       };
       staff_snapshot: { Args: { p_staff_id: string }; Returns: Json };
+      trigger_selfie_cleanup: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       unlock_payroll: {
         Args: { p_reason: string; p_run_id: string };
         Returns: undefined;

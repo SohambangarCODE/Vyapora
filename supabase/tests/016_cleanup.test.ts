@@ -155,12 +155,32 @@ describe('selfie and invite-attempt cleanup', () => {
     expect(left).toHaveLength(1);
   });
 
+  it('the nightly trigger fails loudly when the project URL secret is missing', async () => {
+    await expect(db.query('select public.trigger_selfie_cleanup()')).rejects.toThrow(
+      /MISSING_PROJECT_URL/,
+    );
+  });
+
+  it('a finished run records when the job last succeeded', async () => {
+    await asService(db, async (tx) => {
+      await tx.query("select public.claim_maintenance_run('ok-job', '1 hour')");
+      await tx.query("select public.finish_maintenance_run('ok-job')");
+    });
+    const [r] = await rows<{ ok: boolean }>(
+      db,
+      "select last_ok_at > now() - interval '1 minute' as ok from public.maintenance_runs where job = 'ok-job'",
+    );
+    expect(r?.ok).toBe(true);
+  });
+
   it('signed-in users cannot call the cleanup functions', async () => {
     for (const sql of [
       "select public.claim_maintenance_run('x', '1 hour')",
       'select public.expired_selfie_paths(10)',
       "select public.mark_selfies_deleted(array['x'])",
       'select public.cleanup_invite_attempts()',
+      "select public.finish_maintenance_run('x')",
+      'select public.trigger_selfie_cleanup()',
     ]) {
       await expect(asUser(db, owner, (tx) => tx.query(sql))).rejects.toThrow(/permission denied/);
     }

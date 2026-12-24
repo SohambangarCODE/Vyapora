@@ -10,6 +10,8 @@ export interface CleanupDeps {
   removeFiles(paths: string[]): Promise<void>;
   /** Clears the punches' selfie paths and records when; returns punches changed. */
   markDeleted(paths: string[]): Promise<number>;
+  /** Records that this run finished without error. */
+  finishRun(): Promise<void>;
 }
 
 export interface CleanupResult {
@@ -25,8 +27,12 @@ export interface CleanupResult {
 export async function runCleanup(deps: CleanupDeps, limit = 1000): Promise<CleanupResult> {
   if (!(await deps.claimRun())) return { skipped: true, removed: 0, marked: 0 };
   const paths = await deps.expiredPaths(limit);
-  if (paths.length === 0) return { skipped: false, removed: 0, marked: 0 };
+  if (paths.length === 0) {
+    await deps.finishRun();
+    return { skipped: false, removed: 0, marked: 0 };
+  }
   await deps.removeFiles(paths);
   const marked = await deps.markDeleted(paths);
+  await deps.finishRun();
   return { skipped: false, removed: paths.length, marked };
 }
