@@ -1,8 +1,6 @@
 import { formatMoney } from '@vyapora/payroll';
 import { formatQty, stockValue, toLocalDateString } from '@vyapora/shared';
-import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
-import * as Sharing from 'expo-sharing';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -13,6 +11,7 @@ import { Button } from '@/components/button';
 import { ChipGroup } from '@/components/chip-group';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
+import { shareCsv } from '@/lib/share-csv';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { inventoryCsv } from './inventory-csv';
 import { useItems, type Item, type ItemFilter } from './use-inventory';
@@ -53,10 +52,8 @@ export function ItemsListScreen({ initialFilter }: { initialFilter?: ItemFilter 
     setExportError(null);
     setExporting(true);
     try {
-      const file = new File(Paths.cache, `stock-${toLocalDateString()}.csv`);
-      if (file.exists) file.delete();
-      file.create();
-      file.write(
+      await shareCsv(
+        `stock-${toLocalDateString()}.csv`,
         inventoryCsv(
           all.map((i) => ({
             name: i.name,
@@ -69,12 +66,8 @@ export function ItemsListScreen({ initialFilter }: { initialFilter?: ItemFilter 
             salePrice: i.sale_price,
           })),
         ),
+        t('modules.inventory.title'),
       );
-      await Sharing.shareAsync(file.uri, {
-        mimeType: 'text/csv',
-        UTI: 'public.comma-separated-values-text',
-        dialogTitle: t('modules.inventory.title'),
-      });
     } catch {
       setExportError('errors.generic');
     } finally {

@@ -886,7 +886,10 @@
       "pricesIncludeGst": "दरांमध्ये GST समाविष्ट आहे.",
       "generated": "Vyapora ने तयार केले",
       "share": "PDF शेअर करा",
-      "shareFailed": "PDF तयार झाले नाही. पुन्हा प्रयत्न करा."
+      "shareFailed": "PDF तयार झाले नाही. पुन्हा प्रयत्न करा.",
+      "download": "PDF डाउनलोड करा",
+      "saved": "{{name}} सेव्ह झाले",
+      "notSaved": "सेव्ह झाले नाही — फोल्डर निवडले नाही."
     },
     "todayCard": "आज {{sales}} · येणे {{owed}}",
     "todayCardHint": "बिले पाहण्यासाठी टॅप करा",

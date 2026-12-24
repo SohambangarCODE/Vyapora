@@ -1,7 +1,5 @@
 import { formatMoney } from '@vyapora/payroll';
 import { formatQty, toLocalDateString } from '@vyapora/shared';
-import { File, Paths } from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -13,6 +11,7 @@ import { ChipGroup } from '@/components/chip-group';
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { shortDate } from '@/inventory/format';
+import { shareCsv } from '@/lib/share-csv';
 import { monthLabel } from '@/payroll/month-label';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { invoicesCsv } from './invoices-csv';
@@ -53,15 +52,11 @@ export function ReportsScreen() {
     setExporting(true);
     try {
       const rows = await fetchInvoicesForCsv(active.id, period.from, period.to);
-      const file = new File(Paths.cache, `invoices-${period.from}-to-${period.to}.csv`);
-      if (file.exists) file.delete();
-      file.create();
-      file.write(invoicesCsv(rows));
-      await Sharing.shareAsync(file.uri, {
-        mimeType: 'text/csv',
-        UTI: 'public.comma-separated-values-text',
-        dialogTitle: t('billing.reports.title'),
-      });
+      await shareCsv(
+        `invoices-${period.from}-to-${period.to}.csv`,
+        invoicesCsv(rows),
+        t('billing.reports.title'),
+      );
     } catch (e) {
       const key = mapRpcError(e as { message?: string });
       setExportError(key === 'errors.network' ? 'billing.needsConnection' : 'errors.generic');

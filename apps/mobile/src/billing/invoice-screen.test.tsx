@@ -7,7 +7,7 @@ import { fakeQuery } from '@/test-utils/supabase-mock';
 import { renderWithClient } from '@/test-utils/render';
 import { BUSINESS, INVOICE_ROW, LINE_ROWS, OWNER, PAYMENT_ROW } from './billing-test-data';
 import { InvoiceScreen } from './invoice-screen';
-import { shareInvoice } from './share-invoice';
+import { downloadInvoice, shareInvoice } from './share-invoice';
 
 jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn(), rpc: jest.fn() } }));
 jest.mock('@/business/use-active-business', () => ({ useActiveBusiness: jest.fn() }));
@@ -17,6 +17,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/components/date-field', () => jest.requireActual('@/test-utils/date-field-mock'));
 jest.mock('./share-invoice', () => ({
   shareInvoice: jest.fn(async () => undefined),
+  downloadInvoice: jest.fn(async () => 'saved'),
   invoiceFileName: (n: string) => `${n.replace(/\//g, '-')}.pdf`,
 }));
 
@@ -171,5 +172,25 @@ describe('InvoiceScreen', () => {
     await waitFor(() => expect(share).toBeDisabled());
     await fireEvent.press(share);
     expect(shareInvoice).not.toHaveBeenCalled();
+  });
+  it('Download PDF saves the invoice as a PDF and says where', async () => {
+    await renderWithClient(<InvoiceScreen invoiceId="inv-1" />);
+    await fireEvent.press(await screen.findByTestId('invoice-download'));
+    await waitFor(() =>
+      expect(downloadInvoice).toHaveBeenCalledWith(
+        expect.stringContaining('shop@oksbi'),
+        'INV-2026-27-0001.pdf',
+      ),
+    );
+    expect(await screen.findByTestId('invoice-downloaded')).toHaveTextContent(
+      'Saved INV-2026-27-0001.pdf',
+    );
+  });
+
+  it('Download PDF shows an error when the PDF cannot be made', async () => {
+    (downloadInvoice as jest.Mock).mockRejectedValueOnce(new Error('boom'));
+    await renderWithClient(<InvoiceScreen invoiceId="inv-1" />);
+    await fireEvent.press(await screen.findByTestId('invoice-download'));
+    expect(await screen.findByText("Couldn't make the PDF. Please try again.")).toBeTruthy();
   });
 });
