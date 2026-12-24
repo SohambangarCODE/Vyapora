@@ -2746,6 +2746,10 @@ export type Database = {
         Args: { p_business_id: string; p_date: string };
         Returns: number;
       };
+      sales_report: {
+        Args: { p_business_id: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
       save_billing_settings: {
         Args: {
           p_address: string;
