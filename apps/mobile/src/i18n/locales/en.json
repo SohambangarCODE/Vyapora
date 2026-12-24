@@ -656,6 +656,47 @@
       "reversal": "Undo",
       "invoice": "Invoice",
       "job": "Job"
+    },
+    "suppliers": {
+      "title": "Suppliers",
+      "add": "Add supplier",
+      "active": "Active",
+      "empty": "No suppliers here.",
+      "newTitle": "Add supplier",
+      "editTitle": "Edit supplier",
+      "phone": "Phone (optional)",
+      "gstin": "GSTIN (optional)",
+      "invalidPhone": "Up to 20 characters.",
+      "invalidNote": "Up to 200 characters.",
+      "archive": "Archive supplier",
+      "restore": "Restore supplier",
+      "archiveTitle": "Archive this supplier?",
+      "archiveBody": "It is hidden from pickers. Its purchases and history are kept.",
+      "archivedBanner": "Archived — not offered when buying stock.",
+      "noHistory": "No purchases or stock-ins from this supplier yet."
+    },
+    "purchases": {
+      "title": "Purchases",
+      "newTitle": "New purchase",
+      "empty": "No purchases yet.",
+      "billNo": "Bill number (optional)",
+      "billNoShort": "Bill {{no}}",
+      "billDate": "Bill date",
+      "items": "Items",
+      "addItem": "+ Add item",
+      "remove": "Remove",
+      "unitCost": "Cost per unit (₹)",
+      "save": "Save purchase",
+      "invalidBillNo": "Up to 40 characters.",
+      "invalidNote": "Up to 200 characters.",
+      "invalidDate": "Pick the bill date.",
+      "cancelled": "Cancelled",
+      "cancelledBecause": "Cancelled: {{reason}}",
+      "cancel": "Cancel purchase",
+      "cancelReason": "Why cancel it?",
+      "cancelHint": "Cancelling takes these items back out of stock.",
+      "reasonRequired": "Say why.",
+      "keep": "Keep it"
     }
   }
 }

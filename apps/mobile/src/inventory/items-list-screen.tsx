@@ -75,6 +75,20 @@ export function ItemsListScreen({ initialFilter = 'all' }: { initialFilter?: Ite
   return (
     <Screen onRefresh={() => void items.refetch()} refreshing={items.isRefetching}>
       <AppText variant="title">{t('modules.inventory.title')}</AppText>
+      <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <Button
+          testID="items-purchases"
+          variant="link"
+          label={t('inventory.purchases.title')}
+          onPress={() => router.push('/m/inventory/purchases')}
+        />
+        <Button
+          testID="items-suppliers"
+          variant="link"
+          label={t('inventory.suppliers.title')}
+          onPress={() => router.push('/m/inventory/suppliers')}
+        />
+      </View>
       {filter === 'all' && items.data ? (
         <AppText testID="stock-value" variant="muted">
           {t('inventory.stockValue', { value: formatMoney(stockValue(all)) })}

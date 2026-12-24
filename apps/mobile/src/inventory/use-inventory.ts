@@ -1,4 +1,10 @@
-import type { ItemFormInput, OutKind, StockUnit } from '@vyapora/shared';
+import type {
+  ItemFormInput,
+  OutKind,
+  PurchaseFormInput,
+  StockUnit,
+  SupplierFormInput,
+} from '@vyapora/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 
@@ -257,17 +263,17 @@ export interface Supplier {
   active: boolean;
 }
 
-export function useSuppliers(businessId: string | null | undefined, includeArchived = false) {
+/** Active suppliers (pickers, the main list) or the archived ones. */
+export function useSuppliers(businessId: string | null | undefined, status: 'active' | 'archived' = 'active') {
   return useQuery({
-    queryKey: ['inventory', 'suppliers', businessId, includeArchived],
+    queryKey: ['inventory', 'suppliers', businessId, status],
     enabled: !!businessId,
     queryFn: async () => {
-      let q = supabase
+      const q = supabase
         .from('suppliers')
         .select('id, name, phone, gstin, note, active')
         .eq('business_id', businessId!);
-      if (!includeArchived) q = q.eq('active', true);
-      const { data, error } = await q.order('name');
+      const { data, error } = await q.eq('active', status === 'active').order('name');
       raise(error);
       return (data ?? []) as Supplier[];
     },
@@ -327,5 +333,249 @@ export function useUndoMovement() {
       p_note: a.note,
     });
     raise(error);
+  });
+}
+
+export function useSupplier(supplierId: string | undefined) {
+  return useQuery({
+    queryKey: ['inventory', 'supplier', supplierId],
+    enabled: !!supplierId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('suppliers')
+        .select('id, name, phone, gstin, note, active')
+        .eq('id', supplierId!)
+        .maybeSingle();
+      raise(error);
+      return (data ?? null) as Supplier | null;
+    },
+  });
+}
+
+export function useSaveSupplier() {
+  return useInventoryMutation(
+    async (a: { businessId: string; supplierId: string | null; values: SupplierFormInput }) => {
+      const v = a.values;
+      const { data, error } = await supabase.rpc('save_supplier', {
+        p_business_id: a.businessId,
+        p_supplier_id: a.supplierId as string,
+        p_name: v.name,
+        p_phone: (v.phone ?? null) as string,
+        p_gstin: (v.gstin ?? null) as string,
+        p_note: (v.note ?? null) as string,
+      });
+      raise(error);
+      return data as string;
+    },
+  );
+}
+
+export function useSetSupplierActive() {
+  return useInventoryMutation(async (a: { supplierId: string; active: boolean }) => {
+    const { error } = await supabase.rpc('set_supplier_active', {
+      p_supplier_id: a.supplierId,
+      p_active: a.active,
+    });
+    raise(error);
+  });
+}
+
+export type PurchaseStatus = 'active' | 'cancelled';
+
+export interface PurchaseSummary {
+  id: string;
+  bill_no: string | null;
+  bill_date: string;
+  total: number;
+  status: PurchaseStatus;
+  created_at: string;
+  supplier_name: string | null;
+}
+
+type PurchaseRow = Omit<PurchaseSummary, 'supplier_name'> & { suppliers?: { name: string } | null };
+
+/** A business's purchases, newest bill first (the latest 200). */
+export function usePurchases(businessId: string | null | undefined) {
+  return useQuery({
+    queryKey: ['inventory', 'purchases', businessId],
+    enabled: !!businessId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('purchases')
+        .select('id, bill_no, bill_date, total, status, created_at, suppliers(name)')
+        .eq('business_id', businessId!)
+        .order('bill_date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(200);
+      raise(error);
+      return ((data ?? []) as unknown as PurchaseRow[]).map(({ suppliers, ...r }) => ({
+        ...r,
+        total: Number(r.total),
+        supplier_name: suppliers?.name ?? null,
+      }));
+    },
+  });
+}
+
+export interface PurchaseLine {
+  id: string;
+  item_id: string;
+  item_name: string;
+  unit: StockUnit;
+  qty: number;
+  unit_cost: number;
+}
+
+export interface Purchase extends PurchaseSummary {
+  supplier_id: string | null;
+  note: string | null;
+  cancel_reason: string | null;
+  lines: PurchaseLine[];
+}
+
+type PurchaseDetailRow = PurchaseRow & {
+  supplier_id: string | null;
+  note: string | null;
+  cancel_reason: string | null;
+  purchase_lines: {
+    id: string;
+    item_id: string;
+    qty: number;
+    unit_cost: number;
+    items: { name: string; unit: StockUnit } | null;
+  }[];
+};
+
+export function usePurchase(purchaseId: string | undefined) {
+  return useQuery({
+    queryKey: ['inventory', 'purchase', purchaseId],
+    enabled: !!purchaseId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('purchases')
+        .select(
+          'id, supplier_id, bill_no, bill_date, note, total, status, cancel_reason, created_at, suppliers(name), purchase_lines(id, item_id, qty, unit_cost, items(name, unit))',
+        )
+        .eq('id', purchaseId!)
+        .maybeSingle();
+      raise(error);
+      if (!data) return null;
+      const { suppliers, purchase_lines, ...r } = data as unknown as PurchaseDetailRow;
+      return {
+        ...r,
+        total: Number(r.total),
+        supplier_name: suppliers?.name ?? null,
+        lines: purchase_lines.map((l) => ({
+          id: l.id,
+          item_id: l.item_id,
+          item_name: l.items?.name ?? '',
+          unit: l.items?.unit ?? 'pcs',
+          qty: Number(l.qty),
+          unit_cost: Number(l.unit_cost),
+        })),
+      } satisfies Purchase;
+    },
+  });
+}
+
+export function useCreatePurchase() {
+  return useInventoryMutation(async (a: { businessId: string; values: PurchaseFormInput }) => {
+    const v = a.values;
+    const { data, error } = await supabase.rpc('create_purchase', {
+      p_business_id: a.businessId,
+      p_supplier_id: (v.supplierId ?? null) as string,
+      p_bill_no: (v.billNo ?? null) as string,
+      p_bill_date: v.billDate,
+      p_note: (v.note ?? null) as string,
+      p_lines: v.lines.map((l) => ({ item_id: l.itemId, qty: l.qty, unit_cost: l.unitCost })),
+    });
+    raise(error);
+    return data as string;
+  });
+}
+
+export function useCancelPurchase() {
+  return useInventoryMutation(async (a: { purchaseId: string; reason: string }) => {
+    const { error } = await supabase.rpc('cancel_purchase', {
+      p_purchase_id: a.purchaseId,
+      p_reason: a.reason,
+    });
+    raise(error);
+  });
+}
+
+export type SupplierHistoryEntry =
+  | {
+      type: 'purchase';
+      id: string;
+      at: string;
+      bill_no: string | null;
+      bill_date: string;
+      total: number;
+      status: PurchaseStatus;
+    }
+  | {
+      type: 'stock_in';
+      id: string;
+      at: string;
+      item_name: string;
+      unit: StockUnit;
+      qty: number;
+      unit_cost: number | null;
+    };
+
+/** A supplier's purchases and the stock-ins that named them, newest first. */
+export function useSupplierHistory(supplierId: string | undefined) {
+  return useQuery({
+    queryKey: ['inventory', 'supplier-history', supplierId],
+    enabled: !!supplierId,
+    queryFn: async () => {
+      const [purchases, stockIns] = await Promise.all([
+        supabase
+          .from('purchases')
+          .select('id, bill_no, bill_date, total, status, created_at')
+          .eq('supplier_id', supplierId!)
+          .order('created_at', { ascending: false })
+          .limit(200),
+        supabase
+          .from('stock_movements')
+          .select('id, qty, unit_cost, created_at, items(name, unit)')
+          .eq('supplier_id', supplierId!)
+          .eq('kind', 'stock_in')
+          .order('created_at', { ascending: false })
+          .limit(200),
+      ]);
+      raise(purchases.error);
+      raise(stockIns.error);
+      const entries: SupplierHistoryEntry[] = [
+        ...((purchases.data ?? []) as unknown as PurchaseRow[]).map((p) => ({
+          type: 'purchase' as const,
+          id: p.id,
+          at: p.created_at,
+          bill_no: p.bill_no,
+          bill_date: p.bill_date,
+          total: Number(p.total),
+          status: p.status,
+        })),
+        ...(
+          (stockIns.data ?? []) as unknown as {
+            id: string;
+            qty: number;
+            unit_cost: number | null;
+            created_at: string;
+            items: { name: string; unit: StockUnit } | null;
+          }[]
+        ).map((m) => ({
+          type: 'stock_in' as const,
+          id: m.id,
+          at: m.created_at,
+          item_name: m.items?.name ?? '',
+          unit: m.items?.unit ?? ('pcs' as StockUnit),
+          qty: Number(m.qty),
+          unit_cost: num(m.unit_cost),
+        })),
+      ];
+      return entries.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+    },
   });
 }
