@@ -174,6 +174,14 @@ export function asAnon<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T> {
   });
 }
 
+/** Run `fn` as the service role (what Edge Functions use with the secret key). */
+export function asService<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.exec('set local role service_role');
+    return fn(tx);
+  });
+}
+
 export async function rows<T>(tx: Tx, sql: string, params: unknown[] = []): Promise<T[]> {
   return (await tx.query<T>(sql, params)).rows;
 }
