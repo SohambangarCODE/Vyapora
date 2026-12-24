@@ -83,6 +83,11 @@ export function StaffDayScreen({ staffId, date }: { staffId: string; date: strin
             <View style={styles.row}>
               {url ? <Image testID={`selfie-${p.id}`} source={{ uri: url }} style={styles.selfie} contentFit="cover" /> : null}
               <View style={{ flex: 1, gap: 2 }}>
+                {p.selfie_deleted_at ? (
+                  <AppText testID={`selfie-deleted-${p.id}`} variant="small">
+                    {t('attendance.selfieDeleted')}
+                  </AppText>
+                ) : null}
                 <AppText variant="heading">
                   {t(p.kind === 'in' ? 'clock.in' : 'clock.out')} · {formatClock(p.punched_at)}
                 </AppText>

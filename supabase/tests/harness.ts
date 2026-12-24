@@ -32,6 +32,10 @@ $$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
+-- Supabase Vault, as far as the nightly cleanup trigger reads it (no secrets in tests).
+create schema vault;
+create table vault.decrypted_secrets (name text, decrypted_secret text);
+
 -- Supabase Storage, as far as our policies need it.
 create schema storage;
 create table storage.buckets (
@@ -170,6 +174,14 @@ export function asUser<T>(db: Db, userId: string, fn: (tx: Tx) => Promise<T>): P
 export function asAnon<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T> {
   return db.transaction(async (tx) => {
     await tx.exec('set local role anon');
+    return fn(tx);
+  });
+}
+
+/** Run `fn` as the service role (what Edge Functions use with the secret key). */
+export function asService<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.exec('set local role service_role');
     return fn(tx);
   });
 }

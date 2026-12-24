@@ -70,6 +70,7 @@
       "title": "Salon"
     },
     "attendance": {
+      "selfieDeleted": "Photo deleted after 90 days",
       "title": "Attendance"
     },
     "staff": {

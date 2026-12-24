@@ -196,6 +196,7 @@ export type Database = {
           punched_at: string;
           reviewed_at: string | null;
           reviewed_by: string | null;
+          selfie_deleted_at: string | null;
           selfie_path: string | null;
           server_time: string;
           source: Database['public']['Enums']['punch_source'];
@@ -219,6 +220,7 @@ export type Database = {
           punched_at: string;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
+          selfie_deleted_at?: string | null;
           selfie_path?: string | null;
           server_time?: string;
           source?: Database['public']['Enums']['punch_source'];
@@ -241,6 +243,7 @@ export type Database = {
           punched_at?: string;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
+          selfie_deleted_at?: string | null;
           selfie_path?: string | null;
           server_time?: string;
           source?: Database['public']['Enums']['punch_source'];
@@ -705,6 +708,25 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      maintenance_runs: {
+        Row: {
+          job: string;
+          last_ok_at: string | null;
+          last_run_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          job: string;
+          last_ok_at?: string | null;
+          last_run_at: string;
+        };
+        Update: {
+          job?: string;
+          last_ok_at?: string | null;
+          last_run_at?: string;
+        };
+        Relationships: [];
       };
       memberships: {
         Row: {
@@ -1473,6 +1495,14 @@ export type Database = {
       can_payroll: { Args: { p_business_id: string }; Returns: boolean };
       can_view_staff: { Args: { p_staff_id: string }; Returns: boolean };
       cancel_leave: { Args: { p_request_id: string }; Returns: undefined };
+      claim_maintenance_run: {
+        Args: { p_job: string; p_min_gap: unknown };
+        Returns: boolean;
+      };
+      cleanup_invite_attempts: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       clear_attendance_override: {
         Args: { p_date: string; p_staff_id: string };
         Returns: undefined;
@@ -1593,7 +1623,15 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      expired_selfie_paths: {
+        Args: { p_limit?: number };
+        Returns: string[];
+      };
       finalize_payroll: { Args: { p_run_id: string }; Returns: undefined };
+      finish_maintenance_run: {
+        Args: { p_job: string };
+        Returns: undefined;
+      };
       has_role: {
         Args: {
           p_business_id: string;
@@ -1632,6 +1670,10 @@ export type Database = {
           p_payslip_id: string;
         };
         Returns: undefined;
+      };
+      mark_selfies_deleted: {
+        Args: { p_paths: string[] };
+        Returns: number;
       };
       module_enabled: {
         Args: { p_business_id: string; p_module: string };
@@ -1828,6 +1870,10 @@ export type Database = {
         }[];
       };
       staff_snapshot: { Args: { p_staff_id: string }; Returns: Json };
+      trigger_selfie_cleanup: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       unlock_payroll: {
         Args: { p_reason: string; p_run_id: string };
         Returns: undefined;

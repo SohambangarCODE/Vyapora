@@ -85,7 +85,6 @@ One person can be Owner of several businesses (branches, or completely different
 flowchart LR
   subgraph Clients
     M[Mobile app<br/>Expo / React Native<br/>Owner · Manager · Staff]
-    K[Kiosk mode<br/>shared shop tablet<br/>Phase 2]
     W[Web admin<br/>Next.js on Cloudflare Pages<br/>Platform admin + owners<br/>Phase 4]
   end
   subgraph Supabase
@@ -98,7 +97,6 @@ flowchart LR
   R[Razorpay<br/>subscriptions]
   P[Expo Push]
   M --> A & DB & S & F
-  K --> F
   W --> A & DB & F
   F --> DB
   C --> DB
@@ -176,7 +174,7 @@ A module is a named feature bundle: tables, screens, nav entries, permissions.
    - punched offline and synced late
 7. The owner/manager sees today's board: who's in, late, absent, flagged. They can approve, edit or add a punch by hand. **Every manual change is written to `audit_log`** with who made it and why.
 
-**Kiosk mode (Phase 2):** for workers without smartphones, a shared tablet at the shop. Worker picks their name → enters a 4-digit PIN → selfie. Same events table, `source = 'kiosk'`.
+**Kiosk mode: dropped** (2026-12-24). Every employee has their own phone, so there is no shared-tablet clock-in. The `kiosk` punch source exists in the enum but is never used.
 
 ### 8.3 Daily attendance roll-up
 A pg_cron job each night (and on demand) turns raw punches into one `attendance_days` row per staff per day: status (present / half day / absent / leave / holiday / weekly off), worked minutes, late minutes, overtime minutes, based on the staff member's shift (start, end, grace minutes, break, weekly off days). Manual overrides are kept and win over the computed value.
@@ -278,7 +276,7 @@ Large, fast-growing table: `attendance_events`. Indexed on `(business_id, staff_
 |---|---|---|
 | **0. Foundation** | Monorepo, Supabase project + local dev, CI, auth (Google + email OTP), organizations/businesses/memberships, RLS helpers + tests, module registry, app shell with business switcher, i18n, theming | An owner can sign up, create a business of any type, and see a module-driven home screen |
 | **1. Staff & attendance** | Staff, invites, roles, shifts, clock-in with selfie + geofence + offline queue, flags review, daily roll-up, leave & holidays, worker's own history | Workers clock in from their phones; owner sees an accurate daily board |
-| **2. Payroll** | Advances ledger (record, instalments, balances, worker view), adjustments, payroll run, drafts, finalize/lock, payslip PDF + WhatsApp, worker payslip view, kiosk mode | A month's salary for all pay types is right and shared in minutes |
+| **2. Payroll** | Advances ledger (record, instalments, balances, worker view), adjustments, payroll run, drafts, finalize/lock, payslip PDF + WhatsApp, worker payslip view, selfie and invite-attempt cleanup | A month's salary for all pay types is right and shared in minutes |
 | **3. Inventory, customers, invoices** | Items, movements, purchases, low-stock alerts, customers, invoices with GST option + UPI QR, payments, basic reports | A shop can track stock and bill customers |
 | **4. Vertical modules** | Workshop job cards, tuition batches/fees/student attendance, salon appointments/commission | Each of the 3 business types has its own day-to-day flow |
 | **5. SaaS layer** | Plans, limits, Razorpay subscriptions, trial/expiry, platform admin web panel, Play Store release | A stranger can download, subscribe and pay without talking to you |

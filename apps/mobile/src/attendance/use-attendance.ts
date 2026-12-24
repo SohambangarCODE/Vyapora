@@ -25,6 +25,8 @@ export interface Punch {
   status: 'ok' | 'flagged' | 'approved' | 'rejected';
   flags: string[];
   selfie_path: string | null;
+  /** Set when the nightly cleanup deleted the photo (after 90 days). */
+  selfie_deleted_at?: string | null;
   source: string;
   note: string | null;
 }
@@ -57,7 +59,7 @@ export function useStaffPunches(staffId: string, date: string) {
       const { from, to } = dayBounds(date);
       const { data, error } = await supabase
         .from('attendance_events')
-        .select('id, kind, punched_at, status, flags, selfie_path, source, note')
+        .select('id, kind, punched_at, status, flags, selfie_path, selfie_deleted_at, source, note')
         .eq('staff_id', staffId)
         .gte('punched_at', from)
         .lt('punched_at', to)

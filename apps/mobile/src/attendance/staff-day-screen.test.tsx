@@ -40,6 +40,17 @@ describe('StaffDayScreen', () => {
     expect(screen.getByText(i18n.t('punchFlags.outside_geofence'))).toBeTruthy();
   });
 
+  it("a punch whose selfie was deleted says so instead of showing a photo", async () => {
+    (supabase.from as jest.Mock).mockImplementation(() =>
+      fakeQuery([
+        { ...PUNCHES[1]!, id: 'e3', kind: 'in', selfie_path: null, selfie_deleted_at: '2026-12-20T21:00:00Z' },
+      ]),
+    );
+    await renderWithClient(<StaffDayScreen staffId="s1" date="2026-12-22" />);
+    expect(await screen.findByTestId('selfie-deleted-e3')).toHaveTextContent(i18n.t('attendance.selfieDeleted'));
+    expect(screen.queryByTestId('selfie-e3')).toBeNull();
+  });
+
   it('approve calls review_punch', async () => {
     await renderWithClient(<StaffDayScreen staffId="s1" date="2026-12-22" />);
     await fireEvent.press(await screen.findByTestId('approve-e1'));
