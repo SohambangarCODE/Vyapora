@@ -124,6 +124,37 @@ pnpm turbo run typecheck lint test --concurrency=1
 
 The app now uses the camera for slip photos, plus `expo-print` and `expo-sharing`, so it needs a new build (an over-the-air update is not enough).
 
+## Phase 2b: cleanup
+
+Selfies use most of the free 1 GB of storage, so **photos are deleted 90 days after the punch**. The punch itself is kept forever; on the punch review screen it shows "Photo deleted after 90 days". Selfie files more than 90 days old that no punch points to (an upload whose punch never arrived) are deleted too. Invite-code attempts (only used to limit wrong codes per hour) are deleted after 30 days.
+
+Both run nightly at 02:30 IST (21:00 UTC), after the attendance roll-up. Invite attempts are deleted by a database job. Selfies are deleted by the `cleanup-selfies` Edge Function (`supabase/functions/cleanup-selfies`), because Supabase only frees storage when files are deleted through the Storage API. It deletes at most 1,000 photos a night, oldest first, so a backlog clears over a few nights. It runs with JWT verification off; anyone calling its address only triggers this same cleanup, and it does nothing if it already ran within the hour. Cost on the free plan: none.
+
+**Rolling Phase 2b out to the cloud project** (one time):
+
+1. Apply the migration and deploy the function. `--use-api` bundles on Supabase's side, so Docker isn't needed:
+
+   ```sh
+   pnpm exec supabase db push --remote   # applies migration 15
+   pnpm exec supabase functions deploy cleanup-selfies --no-verify-jwt --use-api
+   ```
+
+2. In the dashboard, **Database → Extensions**: check that `pg_net` and `pg_cron` are enabled (the migration enables them when it can).
+3. In the dashboard **SQL Editor**, store the project's address for the nightly job (replace the ref with yours):
+
+   ```sql
+   select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');
+   ```
+
+4. Optional check: run the job by hand in the SQL Editor, then look at **Edge Functions → cleanup-selfies → Logs** for a line like `cleanup-selfies {"skipped":false,"removed":0,"marked":0}`:
+
+   ```sql
+   select net.http_post(
+     url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/cleanup-selfies',
+     body := '{}'::jsonb
+   );
+   ```
+
 ## Going to production — checklist
 
 - **Email:** Supabase's built-in email sender is heavily rate-limited. Configure a free custom SMTP (e.g. Resend or Brevo) in the Supabase dashboard before real users sign in.
