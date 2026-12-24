@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/app-text';
 import { Screen } from '@/components/screen';
 
-const isModuleKey = (k: string | undefined): k is ModuleKey => (MODULE_KEYS as readonly string[]).includes(k ?? '');
+const isModuleKey = (k: string | undefined): k is ModuleKey =>
+  (MODULE_KEYS as readonly string[]).includes(k ?? '');
 
 /** Placeholder for each module until its phase builds the real screens. */
 export default function ModuleScreen() {

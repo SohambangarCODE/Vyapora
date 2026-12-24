@@ -8,7 +8,13 @@ function ConnectedTabBar() {
   const active = useActiveBusiness();
   const modules = modulesForRole(useEnabledModules(active?.id ?? null), active?.role ?? 'staff');
   const pathname = usePathname();
-  return <ModuleTabBar modules={modules} activePath={pathname} onNavigate={(path) => router.navigate(path as never)} />;
+  return (
+    <ModuleTabBar
+      modules={modules}
+      activePath={pathname}
+      onNavigate={(path) => router.navigate(path as never)}
+    />
+  );
 }
 
 export default function AppLayout() {

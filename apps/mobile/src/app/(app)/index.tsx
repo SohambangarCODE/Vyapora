@@ -8,6 +8,7 @@ import { useActiveBusiness } from '@/business/use-active-business';
 import { useEnabledModules } from '@/business/use-enabled-modules';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
+import { LowStockCard } from '@/inventory/low-stock-card';
 import { supabase } from '@/lib/supabase';
 import { spacing } from '@/theme/tokens';
 
@@ -24,6 +25,7 @@ export default function Home() {
       {canClock ? <WorkerHome /> : <BusinessSwitcher />}
       {role !== 'staff' ? (
         <View style={{ gap: spacing.sm }}>
+          {enabled.some((m) => m.key === 'inventory') ? <LowStockCard /> : null}
           {modules.map((m) => (
             <ModuleCard key={m.key} module={m} />
           ))}
