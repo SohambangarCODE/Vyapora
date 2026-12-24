@@ -1694,13 +1694,6 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: 'stock_movements_purchase_id_fkey';
-            columns: ['purchase_id'];
-            isOneToOne: false;
-            referencedRelation: 'purchases';
-            referencedColumns: ['id'];
-          },
-          {
             foreignKeyName: 'stock_movements_business_id_fkey';
             columns: ['business_id'];
             isOneToOne: false;
@@ -1719,6 +1712,13 @@ export type Database = {
             columns: ['item_id'];
             isOneToOne: false;
             referencedRelation: 'items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'stock_movements_purchase_id_fkey';
+            columns: ['purchase_id'];
+            isOneToOne: false;
+            referencedRelation: 'purchases';
             referencedColumns: ['id'];
           },
           {
@@ -1856,7 +1856,7 @@ export type Database = {
         Returns: undefined;
       };
       claim_maintenance_run: {
-        Args: { p_job: string; p_min_gap: unknown };
+        Args: { p_job: string; p_min_gap: string };
         Returns: boolean;
       };
       cleanup_invite_attempts: {
@@ -1958,10 +1958,7 @@ export type Database = {
         Args: { p_adjustment_id: string };
         Returns: undefined;
       };
-      delete_category: {
-        Args: { p_category_id: string };
-        Returns: undefined;
-      };
+      delete_category: { Args: { p_category_id: string }; Returns: undefined };
       display_status: {
         Args: {
           d: Omit<
@@ -2002,15 +1999,9 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      expired_selfie_paths: {
-        Args: { p_limit?: number };
-        Returns: string[];
-      };
+      expired_selfie_paths: { Args: { p_limit?: number }; Returns: string[] };
       finalize_payroll: { Args: { p_run_id: string }; Returns: undefined };
-      finish_maintenance_run: {
-        Args: { p_job: string };
-        Returns: undefined;
-      };
+      finish_maintenance_run: { Args: { p_job: string }; Returns: undefined };
       has_role: {
         Args: {
           p_business_id: string;
@@ -2018,6 +2009,43 @@ export type Database = {
         };
         Returns: boolean;
       };
+      inv_item_for_change: {
+        Args: { p_item_id: string };
+        Returns: {
+          active: boolean;
+          business_id: string;
+          category_id: string | null;
+          cost_price: number | null;
+          created_at: string;
+          id: string;
+          is_low: boolean | null;
+          name: string;
+          reorder_level: number;
+          sale_price: number | null;
+          sku: string | null;
+          stock_qty: number;
+          unit: Database['public']['Enums']['stock_unit'];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'items';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      inv_money: { Args: { p_amount: number }; Returns: number };
+      inv_name: { Args: { p_max: number; p_name: string }; Returns: string };
+      inv_name_taken: {
+        Args: {
+          p_business_id: string;
+          p_item_id: string;
+          p_name: string;
+          p_sku: string;
+        };
+        Returns: undefined;
+      };
+      inv_qty: { Args: { p_qty: number }; Returns: number };
       is_own_staff_folder: {
         Args: { p_business: string; p_staff: string };
         Returns: boolean;
@@ -2050,10 +2078,7 @@ export type Database = {
         };
         Returns: undefined;
       };
-      mark_selfies_deleted: {
-        Args: { p_paths: string[] };
-        Returns: number;
-      };
+      mark_selfies_deleted: { Args: { p_paths: string[] }; Returns: number };
       module_enabled: {
         Args: { p_business_id: string; p_module: string };
         Returns: boolean;
