@@ -619,6 +619,43 @@
       "pack": "pack",
       "set": "set",
       "pair": "pair"
+    },
+    "change": {
+      "in": "Stock in",
+      "out": "Stock out",
+      "count": "Count"
+    },
+    "qty": "Quantity",
+    "unitCost": "Cost per unit (₹, optional)",
+    "supplier": "Supplier",
+    "noSupplier": "No supplier",
+    "note": "Note",
+    "noteRequired": "Say what happened.",
+    "counted": "Counted quantity",
+    "countNow": "Stock now: {{qty}}",
+    "countMatches": "Matches — nothing to record",
+    "invalidCount": "Enter 0 or more, at most 3 decimals.",
+    "needsConnection": "Stock changes need an internet connection. Try again when you are online.",
+    "history": "History",
+    "noHistory": "No stock changes yet.",
+    "undo": "Undo",
+    "undone": "Undone",
+    "undoReason": "Why undo it?",
+    "undoOf": "Undo of {{date}}",
+    "archivedBanner": "Archived — restore it from Edit to change its stock.",
+    "recountHint": "Stock is below zero. Count again.",
+    "kinds": {
+      "purchase": "Purchase",
+      "stock_in": "Stock in",
+      "used": "Used",
+      "sold": "Sold",
+      "damaged": "Damaged",
+      "lost": "Lost",
+      "returned_to_supplier": "Returned to supplier",
+      "adjustment": "Count",
+      "reversal": "Undo",
+      "invoice": "Invoice",
+      "job": "Job"
     }
   }
 }

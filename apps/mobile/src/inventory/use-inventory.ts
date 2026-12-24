@@ -1,4 +1,4 @@
-import type { ItemFormInput, StockUnit } from '@vyapora/shared';
+import type { ItemFormInput, OutKind, StockUnit } from '@vyapora/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 
@@ -188,6 +188,144 @@ export function useSaveCategory() {
 export function useDeleteCategory() {
   return useInventoryMutation(async (categoryId: string) => {
     const { error } = await supabase.rpc('delete_category', { p_category_id: categoryId });
+    raise(error);
+  });
+}
+
+export interface Movement {
+  id: string;
+  kind: string;
+  qty: number;
+  note: string | null;
+  unit_cost: number | null;
+  supplier_id: string | null;
+  purchase_id: string | null;
+  reverses_id: string | null;
+  created_at: string;
+  by_name: string | null;
+  supplier_name: string | null;
+  /** Stock after this movement. */
+  balance: number;
+}
+
+type MovementRow = Omit<Movement, 'by_name' | 'supplier_name' | 'balance'> & {
+  profiles?: { full_name: string | null } | null;
+  suppliers?: { name: string } | null;
+};
+
+/** An item's stock history, newest first, each with the stock it left behind. */
+export function useItemMovements(itemId: string | undefined) {
+  return useQuery({
+    queryKey: ['inventory', 'movements', itemId],
+    enabled: !!itemId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('stock_movements')
+        .select(
+          'id, kind, qty, note, unit_cost, supplier_id, purchase_id, reverses_id, created_at, profiles(full_name), suppliers(name)',
+        )
+        .eq('item_id', itemId!)
+        .order('created_at', { ascending: false });
+      raise(error);
+      const rows = (data ?? []) as unknown as MovementRow[];
+      // Running balance in thousandths, so 0.1 + 0.2 stays 0.3.
+      let milli = 0;
+      const out: Movement[] = [];
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const { profiles, suppliers, ...r } = rows[i]!;
+        milli += Math.round(Number(r.qty) * 1000);
+        out.unshift({
+          ...r,
+          qty: Number(r.qty),
+          unit_cost: num(r.unit_cost),
+          by_name: profiles?.full_name ?? null,
+          supplier_name: suppliers?.name ?? null,
+          balance: milli / 1000,
+        });
+      }
+      return out;
+    },
+  });
+}
+
+export interface Supplier {
+  id: string;
+  name: string;
+  phone: string | null;
+  gstin: string | null;
+  note: string | null;
+  active: boolean;
+}
+
+export function useSuppliers(businessId: string | null | undefined, includeArchived = false) {
+  return useQuery({
+    queryKey: ['inventory', 'suppliers', businessId, includeArchived],
+    enabled: !!businessId,
+    queryFn: async () => {
+      let q = supabase
+        .from('suppliers')
+        .select('id, name, phone, gstin, note, active')
+        .eq('business_id', businessId!);
+      if (!includeArchived) q = q.eq('active', true);
+      const { data, error } = await q.order('name');
+      raise(error);
+      return (data ?? []) as Supplier[];
+    },
+  });
+}
+
+export function useStockIn() {
+  return useInventoryMutation(
+    async (a: {
+      itemId: string;
+      qty: number;
+      unitCost?: number;
+      supplierId?: string;
+      note?: string;
+    }) => {
+      const { error } = await supabase.rpc('stock_in', {
+        p_item_id: a.itemId,
+        p_qty: a.qty,
+        p_unit_cost: (a.unitCost ?? null) as number,
+        p_supplier_id: (a.supplierId ?? null) as string,
+        p_note: (a.note ?? null) as string,
+      });
+      raise(error);
+    },
+  );
+}
+
+export function useStockOut() {
+  return useInventoryMutation(
+    async (a: { itemId: string; qty: number; kind: OutKind; note?: string }) => {
+      const { error } = await supabase.rpc('stock_out', {
+        p_item_id: a.itemId,
+        p_qty: a.qty,
+        p_kind: a.kind,
+        p_note: (a.note ?? null) as string,
+      });
+      raise(error);
+    },
+  );
+}
+
+export function useCountStock() {
+  return useInventoryMutation(async (a: { itemId: string; counted: number; note: string }) => {
+    const { error } = await supabase.rpc('count_stock', {
+      p_item_id: a.itemId,
+      p_counted: a.counted,
+      p_note: a.note,
+    });
+    raise(error);
+  });
+}
+
+export function useUndoMovement() {
+  return useInventoryMutation(async (a: { movementId: string; note: string }) => {
+    const { error } = await supabase.rpc('undo_movement', {
+      p_movement_id: a.movementId,
+      p_note: a.note,
+    });
     raise(error);
   });
 }
