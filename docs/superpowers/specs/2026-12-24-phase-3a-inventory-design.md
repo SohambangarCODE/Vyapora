@@ -52,22 +52,26 @@ writes from clients.
 `set`, `pair`), sku (optional text, unique per business when set), cost_price, sale_price (rupees,
 2 decimals, ≥ 0, optional), reorder_level (≥ 0, default 0), stock_qty (cached, read-only to clients),
 active. Quantities are `numeric(12,3)` (litres and kilos need decimals); `pcs`-like units still accept
-decimals (the app's keypad shows decimals only for kg/g/l/ml/m). Archiving hides an item from lists and
+decimals (the app's keypad shows decimals only for kg/g/l/ml/m). An item's unit can't change once it
+has movements *(builder's call)*. SKU uniqueness counts active items only, like the name. Archiving hides an item from lists and
 pickers but keeps its history; an item with stock ≠ 0 can still be archived (the owner was asked).
 
 **Categories** (`item_categories`): business, name (unique per business, case-insensitive). Created
 inline from the item form ("+ New category"); rename and delete (delete only when no item uses it).
 
 **Movements** (`stock_movements`): business, item, qty (signed, never 0), kind, reason note, ref
-(`purchase_id` or `reverses_id`), unit_cost (for stock in), created_by, created_at. Kinds:
+(`purchase_id` or `reverses_id`), unit_cost (for stock in), supplier_id (optional, for `stock_in`),
+created_by, created_at. Kinds:
 - in: `purchase` (from a purchase), `stock_in` (manual, e.g. opening stock or a gift)
 - out: `used`, `sold`, `damaged`, `lost`, `returned_to_supplier`
 - either sign: `adjustment` (from a count), `reversal` (undoes one earlier movement)
 - reserved for later phases: `invoice`, `job` (not created in 3a)
 
-Rules: movements are insert-only (no update/delete grants, no RPC to edit). A **reversal** inserts the
-negated qty with `reverses_id`; a movement can be reversed once, and a reversal can't be reversed.
-Reversing a purchase line's movement is done by **cancelling the purchase** (below), not one line.
+Rules: movements are insert-only (no update/delete grants, no RPC to edit). A **reversal** ("Undo")
+inserts the negated qty with `reverses_id`. *(Builder's call, settled in the design review:)* Undo is
+offered on `stock_in` and the out kinds only, once per movement, at any age, also on archived items. It
+is **not** offered on a reversal, on an `adjustment` (after later changes, undoing a count doesn't restore
+the count — count again instead), or on a `purchase` movement (cancel the purchase instead, below).
 A trigger keeps `items.stock_qty = sum(qty)`. A `note` is required for `damaged`, `lost`, `adjustment`
 and `reversal`.
 
@@ -75,14 +79,21 @@ and `reversal`.
 `counted − stock_qty` at that moment and inserts an `adjustment` for the difference (nothing if zero).
 Doing the subtraction on the server avoids a race with another change.
 
-**Stock in from the item page:** qty, optional unit cost, optional supplier, note. If a unit cost is
-given, the item's cost_price becomes that cost (last purchase price — no averaging).
+**Stock in from the item page:** qty, optional unit cost, optional supplier, note. It is a `stock_in`
+movement carrying the supplier on the movement itself (not a hidden one-line purchase), so Undo works on
+it; the supplier page lists both its purchases and these stock-ins *(builder's call)*. If a unit cost
+**above zero** is given, the item's cost_price becomes that cost (last purchase price — no averaging). A
+cost of 0 or none leaves cost_price unchanged, so free samples don't wipe an item's stock value
+*(builder's call; the same rule applies to purchase lines)*.
+
+**Opening stock** *(builder's call)*: the add-item form has an optional "Opening stock" quantity, saved as
+a `stock_in` movement with the note "Opening stock" in the same transaction as the item.
 
 **Purchases** (`purchases`, `purchase_lines`): supplier (optional), bill number (optional), bill date
 (default today, not in the future), note, lines (item, qty > 0, unit_cost ≥ 0), total = Σ qty×cost
 computed by the server. Saving a purchase inserts one `purchase` movement per line and updates each
-item's cost_price — all in one transaction. A purchase can't be edited; it can be **cancelled with a
-reason**, which inserts a `reversal` for each line's movement and marks the purchase cancelled (cost
+item's cost_price (lines with cost > 0 only) — all in one transaction. A purchase can't be edited; it can be **cancelled with a
+reason**, which inserts a `reversal` for each line's movement (archived items included) and marks the purchase cancelled (cost
 prices are not rolled back). GST on purchases is not tracked (only the supplier's GSTIN is stored).
 
 **Suppliers** (`suppliers`): name (unique per business, case-insensitive), phone, GSTIN (optional,
@@ -105,7 +116,7 @@ server, not only in the app (a Phase 2a lesson).
 **Stock value:** Σ (stock_qty × cost_price) over active items with stock_qty > 0, shown on the items
 list header (owner and manager).
 
-**CSV export:** Name, Category, Unit, SKU, Stock, Reorder level, Cost price, Sale price, Stock value;
+**CSV export** (active items only, in the list's order): Name, Category, Unit, SKU, Stock, Reorder level, Cost price, Sale price, Stock value;
 formula-injection safe (same rule as the advances CSV).
 
 **App screens (Expo Router under `m/inventory/`):**
