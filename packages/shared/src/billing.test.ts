@@ -11,6 +11,7 @@ import {
   lineTotals,
   normalizeIndianPhone,
   upiPayLink,
+  itemGstSchema,
 } from './billing';
 import { BILLING_VECTORS } from './billing-vectors';
 
@@ -217,5 +218,22 @@ describe('schemas', () => {
     expect(ok.gstin).toBe('27ABCDE1234F1Z5');
     expect(ok.upiId).toBe('shop@okaxis');
     expect(billingSettingsSchema.safeParse({ ...s, upiId: 'nope' }).success).toBe(false);
+  });
+});
+
+describe('itemGstSchema', () => {
+  const base = { name: 'Oil', unit: 'l', reorderLevel: '' };
+  it('defaults the GST rate to 0 and the HSN to none', () => {
+    const parsed = itemGstSchema.parse(base);
+    expect(parsed.gstRate).toBe(0);
+    expect(parsed.hsn).toBeUndefined();
+  });
+  it('takes a listed rate and a 4–8 digit HSN; refuses others', () => {
+    expect(itemGstSchema.parse({ ...base, gstRate: '18', hsn: ' 8708 ' })).toMatchObject({
+      gstRate: 18,
+      hsn: '8708',
+    });
+    expect(itemGstSchema.safeParse({ ...base, gstRate: 12 }).success).toBe(false);
+    expect(itemGstSchema.safeParse({ ...base, hsn: '87A' }).success).toBe(false);
   });
 });

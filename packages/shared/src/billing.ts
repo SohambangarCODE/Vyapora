@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GSTIN_PATTERN, MAX_PRICE, MAX_QTY, STOCK_UNITS } from './inventory';
+import { GSTIN_PATTERN, MAX_PRICE, MAX_QTY, STOCK_UNITS, itemSchema } from './inventory';
 
 /** GST rates a line may carry: the slabs since September 2025, plus gold (3%) and rough stones (0.25%). */
 export const GST_RATES = [0, 0.25, 3, 5, 18, 40] as const;
@@ -315,3 +315,11 @@ export type BillingSettingsForm = z.infer<typeof billingSettingsSchema>;
 export type InvoiceLineForm = z.infer<typeof invoiceLineSchema>;
 export type InvoiceForm = z.infer<typeof invoiceSchema>;
 export type PaymentForm = z.infer<typeof paymentSchema>;
+
+/** The item form plus the item's GST rate and HSN (shown when the business charges GST). */
+export const itemGstSchema = itemSchema.extend({
+  gstRate: z.preprocess((v) => blankToUndefined(v) ?? 0, gstRate),
+  hsn,
+});
+export type ItemGstFormValues = z.input<typeof itemGstSchema>;
+export type ItemGstFormInput = z.output<typeof itemGstSchema>;
