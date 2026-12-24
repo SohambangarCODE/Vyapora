@@ -400,12 +400,15 @@ export type Database = {
       businesses: {
         Row: {
           address: string | null;
+          charge_gst: boolean;
           created_at: string;
           creation_request_id: string | null;
           currency: string;
           geofence_radius_m: number;
           gstin: string | null;
           id: string;
+          invoice_footer: string | null;
+          invoice_phone: string | null;
           lat: number | null;
           lng: number | null;
           name: string;
@@ -419,12 +422,15 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           address?: string | null;
+          charge_gst?: boolean;
           created_at?: string;
           creation_request_id?: string | null;
           currency?: string;
           geofence_radius_m?: number;
           gstin?: string | null;
           id?: string;
+          invoice_footer?: string | null;
+          invoice_phone?: string | null;
           lat?: number | null;
           lng?: number | null;
           name: string;
@@ -437,12 +443,15 @@ export type Database = {
         };
         Update: {
           address?: string | null;
+          charge_gst?: boolean;
           created_at?: string;
           creation_request_id?: string | null;
           currency?: string;
           geofence_radius_m?: number;
           gstin?: string | null;
           id?: string;
+          invoice_footer?: string | null;
+          invoice_phone?: string | null;
           lat?: number | null;
           lng?: number | null;
           name?: string;
@@ -459,6 +468,54 @@ export type Database = {
             columns: ['org_id'];
             isOneToOne: false;
             referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      customers: {
+        Row: {
+          active: boolean;
+          address: string | null;
+          business_id: string;
+          created_at: string;
+          gstin: string | null;
+          id: string;
+          name: string;
+          note: string | null;
+          phone: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          address?: string | null;
+          business_id: string;
+          created_at?: string;
+          gstin?: string | null;
+          id?: string;
+          name: string;
+          note?: string | null;
+          phone?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          address?: string | null;
+          business_id?: string;
+          created_at?: string;
+          gstin?: string | null;
+          id?: string;
+          name?: string;
+          note?: string | null;
+          phone?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'customers_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
             referencedColumns: ['id'];
           },
         ];
@@ -626,6 +683,8 @@ export type Database = {
           category_id: string | null;
           cost_price: number | null;
           created_at: string;
+          gst_rate: number;
+          hsn: string | null;
           id: string;
           is_low: boolean | null;
           name: string;
@@ -643,6 +702,8 @@ export type Database = {
           category_id?: string | null;
           cost_price?: number | null;
           created_at?: string;
+          gst_rate?: number;
+          hsn?: string | null;
           id?: string;
           is_low?: never;
           name: string;
@@ -659,6 +720,8 @@ export type Database = {
           category_id?: string | null;
           cost_price?: number | null;
           created_at?: string;
+          gst_rate?: number;
+          hsn?: string | null;
           id?: string;
           is_low?: never;
           name?: string;
@@ -1844,6 +1907,11 @@ export type Database = {
           worked_minutes: number;
         }[];
       };
+      bill_gst_rate: { Args: { p_rate: number }; Returns: number };
+      bill_gstin: { Args: { p_gstin: string }; Returns: string };
+      bill_hsn: { Args: { p_hsn: string }; Returns: string };
+      bill_phone: { Args: { p_phone: string }; Returns: string };
+      bill_text: { Args: { p_max: number; p_text: string }; Returns: string };
       business_date: {
         Args: { p_at: string; p_business_id: string };
         Returns: string;
@@ -2233,8 +2301,33 @@ export type Database = {
         Args: { p_business_id: string; p_date: string };
         Returns: number;
       };
+      save_billing_settings: {
+        Args: {
+          p_address: string;
+          p_business_id: string;
+          p_charge_gst: boolean;
+          p_gstin: string;
+          p_invoice_footer: string;
+          p_invoice_phone: string;
+          p_name: string;
+          p_upi_id: string;
+        };
+        Returns: undefined;
+      };
       save_category: {
         Args: { p_business_id: string; p_category_id: string; p_name: string };
+        Returns: string;
+      };
+      save_customer: {
+        Args: {
+          p_address: string;
+          p_business_id: string;
+          p_customer_id: string;
+          p_gstin: string;
+          p_name: string;
+          p_note: string;
+          p_phone: string;
+        };
         Returns: string;
       };
       save_item: {
@@ -2242,6 +2335,8 @@ export type Database = {
           p_business_id: string;
           p_category_id: string;
           p_cost_price: number;
+          p_gst_rate?: number;
+          p_hsn?: string;
           p_item_id: string;
           p_name: string;
           p_opening_qty: number;
@@ -2274,6 +2369,10 @@ export type Database = {
       };
       set_advance_slip: {
         Args: { p_advance_id: string; p_slip_path: string };
+        Returns: undefined;
+      };
+      set_customer_active: {
+        Args: { p_active: boolean; p_customer_id: string };
         Returns: undefined;
       };
       set_item_active: {

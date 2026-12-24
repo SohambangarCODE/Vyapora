@@ -191,3 +191,17 @@ export async function createItem(tx: Tx, biz: string, input: ItemInput = {}): Pr
   );
   return r!.id;
 }
+
+/** Calls save_customer (create) as the current user of `tx`. */
+export async function createCustomer(
+  tx: Tx,
+  biz: string,
+  input: { name?: string; phone?: string | null } = {},
+): Promise<string> {
+  const [r] = await rows<{ id: string }>(
+    tx,
+    'select public.save_customer($1, null, $2, $3, null, null, null) as id',
+    [biz, input.name ?? 'Asha Patil', input.phone ?? null],
+  );
+  return r!.id;
+}
