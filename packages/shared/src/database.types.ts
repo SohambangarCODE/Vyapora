@@ -1161,6 +1161,131 @@ export type Database = {
         };
         Relationships: [];
       };
+      purchase_lines: {
+        Row: {
+          business_id: string;
+          id: string;
+          item_id: string;
+          movement_id: string;
+          purchase_id: string;
+          qty: number;
+          unit_cost: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          id?: string;
+          item_id: string;
+          movement_id: string;
+          purchase_id: string;
+          qty: number;
+          unit_cost: number;
+        };
+        Update: {
+          business_id?: string;
+          id?: string;
+          item_id?: string;
+          movement_id?: string;
+          purchase_id?: string;
+          qty?: number;
+          unit_cost?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'purchase_lines_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'purchase_lines_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'purchase_lines_movement_id_fkey';
+            columns: ['movement_id'];
+            isOneToOne: true;
+            referencedRelation: 'stock_movements';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'purchase_lines_purchase_id_fkey';
+            columns: ['purchase_id'];
+            isOneToOne: false;
+            referencedRelation: 'purchases';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      purchases: {
+        Row: {
+          bill_date: string;
+          bill_no: string | null;
+          business_id: string;
+          cancel_reason: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          note: string | null;
+          status: string;
+          supplier_id: string | null;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          bill_date: string;
+          bill_no?: string | null;
+          business_id: string;
+          cancel_reason?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          note?: string | null;
+          status?: string;
+          supplier_id?: string | null;
+          total?: number;
+        };
+        Update: {
+          bill_date?: string;
+          bill_no?: string | null;
+          business_id?: string;
+          cancel_reason?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          note?: string | null;
+          status?: string;
+          supplier_id?: string | null;
+          total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'purchases_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'purchases_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'purchases_supplier_id_fkey';
+            columns: ['supplier_id'];
+            isOneToOne: false;
+            referencedRelation: 'suppliers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       shifts: {
         Row: {
           break_minutes: number;
@@ -1569,6 +1694,13 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: 'stock_movements_purchase_id_fkey';
+            columns: ['purchase_id'];
+            isOneToOne: false;
+            referencedRelation: 'purchases';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'stock_movements_business_id_fkey';
             columns: ['business_id'];
             isOneToOne: false;
@@ -1719,6 +1851,10 @@ export type Database = {
       can_payroll: { Args: { p_business_id: string }; Returns: boolean };
       can_view_staff: { Args: { p_staff_id: string }; Returns: boolean };
       cancel_leave: { Args: { p_request_id: string }; Returns: undefined };
+      cancel_purchase: {
+        Args: { p_purchase_id: string; p_reason: string };
+        Returns: undefined;
+      };
       claim_maintenance_run: {
         Args: { p_job: string; p_min_gap: unknown };
         Returns: boolean;
@@ -1785,6 +1921,17 @@ export type Database = {
         Args: {
           p_role?: Database['public']['Enums']['member_role'];
           p_staff_id: string;
+        };
+        Returns: string;
+      };
+      create_purchase: {
+        Args: {
+          p_bill_date: string;
+          p_bill_no: string;
+          p_business_id: string;
+          p_lines: Json;
+          p_note: string;
+          p_supplier_id: string;
         };
         Returns: string;
       };
