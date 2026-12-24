@@ -2,10 +2,14 @@ import type {
   BillingSettingsForm,
   CustomerForm,
   InvoiceForm,
+  PaymentForm,
   PaymentMethod,
 } from '@vyapora/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { toInvoiceView, type Row } from './invoice-view';
+
+export type { InvoiceLineView, InvoiceView, PaymentView } from './invoice-view';
 
 const raise = (error: { message: string } | null) => {
   if (error) throw Object.assign(new Error(error.message), error);
@@ -408,5 +412,78 @@ export function useCreateInvoice() {
     });
     raise(error);
     return data as string;
+  });
+}
+
+// ---------------------------------------------------------------- one invoice
+
+/** One invoice with its lines (in order) and payments (newest first). */
+export function useInvoice(invoiceId: string | undefined) {
+  return useQuery({
+    queryKey: ['billing', 'invoice', invoiceId],
+    enabled: !!invoiceId,
+    queryFn: async () => {
+      const [inv, lines, payments] = await Promise.all([
+        supabase.from('invoices').select('*').eq('id', invoiceId!).maybeSingle(),
+        supabase
+          .from('invoice_lines')
+          .select(
+            'position, item_id, description, unit, hsn, qty, rate, discount, gst_rate, taxable, cgst, sgst, line_total',
+          )
+          .eq('invoice_id', invoiceId!)
+          .order('position'),
+        supabase
+          .from('payments')
+          .select(
+            'id, amount, method, paid_on, note, voided_at, void_reason, created_at, created_by_profile:profiles!payments_created_by_fkey(full_name)',
+          )
+          .eq('invoice_id', invoiceId!)
+          .order('created_at', { ascending: false }),
+      ]);
+      raise(inv.error);
+      raise(lines.error);
+      raise(payments.error);
+      if (!inv.data) return null;
+      return toInvoiceView(
+        inv.data as unknown as Row,
+        (lines.data ?? []) as unknown as Row[],
+        (payments.data ?? []) as unknown as Row[],
+      );
+    },
+  });
+}
+
+export function useAddPayment() {
+  return useBillingMutation(async (a: { invoiceId: string; values: PaymentForm }) => {
+    const v = a.values;
+    const { data, error } = await supabase.rpc('add_payment', {
+      p_invoice_id: a.invoiceId,
+      p_amount: v.amount,
+      p_method: v.method,
+      p_paid_on: v.paidOn,
+      p_note: (v.note ?? null) as string,
+    });
+    raise(error);
+    return data as string;
+  });
+}
+
+export function useVoidPayment() {
+  return useBillingMutation(async (a: { paymentId: string; reason: string }) => {
+    const { error } = await supabase.rpc('void_payment', {
+      p_payment_id: a.paymentId,
+      p_reason: a.reason,
+    });
+    raise(error);
+  });
+}
+
+export function useCancelInvoice() {
+  return useBillingMutation(async (a: { invoiceId: string; reason: string }) => {
+    const { error } = await supabase.rpc('cancel_invoice', {
+      p_invoice_id: a.invoiceId,
+      p_reason: a.reason,
+    });
+    raise(error);
   });
 }

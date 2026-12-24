@@ -826,11 +826,26 @@
       "search": "नंबर या ग्राहक से खोजें",
       "unpaid": "बकाया",
       "empty": "अभी कोई बिल नहीं।",
-      "noMatch": "कोई बिल नहीं मिला।"
+      "noMatch": "कोई बिल नहीं मिला।",
+      "cancel": "बिल रद्द करें",
+      "cancelTitle": "यह बिल रद्द करें?",
+      "cancelHint": "नंबर इस्तेमाल हुआ ही रहेगा और बिल रद्द के निशान के साथ रखा रहेगा। सामान वापस स्टॉक में जाएगा।",
+      "cancelHintWalkIn": "नंबर इस्तेमाल हुआ ही रहेगा और बिल रद्द के निशान के साथ रखा रहेगा। भुगतान वापस होगा और सामान वापस स्टॉक में जाएगा।",
+      "cancelNeedsUndo": "यह बिल रद्द करने के लिए पहले इसके भुगतान वापस करें।",
+      "cancelledBanner": "यह बिल रद्द है",
+      "lessDiscount": "{{amount}} छूट"
     },
     "payments": {
       "title": "भुगतान",
-      "voided": "वापस लिया"
+      "voided": "वापस लिया",
+      "add": "भुगतान जोड़ें",
+      "amount": "मिली रकम (₹)",
+      "paidOn": "मिलने की तारीख",
+      "save": "भुगतान सेव करें",
+      "undo": "वापस लें",
+      "undoTitle": "यह भुगतान वापस लें?",
+      "by": "{{name}} द्वारा",
+      "dateInFuture": "भुगतान की तारीख भविष्य की नहीं हो सकती।"
     },
     "needsConnection": "बिल सहेजने के लिए इंटरनेट चाहिए।",
     "status": {
@@ -838,6 +853,39 @@
       "part": "आंशिक भुगतान",
       "unpaid": "बकाया",
       "cancelled": "रद्द"
+    },
+    "reason": "कारण",
+    "pdf": {
+      "lang": "hi",
+      "titles": {
+        "tax_invoice": "कर बीजक (Tax Invoice)",
+        "bill_of_supply": "आपूर्ति बिल (Bill of Supply)",
+        "invoice": "बिल"
+      },
+      "number": "बिल नं.",
+      "date": "तारीख",
+      "billTo": "ग्राहक",
+      "gstin": "GSTIN",
+      "phone": "फ़ोन",
+      "description": "विवरण",
+      "hsn": "HSN/SAC",
+      "qty": "मात्रा",
+      "rate": "दर",
+      "discount": "छूट",
+      "taxable": "कर योग्य मूल्य",
+      "gstRate": "GST दर",
+      "amount": "रकम",
+      "inWords": "रकम शब्दों में",
+      "paid": "भुगतान हुआ",
+      "taxSummary": "कर सारांश",
+      "cancelled": "रद्द",
+      "scanToPay": "भुगतान के लिए किसी भी UPI ऐप से स्कैन करें",
+      "upiId": "UPI ID",
+      "note": "नोट",
+      "pricesIncludeGst": "दरों में GST शामिल है।",
+      "generated": "Vyapora से बनाया गया",
+      "share": "PDF शेयर करें",
+      "shareFailed": "PDF नहीं बन सका। फिर से कोशिश करें।"
     }
   }
 }

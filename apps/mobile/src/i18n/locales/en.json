@@ -826,11 +826,26 @@
       "search": "Search by number or customer",
       "unpaid": "Unpaid",
       "empty": "No invoices yet.",
-      "noMatch": "No invoice matches."
+      "noMatch": "No invoice matches.",
+      "cancel": "Cancel invoice",
+      "cancelTitle": "Cancel this invoice?",
+      "cancelHint": "The number stays used and the invoice is kept, marked cancelled. Items go back into stock.",
+      "cancelHintWalkIn": "The number stays used and the invoice is kept, marked cancelled. The payment is undone and items go back into stock.",
+      "cancelNeedsUndo": "To cancel this invoice, undo its payments first.",
+      "cancelledBanner": "This invoice is cancelled",
+      "lessDiscount": "less {{amount}}"
     },
     "payments": {
       "title": "Payments",
-      "voided": "Undone"
+      "voided": "Undone",
+      "add": "Add payment",
+      "amount": "Amount received (₹)",
+      "paidOn": "Received on",
+      "save": "Save payment",
+      "undo": "Undo",
+      "undoTitle": "Undo this payment?",
+      "by": "by {{name}}",
+      "dateInFuture": "The payment date can't be in the future."
     },
     "needsConnection": "Saving an invoice needs an internet connection.",
     "status": {
@@ -838,6 +853,39 @@
       "part": "Part paid",
       "unpaid": "Unpaid",
       "cancelled": "Cancelled"
+    },
+    "reason": "Reason",
+    "pdf": {
+      "lang": "en",
+      "titles": {
+        "tax_invoice": "Tax Invoice",
+        "bill_of_supply": "Bill of Supply",
+        "invoice": "Invoice"
+      },
+      "number": "Invoice no.",
+      "date": "Date",
+      "billTo": "Bill to",
+      "gstin": "GSTIN",
+      "phone": "Phone",
+      "description": "Description",
+      "hsn": "HSN/SAC",
+      "qty": "Qty",
+      "rate": "Rate",
+      "discount": "Discount",
+      "taxable": "Taxable value",
+      "gstRate": "GST rate",
+      "amount": "Amount",
+      "inWords": "Amount in words",
+      "paid": "Paid",
+      "taxSummary": "Tax summary",
+      "cancelled": "CANCELLED",
+      "scanToPay": "Scan with any UPI app to pay",
+      "upiId": "UPI ID",
+      "note": "Note",
+      "pricesIncludeGst": "Rates include GST.",
+      "generated": "Generated with Vyapora",
+      "share": "Share PDF",
+      "shareFailed": "Couldn't make the PDF. Please try again."
     }
   }
 }
