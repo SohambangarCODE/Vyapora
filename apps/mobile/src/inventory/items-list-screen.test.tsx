@@ -1,4 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { useState } from 'react';
+import { Pressable } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import { router } from 'expo-router';
 import { useActiveBusiness } from '@/business/use-active-business';
@@ -86,6 +88,50 @@ describe('ItemsListScreen', () => {
     await renderWithClient(<ItemsListScreen initialFilter="low" />);
     await screen.findByTestId('item-row-i1');
     expect(itemsQuery.eq).toHaveBeenCalledWith('is_low', true);
+  });
+
+  it('switches to Low stock whenever the low-stock card is tapped, even when already open', async () => {
+    function Host() {
+      const [f, setF] = useState<'low' | undefined>(undefined);
+      return (
+        <>
+          <Pressable testID="go-low" onPress={() => setF('low')} />
+          <ItemsListScreen initialFilter={f} />
+        </>
+      );
+    }
+    await renderWithClient(<Host />);
+    await screen.findByTestId('item-row-i1');
+    expect(itemsQuery.eq).not.toHaveBeenCalledWith('is_low', true);
+    await fireEvent.press(screen.getByTestId('go-low'));
+    await waitFor(() => expect(itemsQuery.eq).toHaveBeenCalledWith('is_low', true));
+    // The param is cleared, so the next tap on the card works again.
+    expect(router.setParams).toHaveBeenCalledWith({ filter: undefined });
+  });
+
+  it('loads every item past the 1,000-row page, so the stock value counts them all', async () => {
+    const many = Array.from({ length: 1000 }, (_, i) =>
+      ITEM({
+        id: `p${i}`,
+        name: `Part ${i}`,
+        stock_qty: 1,
+        cost_price: 1,
+        is_low: false,
+        item_categories: null,
+      }),
+    );
+    const page1 = fakeQuery(many);
+    const page2 = fakeQuery([
+      ITEM({ id: 'last', name: 'Zinc', stock_qty: 1, cost_price: 1, is_low: false }),
+    ]);
+    const pages = [page1, page2];
+    from.mockImplementation((t: string) =>
+      t === 'items' ? (pages.shift() ?? fakeQuery([])) : fakeQuery([]),
+    );
+    await renderWithClient(<ItemsListScreen />);
+    expect(await screen.findByTestId('stock-value')).toHaveTextContent(/₹1,001\.00/);
+    expect(page1.range).toHaveBeenCalledWith(0, 999);
+    expect(page2.range).toHaveBeenCalledWith(1000, 1999);
   });
 
   it('shows the stock value of active items in the header', async () => {

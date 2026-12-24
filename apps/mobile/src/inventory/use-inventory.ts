@@ -15,6 +15,11 @@ const num = (v: unknown): number | null => (v === null || v === undefined ? null
 
 export type ItemFilter = 'all' | 'low' | 'archived';
 
+/** Supabase's default most rows per request. */
+const PAGE = 1000;
+/** How many of an item's latest stock changes its page shows. */
+export const HISTORY_LIMIT = 500;
+
 export interface Item {
   id: string;
   business_id: string;
@@ -54,12 +59,23 @@ export function useItems(businessId: string | null | undefined, filter: ItemFilt
     queryKey: ['inventory', 'items', businessId, filter],
     enabled: !!businessId,
     queryFn: async () => {
-      let q = supabase.from('items').select(ITEM_COLUMNS).eq('business_id', businessId!);
-      q = filter === 'archived' ? q.eq('active', false) : q.eq('active', true);
-      if (filter === 'low') q = q.eq('is_low', true);
-      const { data, error } = await q.order('name');
-      raise(error);
-      return ((data ?? []) as unknown as ItemRow[]).map(toItem);
+      // The API returns at most PAGE rows a request, so a big catalogue is read page by page;
+      // the stock value and the CSV are worked out from every item.
+      const rows: ItemRow[] = [];
+      for (let start = 0; ; start += PAGE) {
+        let q = supabase.from('items').select(ITEM_COLUMNS).eq('business_id', businessId!);
+        q = filter === 'archived' ? q.eq('active', false) : q.eq('active', true);
+        if (filter === 'low') q = q.eq('is_low', true);
+        const { data, error } = await q
+          .order('name')
+          .order('id')
+          .range(start, start + PAGE - 1);
+        raise(error);
+        const page = (data ?? []) as unknown as ItemRow[];
+        rows.push(...page);
+        if (page.length < PAGE) break;
+      }
+      return rows.map(toItem);
     },
   });
 }
@@ -219,37 +235,44 @@ type MovementRow = Omit<Movement, 'by_name' | 'supplier_name' | 'balance'> & {
   suppliers?: { name: string } | null;
 };
 
-/** An item's stock history, newest first, each with the stock it left behind. */
+/** An item's latest stock changes (up to HISTORY_LIMIT), newest first, each with the stock it left behind. */
 export function useItemMovements(itemId: string | undefined) {
   return useQuery({
     queryKey: ['inventory', 'movements', itemId],
     enabled: !!itemId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('stock_movements')
-        .select(
-          'id, kind, qty, note, unit_cost, supplier_id, purchase_id, reverses_id, created_at, profiles(full_name), suppliers(name)',
-        )
-        .eq('item_id', itemId!)
-        .order('created_at', { ascending: false });
-      raise(error);
-      const rows = (data ?? []) as unknown as MovementRow[];
-      // Running balance in thousandths, so 0.1 + 0.2 stays 0.3.
-      let milli = 0;
-      const out: Movement[] = [];
-      for (let i = rows.length - 1; i >= 0; i--) {
-        const { profiles, suppliers, ...r } = rows[i]!;
-        milli += Math.round(Number(r.qty) * 1000);
-        out.unshift({
+      const [item, moves] = await Promise.all([
+        supabase.from('items').select('stock_qty').eq('id', itemId!).maybeSingle(),
+        supabase
+          .from('stock_movements')
+          .select(
+            'id, kind, qty, note, unit_cost, supplier_id, purchase_id, reverses_id, created_at, profiles(full_name), suppliers(name)',
+          )
+          .eq('item_id', itemId!)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .limit(HISTORY_LIMIT),
+      ]);
+      raise(item.error);
+      raise(moves.error);
+      const rows = (moves.data ?? []) as unknown as MovementRow[];
+      // Work back from today's stock, newest first, in thousandths (0.1 + 0.2 stays 0.3),
+      // so the numbers stay right when older entries aren't loaded.
+      let milli = Math.round(
+        Number((item.data as { stock_qty: number } | null)?.stock_qty ?? 0) * 1000,
+      );
+      return rows.map(({ profiles, suppliers, ...r }) => {
+        const balance = milli / 1000;
+        milli -= Math.round(Number(r.qty) * 1000);
+        return {
           ...r,
           qty: Number(r.qty),
           unit_cost: num(r.unit_cost),
           by_name: profiles?.full_name ?? null,
           supplier_name: suppliers?.name ?? null,
-          balance: milli / 1000,
-        });
-      }
-      return out;
+          balance,
+        } satisfies Movement;
+      });
     },
   });
 }
@@ -264,7 +287,10 @@ export interface Supplier {
 }
 
 /** Active suppliers (pickers, the main list) or the archived ones. */
-export function useSuppliers(businessId: string | null | undefined, status: 'active' | 'archived' = 'active') {
+export function useSuppliers(
+  businessId: string | null | undefined,
+  status: 'active' | 'archived' = 'active',
+) {
   return useQuery({
     queryKey: ['inventory', 'suppliers', businessId, status],
     enabled: !!businessId,

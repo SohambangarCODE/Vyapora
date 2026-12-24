@@ -3,7 +3,7 @@ import { formatQty, stockValue, toLocalDateString } from '@vyapora/shared';
 import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { mapRpcError } from '@/business/map-rpc-error';
@@ -20,10 +20,20 @@ import { useItems, type Item, type ItemFilter } from './use-inventory';
 const FILTERS: ItemFilter[] = ['all', 'low', 'archived'];
 
 /** The stock list: search, All / Low stock / Archived, stock value, add, and CSV export. */
-export function ItemsListScreen({ initialFilter = 'all' }: { initialFilter?: ItemFilter }) {
+export function ItemsListScreen({ initialFilter }: { initialFilter?: ItemFilter }) {
   const { t } = useTranslation();
   const active = useActiveBusiness();
-  const [filter, setFilter] = useState<ItemFilter>(initialFilter);
+  const [filter, setFilter] = useState<ItemFilter>(initialFilter ?? 'all');
+  // The tab stays mounted, so a later ?filter=low (the home card) must switch the list too.
+  const [seenFilter, setSeenFilter] = useState(initialFilter);
+  if (initialFilter !== seenFilter) {
+    setSeenFilter(initialFilter);
+    if (initialFilter) setFilter(initialFilter);
+  }
+  // Clear the param once used, so tapping the card again changes it again.
+  useEffect(() => {
+    if (initialFilter) router.setParams({ filter: undefined });
+  }, [initialFilter]);
   const [search, setSearch] = useState('');
   const [exportError, setExportError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);

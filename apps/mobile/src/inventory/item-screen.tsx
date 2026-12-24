@@ -12,7 +12,13 @@ import { TextField } from '@/components/text-field';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { shortDate, signedQty } from './format';
 import { StockChangeSheet, type StockChangeMode } from './stock-change-sheet';
-import { useItem, useItemMovements, useUndoMovement, type Movement } from './use-inventory';
+import {
+  HISTORY_LIMIT,
+  useItem,
+  useItemMovements,
+  useUndoMovement,
+  type Movement,
+} from './use-inventory';
 
 /** One item: stock, details, stock in / out / count, and its full history with Undo. */
 export function ItemScreen({ itemId }: { itemId: string }) {
@@ -198,6 +204,11 @@ export function ItemScreen({ itemId }: { itemId: string }) {
           ) : null}
         </View>
       ))}
+      {list.length >= HISTORY_LIMIT ? (
+        <AppText testID="history-cut" variant="small">
+          {t('inventory.historyCut', { count: HISTORY_LIMIT })}
+        </AppText>
+      ) : null}
     </Screen>
   );
 }

@@ -77,6 +77,18 @@ describe('ItemScreen', () => {
     expect(router.push).toHaveBeenCalledWith('/m/inventory/items/i1/edit');
   });
 
+  it('balances start from the current stock, so a cut-off history still shows the right numbers', async () => {
+    // Only the two newest entries came back (older ones are beyond the page).
+    fakeTables(from, {
+      items: ITEM({ stock_qty: 10 }),
+      stock_movements: [MOVES[1], MOVES[2]],
+      suppliers: SUPPLIERS,
+    });
+    await renderWithClient(<ItemScreen itemId="i1" />);
+    expect(await screen.findByTestId('balance-m4')).toHaveTextContent('10');
+    expect(screen.getByTestId('balance-m3')).toHaveTextContent('10.5');
+  });
+
   it('Stock in: qty, optional cost and supplier → stock_in RPC', async () => {
     await renderWithClient(<ItemScreen itemId="i1" />);
     await fireEvent.press(await screen.findByTestId('stock-in-open'));

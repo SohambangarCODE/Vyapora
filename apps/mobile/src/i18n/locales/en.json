@@ -697,6 +697,7 @@
       "cancelHint": "Cancelling takes these items back out of stock.",
       "reasonRequired": "Say why.",
       "keep": "Keep it"
-    }
+    },
+    "historyCut": "Showing the latest {{count}} changes."
   }
 }
