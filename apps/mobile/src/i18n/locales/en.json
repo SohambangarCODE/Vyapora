@@ -1047,7 +1047,11 @@
       "needVehicle": "Choose the vehicle.",
       "invalidKm": "Enter the odometer reading in whole km.",
       "needComplaint": "Write what the customer says is wrong.",
-      "tooManyMechanics": "Choose up to 5 mechanics."
+      "tooManyMechanics": "Choose up to 5 mechanics.",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "otherDay": "Another day",
+      "photosLater": "Take photos of the car on the next screen."
     },
     "job": {
       "checkIn": "Check-in record",
