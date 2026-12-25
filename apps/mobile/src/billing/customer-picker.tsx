@@ -15,15 +15,21 @@ export interface PickedCustomer {
   name: string;
 }
 
-/** Who the invoice is for: a customer (search, or add one here) or a walk-in. */
+/** Who the invoice is for: a customer (search, or add one here) or, unless `allowWalkIn` is false, a walk-in. */
 export function CustomerPicker({
   businessId,
   value,
   onChange,
+  allowWalkIn = true,
+  label,
+  error,
 }: {
   businessId: string;
   value: PickedCustomer | null;
   onChange: (c: PickedCustomer | null) => void;
+  allowWalkIn?: boolean;
+  label?: string;
+  error?: string;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -40,16 +46,23 @@ export function CustomerPicker({
 
   return (
     <View style={{ gap: spacing.sm }}>
-      <AppText variant="small">{t('billing.invoices.customer')}</AppText>
+      <AppText variant="small">{label ?? t('billing.invoices.customer')}</AppText>
       <Pressable
         testID="invoice-customer"
         accessibilityRole="button"
         onPress={() => setOpen((o) => !o)}
         style={styles.field}
       >
-        <AppText style={{ flex: 1 }}>{value ? value.name : t('billing.invoices.walkIn')}</AppText>
+        <AppText style={{ flex: 1 }}>
+          {value
+            ? value.name
+            : allowWalkIn
+              ? t('billing.invoices.walkIn')
+              : t('workshop.vehicle.pickOwner')}
+        </AppText>
         <AppText variant="small">{t('billing.invoices.change')}</AppText>
       </Pressable>
+      {error ? <AppText variant="error">{error}</AppText> : null}
       {open ? (
         <View style={styles.box}>
           {adding ? (
@@ -68,12 +81,14 @@ export function CustomerPicker({
                 autoCorrect={false}
               />
               <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
-                <Button
-                  testID="pick-walk-in"
-                  variant="secondary"
-                  label={t('billing.invoices.walkIn')}
-                  onPress={() => choose(null)}
-                />
+                {allowWalkIn ? (
+                  <Button
+                    testID="pick-walk-in"
+                    variant="secondary"
+                    label={t('billing.invoices.walkIn')}
+                    onPress={() => choose(null)}
+                  />
+                ) : null}
                 <Button
                   testID="pick-customer-new"
                   variant="secondary"

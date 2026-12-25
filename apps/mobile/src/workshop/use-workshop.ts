@@ -132,6 +132,7 @@ export interface VehicleJob {
   odometer_km: number;
   estimate_total: number;
   invoice_id: string | null;
+  rework_number: string | null;
 }
 
 /** One vehicle with its job history, newest first. */
@@ -145,7 +146,7 @@ export function useVehicle(vehicleId: string | undefined) {
         supabase
           .from('job_board')
           .select(
-            'id, number, status, created_at, delivered_at, complaint, odometer_km, estimate_total, invoice_id',
+            'id, number, status, created_at, delivered_at, complaint, odometer_km, estimate_total, invoice_id, rework_number',
           )
           .eq('vehicle_id', vehicleId!)
           .order('created_at', { ascending: false }),
