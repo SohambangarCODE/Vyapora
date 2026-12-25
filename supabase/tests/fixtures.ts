@@ -253,3 +253,52 @@ export async function createInvoice(
   );
   return r!.id;
 }
+
+/** Calls save_vehicle (create) as the current user of `tx`. */
+export async function createVehicle(
+  tx: Tx,
+  biz: string,
+  customerId: string,
+  input: { regNo?: string; make?: string | null; model?: string | null } = {},
+): Promise<string> {
+  const [r] = await rows<{ id: string }>(
+    tx,
+    'select public.save_vehicle($1, null, $2, $3, $4, $5, null, null, null) as id',
+    [biz, customerId, input.regNo ?? 'MH12AB1234', input.make ?? 'Maruti', input.model ?? 'Swift'],
+  );
+  return r!.id;
+}
+
+export interface JobInput {
+  odometerKm?: number;
+  fuelLevel?: number;
+  complaint?: string;
+  conditionNote?: string | null;
+  belongings?: string | null;
+  promisedAt?: string | null;
+  mechanicIds?: string[];
+  reworkOf?: string | null;
+  pricesIncludeGst?: boolean;
+}
+
+/** Calls create_job_card as the current user of `tx`. */
+export async function createJob(tx: Tx, biz: string, vehicleId: string, input: JobInput = {}): Promise<string> {
+  const [r] = await rows<{ id: string }>(
+    tx,
+    `select public.create_job_card($1, $2, $3, $4, $5, $6, $7, $8::timestamptz, $9::uuid[], $10::uuid, $11) as id`,
+    [
+      biz,
+      vehicleId,
+      input.odometerKm ?? 45000,
+      input.fuelLevel ?? 50,
+      input.complaint ?? 'Brake noise',
+      input.conditionNote ?? null,
+      input.belongings ?? null,
+      input.promisedAt ?? null,
+      input.mechanicIds ?? [],
+      input.reworkOf ?? null,
+      input.pricesIncludeGst ?? true,
+    ],
+  );
+  return r!.id;
+}

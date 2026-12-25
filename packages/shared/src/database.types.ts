@@ -998,6 +998,199 @@ export type Database = {
           },
         ];
       };
+      job_cards: {
+        Row: {
+          belongings: string | null;
+          business_id: string;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          complaint: string;
+          condition_note: string | null;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string;
+          delivered_at: string | null;
+          fuel_level: number;
+          id: string;
+          invoice_id: string | null;
+          note: string | null;
+          number: string;
+          odometer_km: number;
+          parts_returned: boolean;
+          prices_include_gst: boolean;
+          promised_at: string | null;
+          ready_at: string | null;
+          rework_of: string | null;
+          seq: number;
+          started_at: string | null;
+          status: string;
+          updated_at: string;
+          vehicle_id: string;
+        };
+        Insert: {
+          belongings?: string | null;
+          business_id: string;
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          complaint: string;
+          condition_note?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id: string;
+          delivered_at?: string | null;
+          fuel_level: number;
+          id?: string;
+          invoice_id?: string | null;
+          note?: string | null;
+          number: string;
+          odometer_km: number;
+          parts_returned?: boolean;
+          prices_include_gst?: boolean;
+          promised_at?: string | null;
+          ready_at?: string | null;
+          rework_of?: string | null;
+          seq: number;
+          started_at?: string | null;
+          status?: string;
+          updated_at?: string;
+          vehicle_id: string;
+        };
+        Update: {
+          belongings?: string | null;
+          business_id?: string;
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          complaint?: string;
+          condition_note?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string;
+          delivered_at?: string | null;
+          fuel_level?: number;
+          id?: string;
+          invoice_id?: string | null;
+          note?: string | null;
+          number?: string;
+          odometer_km?: number;
+          parts_returned?: boolean;
+          prices_include_gst?: boolean;
+          promised_at?: string | null;
+          ready_at?: string | null;
+          rework_of?: string | null;
+          seq?: number;
+          started_at?: string | null;
+          status?: string;
+          updated_at?: string;
+          vehicle_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'job_cards_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_cards_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_cards_customer_id_fkey';
+            columns: ['customer_id'];
+            isOneToOne: false;
+            referencedRelation: 'customers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_cards_invoice_id_fkey';
+            columns: ['invoice_id'];
+            isOneToOne: true;
+            referencedRelation: 'invoices';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_cards_rework_of_fkey';
+            columns: ['rework_of'];
+            isOneToOne: false;
+            referencedRelation: 'job_cards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_cards_vehicle_id_fkey';
+            columns: ['vehicle_id'];
+            isOneToOne: false;
+            referencedRelation: 'vehicles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      job_card_staff: {
+        Row: {
+          business_id: string;
+          job_card_id: string;
+          staff_id: string;
+        };
+        Insert: {
+          business_id: string;
+          job_card_id: string;
+          staff_id: string;
+        };
+        Update: {
+          business_id?: string;
+          job_card_id?: string;
+          staff_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'job_card_staff_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_card_staff_job_card_id_fkey';
+            columns: ['job_card_id'];
+            isOneToOne: false;
+            referencedRelation: 'job_cards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_card_staff_staff_id_fkey';
+            columns: ['staff_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      job_card_counters: {
+        Row: {
+          business_id: string;
+          next_no: number;
+        };
+        Insert: {
+          business_id: string;
+          next_no?: number;
+        };
+        Update: {
+          business_id?: string;
+          next_no?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'job_card_counters_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: true;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       leave_requests: {
         Row: {
           business_id: string;
@@ -2196,6 +2389,78 @@ export type Database = {
           },
         ];
       };
+      vehicles: {
+        Row: {
+          active: boolean;
+          business_id: string;
+          created_at: string;
+          customer_id: string;
+          fuel: string | null;
+          id: string;
+          last_km: number | null;
+          make: string | null;
+          model: string | null;
+          next_service_km: number | null;
+          next_service_on: string | null;
+          note: string | null;
+          reg_no: string;
+          reminded_on: string | null;
+          updated_at: string;
+          year: number | null;
+        };
+        Insert: {
+          active?: boolean;
+          business_id: string;
+          created_at?: string;
+          customer_id: string;
+          fuel?: string | null;
+          id?: string;
+          last_km?: number | null;
+          make?: string | null;
+          model?: string | null;
+          next_service_km?: number | null;
+          next_service_on?: string | null;
+          note?: string | null;
+          reg_no: string;
+          reminded_on?: string | null;
+          updated_at?: string;
+          year?: number | null;
+        };
+        Update: {
+          active?: boolean;
+          business_id?: string;
+          created_at?: string;
+          customer_id?: string;
+          fuel?: string | null;
+          id?: string;
+          last_km?: number | null;
+          make?: string | null;
+          model?: string | null;
+          next_service_km?: number | null;
+          next_service_on?: string | null;
+          note?: string | null;
+          reg_no?: string;
+          reminded_on?: string | null;
+          updated_at?: string;
+          year?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'vehicles_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'vehicles_customer_id_fkey';
+            columns: ['customer_id'];
+            isOneToOne: false;
+            referencedRelation: 'customers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       customer_dues: {
@@ -2221,6 +2486,47 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      job_board: {
+        Row: {
+          belongings: string | null;
+          business_id: string | null;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          complaint: string | null;
+          condition_note: string | null;
+          created_at: string | null;
+          created_by: string | null;
+          customer_id: string | null;
+          customer_name: string | null;
+          customer_phone: string | null;
+          delivered_at: string | null;
+          estimate_total: number | null;
+          fuel_level: number | null;
+          id: string | null;
+          invoice_id: string | null;
+          make: string | null;
+          mechanic_ids: string[] | null;
+          mechanic_names: string[] | null;
+          model: string | null;
+          needs_ok: number | null;
+          note: string | null;
+          number: string | null;
+          odometer_km: number | null;
+          parts_returned: boolean | null;
+          prices_include_gst: boolean | null;
+          promised_at: string | null;
+          ready_at: string | null;
+          reg_no: string | null;
+          rework_number: string | null;
+          rework_of: string | null;
+          seq: number | null;
+          started_at: string | null;
+          status: string | null;
+          updated_at: string | null;
+          vehicle_id: string | null;
+        };
+        Relationships: [];
       };
     };
     Functions: {
@@ -2348,6 +2654,10 @@ export type Database = {
         Args: { p_invoice_id: string; p_reason: string };
         Returns: undefined;
       };
+      cancel_job_card: {
+        Args: { p_job_id: string; p_reason: string };
+        Returns: undefined;
+      };
       cancel_leave: { Args: { p_request_id: string }; Returns: undefined };
       cancel_purchase: {
         Args: { p_purchase_id: string; p_reason: string };
@@ -2433,6 +2743,22 @@ export type Database = {
         Args: {
           p_role?: Database['public']['Enums']['member_role'];
           p_staff_id: string;
+        };
+        Returns: string;
+      };
+      create_job_card: {
+        Args: {
+          p_belongings: string;
+          p_business_id: string;
+          p_complaint: string;
+          p_condition_note: string;
+          p_fuel_level: number;
+          p_mechanic_ids: string[];
+          p_odometer_km: number;
+          p_prices_include_gst: boolean;
+          p_promised_at: string;
+          p_rework_of: string;
+          p_vehicle_id: string;
         };
         Returns: string;
       };
@@ -2816,6 +3142,20 @@ export type Database = {
         };
         Returns: string;
       };
+      save_vehicle: {
+        Args: {
+          p_business_id: string;
+          p_customer_id: string;
+          p_fuel: string;
+          p_make: string;
+          p_model: string;
+          p_note: string;
+          p_reg_no: string;
+          p_vehicle_id: string;
+          p_year: number;
+        };
+        Returns: string;
+      };
       set_advance_slip: {
         Args: { p_advance_id: string; p_slip_path: string };
         Returns: undefined;
@@ -2826,6 +3166,10 @@ export type Database = {
       };
       set_item_active: {
         Args: { p_active: boolean; p_item_id: string };
+        Returns: undefined;
+      };
+      set_job_status: {
+        Args: { p_job_id: string; p_status: string };
         Returns: undefined;
       };
       set_member_role: {
@@ -2853,6 +3197,10 @@ export type Database = {
       };
       set_supplier_active: {
         Args: { p_active: boolean; p_supplier_id: string };
+        Returns: undefined;
+      };
+      set_vehicle_active: {
+        Args: { p_active: boolean; p_vehicle_id: string };
         Returns: undefined;
       };
       staff_advance_balances: {
@@ -2893,6 +3241,16 @@ export type Database = {
       };
       unlock_payroll: {
         Args: { p_reason: string; p_run_id: string };
+        Returns: undefined;
+      };
+      update_job_card: {
+        Args: {
+          p_job_id: string;
+          p_mechanic_ids: string[];
+          p_note: string;
+          p_prices_include_gst: boolean;
+          p_promised_at: string;
+        };
         Returns: undefined;
       };
       update_staff: {
