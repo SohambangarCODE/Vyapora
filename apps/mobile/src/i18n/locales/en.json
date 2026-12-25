@@ -1155,7 +1155,8 @@
     "messages": {
       "ready": "Hello {{name}}, your {{car}} ({{reg}}) is ready for pickup at {{business}}. Bill: {{amount}}.",
       "estimate": "Hello {{name}}, here is the estimate for your {{car}} ({{reg}}) at {{business}}:\n{{lines}}\nTotal: {{total}}\nPlease reply OK to approve.",
-      "reminder": "Hello {{name}}, your {{car}} ({{reg}}) is due for service on {{date}}. Reply to book a time. – {{business}}"
+      "reminder": "Hello {{name}}, your {{car}} ({{reg}}) is due for service on {{date}}. Reply to book a time. – {{business}}",
+      "line": "• {{desc}} ({{qty}}): {{amount}}"
     },
     "pdf": {
       "title": "Job card",
@@ -1167,7 +1168,14 @@
       "approvedBy": "Approved by {{by}} ({{method}})",
       "notApproved": "Waiting for approval",
       "signature": "Customer's signature",
-      "noPrice": "These are estimated prices. The final bill may change only with your OK."
+      "noPrice": "These are estimated prices. The final bill may change only with your OK.",
+      "mechanics": "Mechanics",
+      "lineCol": "Part / labour",
+      "status": "OK",
+      "number": "Job card no.",
+      "date": "Date",
+      "km": "Odometer",
+      "fuel": "Fuel"
     }
   }
 }

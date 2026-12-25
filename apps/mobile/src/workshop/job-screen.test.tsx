@@ -8,7 +8,9 @@ import { initI18n } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { renderWithClient } from '@/test-utils/render';
 import { fakeTables } from '@/test-utils/supabase-mock';
+import { downloadInvoice, shareInvoice } from '@/billing/share-invoice';
 import { takeJobPhoto, uploadJobPhoto } from './job-photo-file';
+import { openWhatsApp } from './whatsapp';
 import { JobScreen } from './job-screen';
 import { ESTIMATE, JOB, LINE, OWNER } from './workshop-test-data';
 
@@ -21,6 +23,11 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-1' }));
 jest.mock('./job-photo-file', () => ({ takeJobPhoto: jest.fn(), uploadJobPhoto: jest.fn() }));
+jest.mock('./whatsapp', () => ({ openWhatsApp: jest.fn(async () => true) }));
+jest.mock('@/billing/share-invoice', () => ({
+  shareInvoice: jest.fn(async () => undefined),
+  downloadInvoice: jest.fn(async () => 'saved'),
+}));
 jest.mock('@/components/date-field', () => jest.requireActual('@/test-utils/date-field-mock'));
 
 const from = supabase.from as jest.Mock;
@@ -329,5 +336,73 @@ describe('JobScreen', () => {
         p_stage: 'work',
       }),
     );
+  });
+
+  it("can't deliver while lines wait for the customer's OK, and says why", async () => {
+    setup();
+    await renderWithClient(<JobScreen jobId="j1" />);
+    expect(await screen.findByTestId('job-deliver-blocked')).toHaveTextContent(
+      "Get the customer's OK for every line before delivery.",
+    );
+    expect(screen.queryByTestId('job-deliver')).toBeNull();
+  });
+
+  it('delivers: payment, old parts, next service in 6 months; then opens the bill', async () => {
+    setup({ job: { status: 'ready' }, lines: [APPROVED] });
+    rpc.mockImplementation(async (fn: string) =>
+      fn === 'job_estimate' ? { data: ESTIMATE(), error: null } : { data: 'inv-9', error: null },
+    );
+    await renderWithClient(<JobScreen jobId="j1" />);
+    await fireEvent.press(await screen.findByTestId('job-deliver'));
+    expect(screen.getByTestId('deliver-total')).toHaveTextContent('Bill total ₹600.00');
+    const six = new Date();
+    six.setMonth(six.getMonth() + 6);
+    const sixIso = `${six.getFullYear()}-${String(six.getMonth() + 1).padStart(2, '0')}-${String(six.getDate()).padStart(2, '0')}`;
+    expect(screen.getByTestId('deliver-next-on')).toHaveDisplayValue(sixIso);
+
+    await fireEvent.press(screen.getByTestId('deliver-mode-part'));
+    await fireEvent.changeText(screen.getByTestId('deliver-amount'), '700');
+    await fireEvent.press(screen.getByTestId('deliver-confirm'));
+    expect(await screen.findByText('That is more than what is owed.')).toBeTruthy();
+    expect(rpc).not.toHaveBeenCalledWith('deliver_job_card', expect.anything());
+
+    await fireEvent.changeText(screen.getByTestId('deliver-amount'), '200');
+    await fireEvent.press(screen.getByTestId('deliver-method-upi'));
+    await fireEvent.press(screen.getByTestId('deliver-parts-returned'));
+    await fireEvent.changeText(screen.getByTestId('deliver-next-km'), '50200');
+    await fireEvent.press(screen.getByTestId('deliver-confirm'));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('deliver_job_card', {
+        p_job_id: 'j1',
+        p_payment_mode: 'part',
+        p_payment_amount: 200,
+        p_payment_method: 'upi',
+        p_parts_returned: true,
+        p_next_service_on: sixIso,
+        p_next_service_km: 50200,
+      }),
+    );
+    expect(router.replace).toHaveBeenCalledWith('/m/invoices/inv-9');
+  });
+
+  it('sends the estimate and the ready message on WhatsApp, and shares the job card PDF', async () => {
+    setup({ job: { status: 'ready' } });
+    await renderWithClient(<JobScreen jobId="j1" />);
+    await fireEvent.press(await screen.findByTestId('job-send-estimate'));
+    expect(openWhatsApp).toHaveBeenCalledWith(
+      '9876543210',
+      expect.stringContaining('Brake pad set (2): ₹2,300.00'),
+    );
+    await fireEvent.press(screen.getByTestId('job-send-ready'));
+    expect(openWhatsApp).toHaveBeenCalledWith(
+      '9876543210',
+      expect.stringContaining('is ready for pickup'),
+    );
+    await fireEvent.press(screen.getByTestId('job-share-pdf'));
+    await waitFor(() =>
+      expect(shareInvoice).toHaveBeenCalledWith(expect.stringContaining('JC-0001'), 'JC-0001.pdf'),
+    );
+    await fireEvent.press(screen.getByTestId('job-download-pdf'));
+    await waitFor(() => expect(downloadInvoice).toHaveBeenCalled());
   });
 });

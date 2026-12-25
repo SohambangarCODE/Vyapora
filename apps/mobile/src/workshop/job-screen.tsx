@@ -7,7 +7,7 @@ import {
   type TaxOptions,
 } from '@vyapora/shared';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { ReasonBox } from '@/billing/payment-sheet';
@@ -24,6 +24,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import { ApprovalSheet } from './approval-sheet';
 import { dateTime, km } from './format';
 import { STATUS_COLOR } from './job-board-screen';
+import { JobActions } from './job-actions';
 import { JobLineSheet, type LineDraft } from './job-line-sheet';
 import { JobPhotos } from './job-photos';
 import { MechanicChips } from './mechanic-chips';
@@ -52,13 +53,7 @@ function promiseOf(iso: string | null): PromiseValue {
  * One job card: the check-in record written at the counter (read-only), parts and labour with which
  * lines the customer has agreed to, the work status, photos, and — once delivered — the bill.
  */
-export function JobScreen({
-  jobId,
-  footer,
-}: {
-  jobId: string;
-  footer?: (job: JobDetail) => ReactNode;
-}) {
+export function JobScreen({ jobId }: { jobId: string }) {
   const { t, i18n } = useTranslation();
   const active = useActiveBusiness();
   const job = useJob(jobId);
@@ -381,7 +376,7 @@ export function JobScreen({
 
       {error ? <AppText variant="error">{t(error)}</AppText> : null}
 
-      {footer ? footer(j) : null}
+      <JobActions job={j} tax={tax} settings={settings.data} />
 
       <JobPhotos businessId={j.business_id} jobId={jobId} photos={j.photos} canAdd={!closed} />
 
