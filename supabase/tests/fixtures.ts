@@ -282,7 +282,12 @@ export interface JobInput {
 }
 
 /** Calls create_job_card as the current user of `tx`. */
-export async function createJob(tx: Tx, biz: string, vehicleId: string, input: JobInput = {}): Promise<string> {
+export async function createJob(
+  tx: Tx,
+  biz: string,
+  vehicleId: string,
+  input: JobInput = {},
+): Promise<string> {
   const [r] = await rows<{ id: string }>(
     tx,
     `select public.create_job_card($1, $2, $3, $4, $5, $6, $7, $8::timestamptz, $9::uuid[], $10::uuid, $11) as id`,

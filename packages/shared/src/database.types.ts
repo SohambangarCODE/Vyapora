@@ -1342,6 +1342,61 @@ export type Database = {
           },
         ];
       };
+      job_photos: {
+        Row: {
+          business_id: string;
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          id: string;
+          job_card_id: string;
+          path: string;
+          stage: string;
+        };
+        Insert: {
+          business_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          job_card_id: string;
+          path: string;
+          stage: string;
+        };
+        Update: {
+          business_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          job_card_id?: string;
+          path?: string;
+          stage?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'job_photos_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_photos_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_photos_job_card_id_fkey';
+            columns: ['job_card_id'];
+            isOneToOne: false;
+            referencedRelation: 'job_cards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       leave_requests: {
         Row: {
           business_id: string;
@@ -2692,6 +2747,10 @@ export type Database = {
         };
         Returns: string;
       };
+      add_job_photo: {
+        Args: { p_job_id: string; p_path: string; p_stage: string };
+        Returns: string;
+      };
       add_manual_punch: {
         Args: {
           p_kind: Database['public']['Enums']['punch_kind'];
@@ -3065,6 +3124,10 @@ export type Database = {
         Args: { p_job_id: string };
         Returns: Json;
       };
+      job_photo_folder: {
+        Args: { p_business: string; p_job: string };
+        Returns: boolean;
+      };
       leave_balances: {
         Args: { p_staff_id: string };
         Returns: {
@@ -3094,6 +3157,10 @@ export type Database = {
         Returns: undefined;
       };
       mark_selfies_deleted: { Args: { p_paths: string[] }; Returns: number };
+      mark_vehicle_reminded: {
+        Args: { p_vehicle_id: string };
+        Returns: undefined;
+      };
       module_enabled: {
         Args: { p_business_id: string; p_module: string };
         Returns: boolean;
@@ -3109,6 +3176,10 @@ export type Database = {
           status: string;
           worked_minutes: number;
         }[];
+      };
+      my_jobs: {
+        Args: { p_business_id: string };
+        Returns: Json;
       };
       my_staff_id: { Args: { p_business_id: string }; Returns: string };
       override_attendance_day: {
@@ -3352,6 +3423,22 @@ export type Database = {
         };
         Returns: string;
       };
+      service_due: {
+        Args: { p_business_id: string };
+        Returns: {
+          customer_id: string;
+          customer_name: string;
+          customer_phone: string;
+          id: string;
+          last_km: number;
+          make: string;
+          model: string;
+          next_service_km: number;
+          next_service_on: string;
+          reg_no: string;
+          reminded_on: string;
+        }[];
+      };
       set_advance_slip: {
         Args: { p_advance_id: string; p_slip_path: string };
         Returns: undefined;
@@ -3472,6 +3559,10 @@ export type Database = {
       void_payment: {
         Args: { p_payment_id: string; p_reason: string };
         Returns: undefined;
+      };
+      ws_can_see_job: {
+        Args: { p_job_id: string };
+        Returns: boolean;
       };
       ws_line_amounts: {
         Args: {
