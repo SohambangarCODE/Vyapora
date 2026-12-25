@@ -385,6 +385,29 @@ describe('JobScreen', () => {
     expect(router.replace).toHaveBeenCalledWith('/m/invoices/inv-9');
   });
 
+  it('opens the bill after delivery even though the job turns delivered at once', async () => {
+    setup({ job: { status: 'ready' }, lines: [APPROVED] });
+    rpc.mockImplementation(async (fn: string) => {
+      if (fn === 'job_estimate') return { data: ESTIMATE(), error: null };
+      if (fn === 'deliver_job_card') {
+        setup({
+          job: { status: 'delivered', invoice_id: 'inv-9', delivered_at: '2026-12-25T12:00:00Z' },
+          lines: [APPROVED],
+        });
+        rpc.mockImplementation(async (f: string) =>
+          f === 'job_estimate' ? { data: ESTIMATE(), error: null } : { data: null, error: null },
+        );
+        return { data: 'inv-9', error: null };
+      }
+      return { data: 'ok', error: null };
+    });
+    await renderWithClient(<JobScreen jobId="j1" />);
+    await fireEvent.press(await screen.findByTestId('job-deliver'));
+    await fireEvent.press(screen.getByTestId('deliver-confirm'));
+    expect(await screen.findByTestId('job-closed')).toBeTruthy();
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/m/invoices/inv-9'));
+  });
+
   it('sends the estimate and the ready message on WhatsApp, and shares the job card PDF', async () => {
     setup({ job: { status: 'ready' } });
     await renderWithClient(<JobScreen jobId="j1" />);
