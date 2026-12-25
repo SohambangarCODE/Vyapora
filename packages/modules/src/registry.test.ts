@@ -43,8 +43,8 @@ describe('module registry', () => {
 describe('modulesForRole', () => {
   const all = resolveEnabledModules([...MODULE_KEYS]);
 
-  it('staff see only attendance, leave and payroll', () => {
-    expect(modulesForRole(all, 'staff').map((m) => m.key)).toEqual(['attendance', 'payroll', 'leave']);
+  it('staff see only attendance, leave, payroll and (mechanics) the workshop', () => {
+    expect(modulesForRole(all, 'staff').map((m) => m.key)).toEqual(['workshop', 'attendance', 'payroll', 'leave']);
   });
 
   it('owners and managers see everything enabled', () => {

@@ -63,6 +63,27 @@ const CODES: [code: string, key: string][] = [
   ['ALREADY_VOIDED', 'errors.alreadyVoided'],
   ['WALK_IN_NO_UNDO', 'errors.walkInNoUndo'],
   ['INVALID_RANGE', 'errors.invalidRange'],
+  ['REG_NO_INVALID', 'errors.regNoInvalid'],
+  ['REG_NO_TAKEN', 'errors.regNoTaken'],
+  ['VEHICLE_ARCHIVED', 'errors.vehicleArchived'],
+  ['INVALID_KM', 'errors.invalidKm'],
+  // Before INVALID_FUEL: matching is by substring.
+  ['INVALID_FUEL_LEVEL', 'errors.invalidFuelLevel'],
+  ['INVALID_FUEL', 'errors.invalidFuel'],
+  ['INVALID_YEAR', 'errors.invalidYear'],
+  ['COMPLAINT_REQUIRED', 'errors.complaintRequired'],
+  ['TOO_MANY_MECHANICS', 'errors.tooManyMechanics'],
+  ['INVALID_STATUS', 'errors.invalidStatus'],
+  ['JOB_CLOSED', 'errors.jobClosed'],
+  ['LINE_APPROVED', 'errors.lineApproved'],
+  ['NOTHING_TO_APPROVE', 'errors.nothingToApprove'],
+  ['UNAPPROVED_LINES', 'errors.unapprovedLines'],
+  ['INVALID_APPROVAL_METHOD', 'errors.invalidApprovalMethod'],
+  ['INVALID_REWORK', 'errors.invalidRework'],
+  ['TOO_MANY_PHOTOS', 'errors.tooManyPhotos'],
+  ['INVALID_PHOTO_PATH', 'errors.invalidPhotoPath'],
+  ['INVALID_PHOTO_STAGE', 'errors.invalidPhotoPath'],
+  ['TOO_MANY_LINES', 'errors.tooManyLines'],
 ];
 
 /** Turn a Supabase/PostgREST/network error into an i18n key. Raw database text never reaches the user. */

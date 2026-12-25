@@ -54,3 +54,30 @@ describe('mapRpcError — Phase 2a codes', () => {
     expect(mapRpcError({ message: code })).toBe(key);
   });
 });
+
+describe('mapRpcError — workshop codes', () => {
+  it.each([
+    ['REG_NO_INVALID', 'errors.regNoInvalid'],
+    ['REG_NO_TAKEN', 'errors.regNoTaken'],
+    ['VEHICLE_ARCHIVED', 'errors.vehicleArchived'],
+    ['INVALID_KM', 'errors.invalidKm'],
+    ['INVALID_FUEL_LEVEL', 'errors.invalidFuelLevel'],
+    ['INVALID_FUEL', 'errors.invalidFuel'],
+    ['INVALID_YEAR', 'errors.invalidYear'],
+    ['COMPLAINT_REQUIRED', 'errors.complaintRequired'],
+    ['TOO_MANY_MECHANICS', 'errors.tooManyMechanics'],
+    ['INVALID_STATUS', 'errors.invalidStatus'],
+    ['JOB_CLOSED', 'errors.jobClosed'],
+    ['LINE_APPROVED', 'errors.lineApproved'],
+    ['NOTHING_TO_APPROVE', 'errors.nothingToApprove'],
+    ['UNAPPROVED_LINES', 'errors.unapprovedLines'],
+    ['INVALID_APPROVAL_METHOD', 'errors.invalidApprovalMethod'],
+    ['INVALID_REWORK', 'errors.invalidRework'],
+    ['TOO_MANY_PHOTOS', 'errors.tooManyPhotos'],
+    ['INVALID_PHOTO_PATH', 'errors.invalidPhotoPath'],
+    ['INVALID_PHOTO_STAGE', 'errors.invalidPhotoPath'],
+    ['TOO_MANY_LINES', 'errors.tooManyLines'],
+  ])('%s → %s', (code, key) => {
+    expect(mapRpcError({ message: code })).toBe(key);
+  });
+});
