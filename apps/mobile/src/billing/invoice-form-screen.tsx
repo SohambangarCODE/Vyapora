@@ -25,6 +25,7 @@ import { CustomerPicker, type PickedCustomer } from './customer-picker';
 import {
   InvoiceLineEditor,
   ItemPicker,
+  LINE_FIELD_ERRORS,
   itemLine,
   lineInput,
   textLine,
@@ -35,16 +36,6 @@ import { useBillingSettings, useCreateInvoice, useCustomer } from './use-billing
 type PayMode = 'full' | 'part' | 'none';
 
 /** Where a schema issue on a line's field is shown, and with which message. */
-const LINE_FIELD_ERRORS: Record<string, string> = {
-  qty: 'inventory.invalidQty',
-  rate: 'inventory.invalidAmount',
-  discount: 'errors.invalidDiscount',
-  description: 'billing.invoices.invalidDescription',
-  hsn: 'errors.hsnInvalid',
-  unit: 'errors.invalidLine',
-  gstRate: 'errors.invalidGstRate',
-};
-
 /** A new invoice: customer or walk-in, lines, live totals with GST, and the payment taken now. */
 export function InvoiceFormScreen({ customerId }: { customerId?: string }) {
   const { t } = useTranslation();

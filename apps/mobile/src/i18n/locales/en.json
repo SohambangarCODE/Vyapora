@@ -1113,7 +1113,8 @@
       "noPhone": "The customer has no phone number.",
       "sharePdf": "Share job card PDF",
       "downloadPdf": "Download job card PDF",
-      "notFound": "This job card isn't here any more."
+      "notFound": "This job card isn't here any more.",
+      "needApprovedBy": "Write who said OK."
     },
     "deliver": {
       "title": "Deliver car",

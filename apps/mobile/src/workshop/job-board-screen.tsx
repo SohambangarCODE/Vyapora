@@ -85,7 +85,7 @@ export function JobBoardScreen() {
             key={j.id}
             testID={`job-row-${j.id}`}
             accessibilityRole="button"
-            onPress={() => router.push(`/m/workshop/${j.id}`)}
+            onPress={() => router.push(`/m/workshop/jobs/${j.id}`)}
             style={[styles.row, late && styles.late]}
           >
             <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>

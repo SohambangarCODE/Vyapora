@@ -110,7 +110,7 @@ export function VehicleScreen({ vehicleId }: { vehicleId: string }) {
           key={j.id}
           testID={`vehicle-job-${j.id}`}
           accessibilityRole="button"
-          onPress={() => router.push(`/m/workshop/${j.id}`)}
+          onPress={() => router.push(`/m/workshop/jobs/${j.id}`)}
           style={styles.box}
         >
           <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>

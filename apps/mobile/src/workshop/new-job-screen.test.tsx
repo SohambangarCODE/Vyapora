@@ -99,7 +99,7 @@ describe('NewJobScreen', () => {
         p_prices_include_gst: true,
       }),
     );
-    expect(router.replace).toHaveBeenCalledWith('/m/workshop/j-new');
+    expect(router.replace).toHaveBeenCalledWith('/m/workshop/jobs/j-new');
   });
 
   it('finds the vehicle by number, offers re-work of a recent job, and promises another day', async () => {

@@ -102,7 +102,7 @@ export function NewJobScreen({ vehicleId }: { vehicleId?: string }) {
     create.mutate(
       { businessId: active.id, values: parsed.data, pricesIncludeGst: true },
       {
-        onSuccess: (id) => router.replace(`/m/workshop/${id}`),
+        onSuccess: (id) => router.replace(`/m/workshop/jobs/${id}`),
         onError: (err) => {
           const key = mapRpcError(err);
           if (key === 'errors.invalidKm') setErrors({ odometer: key });

@@ -49,7 +49,7 @@ describe('VehicleScreen', () => {
       /JC-0001.*Delivered.*₹1,800\.00/,
     );
     await fireEvent.press(screen.getByTestId('vehicle-job-j1'));
-    expect(router.push).toHaveBeenCalledWith('/m/workshop/j1');
+    expect(router.push).toHaveBeenCalledWith('/m/workshop/jobs/j1');
     await fireEvent.press(screen.getByTestId('vehicle-new-job'));
     expect(router.push).toHaveBeenCalledWith('/m/workshop/new?vehicleId=v1');
     await fireEvent.press(screen.getByTestId('vehicle-edit'));

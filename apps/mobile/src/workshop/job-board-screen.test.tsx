@@ -54,7 +54,7 @@ describe('JobBoardScreen', () => {
     expect(screen.getByTestId('job-row-j2')).toHaveTextContent(/No mechanic yet/);
     expect(from).toHaveBeenCalledWith('job_board');
     await fireEvent.press(first);
-    expect(router.push).toHaveBeenCalledWith('/m/workshop/j1');
+    expect(router.push).toHaveBeenCalledWith('/m/workshop/jobs/j1');
   });
 
   it('filters ready and closed jobs, searches, and links to new job, vehicles and service due', async () => {
