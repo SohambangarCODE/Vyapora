@@ -190,6 +190,28 @@ pnpm exec supabase db push --remote   # applies migrations 18, 19 and 20
 
 Before the first invoice, the owner opens **More → Billing settings** and fills in the GSTIN (to charge GST), the UPI ID (for the QR), the phone and footer printed on invoices, and optionally the first invoice number. Managers can bill but can't change these settings. Customers, invoices and reports are already switched on for every business type; workers don't see them.
 
+## Phase 4a: workshop
+
+Built for car and bike workshops, around the problems they actually have:
+
+- **"There was no scratch when I gave it to you."** Each job card starts with a check-in record written with the customer at the counter (odometer, fuel level, complaint, existing damage, things left in the car) plus photos. It can't be edited later, and it prints on the job card PDF with a signature line.
+- **"I never agreed to that."** Parts and labour added while the car is being worked on show *Needs customer's OK* until the owner records who agreed and how (in person, by phone or on WhatsApp). The car can't be delivered while anything waits for an OK. The estimate goes out on WhatsApp in one tap.
+- **"Is my car ready?"** The job board shows every car in the workshop, with overdue promises in red. Mechanics see only their own jobs (no prices, no customer phone numbers) and tap *Start work* / *Mark ready*. The owner then sends *Your car is ready* on WhatsApp.
+- **Billing from the job card.** *Deliver car and make bill* turns the approved lines into a normal invoice. Parts from stock are taken out of inventory and payment is recorded. It also notes whether the old parts went back to the customer.
+- **Customers who don't come back.** Delivery saves the next service date (6 months suggested) and km. *Due for service* lists cars due in the next week or up to two months overdue, with a WhatsApp reminder.
+- **Re-work.** A job can be marked as re-work of a recent one, so repeat repairs are visible.
+
+Vehicles keep their full service history. Job photos are shrunk on the phone (about 100–200 KB) and deleted by the daily cleanup 90 days after the job closes, which keeps storage inside the free plan. Saving needs an internet connection. Cost on the free plan: none.
+
+**Rolling Phase 4a out to the cloud project** (one time):
+
+```sh
+pnpm exec supabase db push --remote                 # applies migrations 21, 22 and 23
+pnpm exec supabase functions deploy cleanup-selfies # the daily cleanup now also removes old job photos
+```
+
+The Workshop tab is switched on for workshop businesses. Owners and managers get the job board. Workers get **My jobs**, showing the jobs they are assigned to.
+
 ## Going to production — checklist
 
 - **Email:** Supabase's built-in email sender is heavily rate-limited. Configure a free custom SMTP (e.g. Resend or Brevo) in the Supabase dashboard before real users sign in.

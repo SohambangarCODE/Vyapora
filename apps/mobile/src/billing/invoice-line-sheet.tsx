@@ -33,6 +33,17 @@ export interface InvoiceLine {
   hsn: string;
 }
 
+/** Message keys for an invalid field of a line, by the line schema's field name. */
+export const LINE_FIELD_ERRORS: Record<string, string> = {
+  qty: 'inventory.invalidQty',
+  rate: 'inventory.invalidAmount',
+  discount: 'errors.invalidDiscount',
+  description: 'billing.invoices.invalidDescription',
+  hsn: 'errors.hsnInvalid',
+  unit: 'errors.invalidLine',
+  gstRate: 'errors.invalidGstRate',
+};
+
 const NO_UNIT = 'none';
 const num = (s: string) => {
   const n = Number(s);

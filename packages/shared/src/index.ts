@@ -7,4 +7,5 @@ export * from './payroll';
 export * from './inventory';
 export * from './billing';
 export * from './billing-vectors';
+export * from './workshop';
 export type { Database, Json } from './database.types';

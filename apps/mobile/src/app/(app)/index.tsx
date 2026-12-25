@@ -12,6 +12,7 @@ import { Screen } from '@/components/screen';
 import { LowStockCard } from '@/inventory/low-stock-card';
 import { supabase } from '@/lib/supabase';
 import { spacing } from '@/theme/tokens';
+import { WorkshopTodayCard } from '@/workshop/workshop-today-card';
 
 export default function Home() {
   const { t } = useTranslation();
@@ -26,6 +27,7 @@ export default function Home() {
       {canClock ? <WorkerHome /> : <BusinessSwitcher />}
       {role !== 'staff' ? (
         <View style={{ gap: spacing.sm }}>
+          {enabled.some((m) => m.key === 'workshop') ? <WorkshopTodayCard /> : null}
           {enabled.some((m) => m.key === 'invoices') ? <BillingTodayCard /> : null}
           {enabled.some((m) => m.key === 'inventory') ? <LowStockCard /> : null}
           {modules.map((m) => (
