@@ -77,16 +77,15 @@ export function DeliverSheet({
     if (mode === 'part' && (parsed.data.payment.amount ?? 0) > total)
       return setErrors({ amount: 'errors.paymentTooLarge' });
     setErrors({});
-    deliver.mutate(
-      { jobId, values: parsed.data },
-      {
-        onSuccess: (invoiceId) => router.replace(`/m/invoices/${invoiceId}`),
-        onError: (e) => {
-          const key = mapRpcError(e);
-          setErrors({ form: key === 'errors.network' ? 'billing.needsConnection' : key });
-        },
-      },
-    );
+    // mutateAsync, not mutate's callbacks: once the job is delivered the page refreshes and this sheet
+    // unmounts, and TanStack Query drops mutate() callbacks of an unmounted component.
+    deliver
+      .mutateAsync({ jobId, values: parsed.data })
+      .then((invoiceId) => router.replace(`/m/invoices/${invoiceId}`))
+      .catch((e: Error) => {
+        const key = mapRpcError(e);
+        setErrors({ form: key === 'errors.network' ? 'billing.needsConnection' : key });
+      });
   };
 
   return (
