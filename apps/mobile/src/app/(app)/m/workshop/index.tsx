@@ -1,5 +1,5 @@
-import { JobBoardScreen } from '@/workshop/job-board-screen';
+import { WorkshopHome } from '@/workshop/workshop-home';
 
 export default function WorkshopPage() {
-  return <JobBoardScreen />;
+  return <WorkshopHome />;
 }
