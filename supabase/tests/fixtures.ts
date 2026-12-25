@@ -302,3 +302,36 @@ export async function createJob(tx: Tx, biz: string, vehicleId: string, input: J
   );
   return r!.id;
 }
+
+export interface JobLineInput {
+  kind?: 'part' | 'labour';
+  itemId?: string | null;
+  description?: string | null;
+  unit?: string | null;
+  hsn?: string | null;
+  qty?: number;
+  rate?: number;
+  discount?: number;
+  gstRate?: number;
+}
+
+/** Calls save_job_line (new line) as the current user of `tx`. Default: one labour line of ₹500. */
+export async function addJobLine(tx: Tx, jobId: string, input: JobLineInput = {}): Promise<string> {
+  const [r] = await rows<{ id: string }>(
+    tx,
+    'select public.save_job_line($1, null, $2, $3::uuid, $4, $5, $6, $7, $8, $9, $10) as id',
+    [
+      jobId,
+      input.kind ?? 'labour',
+      input.itemId ?? null,
+      input.description === undefined ? 'Labour' : input.description,
+      input.unit ?? null,
+      input.hsn ?? null,
+      input.qty ?? 1,
+      input.rate ?? 500,
+      input.discount ?? 0,
+      input.gstRate ?? 0,
+    ],
+  );
+  return r!.id;
+}

@@ -998,6 +998,157 @@ export type Database = {
           },
         ];
       };
+      job_card_lines: {
+        Row: {
+          approval_id: string | null;
+          business_id: string;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          discount: number;
+          gst_rate: number;
+          hsn: string | null;
+          id: string;
+          item_id: string | null;
+          job_card_id: string;
+          kind: string;
+          position: number;
+          qty: number;
+          rate: number;
+          unit: Database['public']['Enums']['stock_unit'] | null;
+        };
+        Insert: {
+          approval_id?: string | null;
+          business_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          description: string;
+          discount?: number;
+          gst_rate: number;
+          hsn?: string | null;
+          id?: string;
+          item_id?: string | null;
+          job_card_id: string;
+          kind: string;
+          position: number;
+          qty: number;
+          rate: number;
+          unit?: Database['public']['Enums']['stock_unit'] | null;
+        };
+        Update: {
+          approval_id?: string | null;
+          business_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          discount?: number;
+          gst_rate?: number;
+          hsn?: string | null;
+          id?: string;
+          item_id?: string | null;
+          job_card_id?: string;
+          kind?: string;
+          position?: number;
+          qty?: number;
+          rate?: number;
+          unit?: Database['public']['Enums']['stock_unit'] | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'job_card_lines_approval_id_fkey';
+            columns: ['approval_id'];
+            isOneToOne: false;
+            referencedRelation: 'job_card_approvals';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_card_lines_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_card_lines_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_card_lines_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_card_lines_job_card_id_fkey';
+            columns: ['job_card_id'];
+            isOneToOne: false;
+            referencedRelation: 'job_cards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      job_card_approvals: {
+        Row: {
+          approved_at: string;
+          approved_by: string;
+          business_id: string;
+          id: string;
+          job_card_id: string;
+          method: string;
+          note: string | null;
+          recorded_by: string | null;
+          total: number;
+        };
+        Insert: {
+          approved_at?: string;
+          approved_by: string;
+          business_id: string;
+          id?: string;
+          job_card_id: string;
+          method: string;
+          note?: string | null;
+          recorded_by?: string | null;
+          total: number;
+        };
+        Update: {
+          approved_at?: string;
+          approved_by?: string;
+          business_id?: string;
+          id?: string;
+          job_card_id?: string;
+          method?: string;
+          note?: string | null;
+          recorded_by?: string | null;
+          total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'job_card_approvals_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_card_approvals_job_card_id_fkey';
+            columns: ['job_card_id'];
+            isOneToOne: false;
+            referencedRelation: 'job_cards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'job_card_approvals_recorded_by_fkey';
+            columns: ['recorded_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       job_cards: {
         Row: {
           belongings: string | null;
@@ -2561,6 +2712,15 @@ export type Database = {
         Returns: string;
       };
       advance_outstanding: { Args: { p_advance_id: string }; Returns: number };
+      approve_job_estimate: {
+        Args: {
+          p_approved_by: string;
+          p_job_id: string;
+          p_method: string;
+          p_note: string;
+        };
+        Returns: string;
+      };
       assert_access: {
         Args: {
           p_business_id: string;
@@ -2797,6 +2957,18 @@ export type Database = {
         Returns: undefined;
       };
       delete_category: { Args: { p_category_id: string }; Returns: undefined };
+      deliver_job_card: {
+        Args: {
+          p_job_id: string;
+          p_next_service_km: number;
+          p_next_service_on: string;
+          p_parts_returned: boolean;
+          p_payment_amount: number;
+          p_payment_method: string;
+          p_payment_mode: string;
+        };
+        Returns: string;
+      };
       display_status: {
         Args: {
           d: Omit<
@@ -2888,6 +3060,10 @@ export type Database = {
       is_own_staff_folder: {
         Args: { p_business: string; p_staff: string };
         Returns: boolean;
+      };
+      job_estimate: {
+        Args: { p_job_id: string };
+        Returns: Json;
       };
       leave_balances: {
         Args: { p_staff_id: string };
@@ -3018,6 +3194,10 @@ export type Database = {
         Args: { p_date: string; p_staff_id: string };
         Returns: undefined;
       };
+      remove_job_line: {
+        Args: { p_line_id: string };
+        Returns: undefined;
+      };
       request_leave: {
         Args: {
           p_business_id: string;
@@ -3119,6 +3299,22 @@ export type Database = {
           p_sale_price: number;
           p_sku: string;
           p_unit: Database['public']['Enums']['stock_unit'];
+        };
+        Returns: string;
+      };
+      save_job_line: {
+        Args: {
+          p_description: string;
+          p_discount: number;
+          p_gst_rate: number;
+          p_hsn: string;
+          p_item_id: string;
+          p_job_id: string;
+          p_kind: string;
+          p_line_id: string;
+          p_qty: number;
+          p_rate: number;
+          p_unit: string;
         };
         Returns: string;
       };
@@ -3276,6 +3472,17 @@ export type Database = {
       void_payment: {
         Args: { p_payment_id: string; p_reason: string };
         Returns: undefined;
+      };
+      ws_line_amounts: {
+        Args: {
+          p_charge_gst: boolean;
+          p_discount: number;
+          p_gst_rate: number;
+          p_include: boolean;
+          p_qty: number;
+          p_rate: number;
+        };
+        Returns: { cgst: number; taxable: number; total: number }[];
       };
     };
     Enums: {
