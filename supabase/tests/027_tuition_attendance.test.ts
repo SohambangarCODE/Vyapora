@@ -18,13 +18,13 @@ describe('tuition batch attendance and dashboard', () => {
     ({ owner, biz } = await ownerWithBusiness(db, 'attowner', 'tuition'));
     teacher = await joinedWorker(db, owner, biz, 'attteacher');
     teacher2 = await joinedWorker(db, owner, biz, 'attteacher2');
-    const [d] = await rows<Record<string, string>>(
+    const [d] = await rows<{ t: string; y: string; w: string; n: string }>(
       db,
       `select public.local_today($1)::text as t, (public.local_today($1) - 1)::text as y,
               (public.local_today($1) - 7)::text as w, (public.local_today($1) + 1)::text as n`,
       [biz],
     );
-    ({ t: today, y: yesterday, w: lastWeek, n: tomorrow } = d as Record<string, string>);
+    ({ t: today, y: yesterday, w: lastWeek, n: tomorrow } = d!);
   });
 
   const as = <T>(user: string, sql: string, params: unknown[] = []) =>
