@@ -48,6 +48,17 @@ describe('OwnerDashboard', () => {
     expect(router.push).toHaveBeenCalledWith('/m/tuition/dues');
   });
 
+  it('counts one student as "1 student"', async () => {
+    (useActiveBusiness as jest.Mock).mockReturnValue({ id: 'biz-1', name: 'Bright Classes', type: 'tuition', role: 'owner', staffId: null });
+    fakeTables(from, { business_modules: [{ module_key: 'tuition' }] });
+    rpcByName(rpc, {
+      tuition_today: { date: '2026-12-26', holiday: null, batches: [], unmarked: 0, due_total: 1500, due_students: 1, collected_month: 0, students: 1 },
+    });
+    await renderWithClient(<OwnerDashboard businessId="biz-1" type="tuition" modules={mods('tuition')} />);
+    expect(await screen.findByTestId('tuition-today-card')).toHaveTextContent(/1 student · open Tuition/);
+    expect(screen.getByTestId('tuition-fees-card')).toHaveTextContent(/from 1 student(?!s)/);
+  });
+
   it('gives a workshop owner job-card actions and no tuition cards', async () => {
     const biz = { id: 'biz-1', name: 'Speed Garage', type: 'workshop', role: 'owner', staffId: null };
     (useActiveBusiness as jest.Mock).mockReturnValue(biz);

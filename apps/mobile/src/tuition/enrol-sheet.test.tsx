@@ -42,6 +42,8 @@ describe('EnrolSheet', () => {
     await renderWithClient(<EnrolSheet businessId="biz-1" studentId="st1" exclude={[]} onDone={jest.fn()} />);
     await fireEvent.press(await screen.findByTestId('enrol-batch-b1'));
     await fireEvent.press(screen.getByTestId('enrol-plan-course'));
+    // The batch's monthly fee is not a course fee: the box empties so it isn't saved by mistake.
+    expect(screen.getByTestId('enrol-amount').props.value).toBe('');
     await fireEvent.changeText(screen.getByTestId('enrol-amount'), '10000');
     await fireEvent.changeText(screen.getByTestId('enrol-instalments'), '3');
     expect(screen.getByTestId('enrol-preview')).toHaveTextContent('2 parts of ₹3,333.33, last part ₹3,333.34');

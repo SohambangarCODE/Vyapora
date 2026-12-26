@@ -1237,7 +1237,7 @@
       "free": "मुफ़्त"
     },
     "todayCard": "आज के बैच {{batches}} · हाज़िरी बाकी {{unmarked}}",
-    "todayCardHint": "{{students}} छात्र · ट्यूशन खोलें",
+    "todayCardHint": "{{count}} छात्र · ट्यूशन खोलें",
     "feesCard": "{{count}} छात्रों की फीस बाकी {{due}}",
     "feesCardHint": "इस महीने जमा {{collected}} · बाकी फीस खोलें",
     "hub": {
@@ -1248,7 +1248,8 @@
       "receipts": "रसीदें",
       "today": "आज के बैच",
       "noBatchesToday": "आज कोई बैच नहीं।",
-      "holiday": "आज छुट्टी: {{name}}"
+      "holiday": "आज छुट्टी: {{name}}",
+      "fees_one": "{{count}} छात्रों की फीस बाकी {{due}} · इस महीने जमा {{collected}}"
     },
     "settings": {
       "title": "फीस सेटिंग",
@@ -1408,7 +1409,8 @@
       "listTitle": "रसीदें",
       "monthTotal": "{{count}} रसीदें · {{amount}} जमा",
       "empty": "इस महीने कोई रसीद नहीं।",
-      "needReason": "कारण लिखें।"
+      "needReason": "कारण लिखें।",
+      "monthTotal_one": "{{count}} रसीदें · {{amount}} जमा"
     },
     "dues": {
       "title": "बाकी फीस",
@@ -1418,7 +1420,8 @@
       "reminded": "{{date}} को याद दिलाया",
       "remind": "WhatsApp पर याद दिलाएँ",
       "collect": "फीस लें",
-      "noPhoneFor": "{{name}} के अभिभावक का फ़ोन सेव नहीं है।"
+      "noPhoneFor": "{{name}} के अभिभावक का फ़ोन सेव नहीं है।",
+      "total_one": "{{count}} छात्रों से {{amount}} बाकी"
     },
     "attendance": {
       "title": "हाज़िरी",
@@ -1446,6 +1449,8 @@
       "reminder": "नमस्ते {{parent}}, {{business}} की ओर से याद दिला रहे हैं: {{student}} की {{amount}} फीस बाकी है ({{months}})। सुविधा अनुसार जमा करें। धन्यवाद।",
       "absent": "नमस्ते {{parent}}, {{student}} {{date}} को {{business}} की {{batch}} क्लास में गैरहाज़िर थे।",
       "receipt": "नमस्ते {{parent}}, {{student}} की फीस के {{amount}} {{date}} को प्राप्त हुए (रसीद {{number}})। धन्यवाद। – {{business}}"
-    }
+    },
+    "todayCardHint_one": "{{count}} छात्र · ट्यूशन खोलें",
+    "feesCard_one": "{{count}} छात्रों की फीस बाकी {{due}}"
   }
 }

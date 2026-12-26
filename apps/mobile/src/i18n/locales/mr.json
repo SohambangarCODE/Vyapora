@@ -1237,7 +1237,7 @@
       "free": "मोफत"
     },
     "todayCard": "आजच्या बॅच {{batches}} · हजेरी बाकी {{unmarked}}",
-    "todayCardHint": "{{students}} विद्यार्थी · ट्यूशन उघडा",
+    "todayCardHint": "{{count}} विद्यार्थी · ट्यूशन उघडा",
     "feesCard": "{{count}} विद्यार्थ्यांची फी बाकी {{due}}",
     "feesCardHint": "या महिन्यात जमा {{collected}} · बाकी फी उघडा",
     "hub": {
@@ -1248,7 +1248,8 @@
       "receipts": "पावत्या",
       "today": "आजच्या बॅच",
       "noBatchesToday": "आज कोणतीही बॅच नाही.",
-      "holiday": "आज सुट्टी: {{name}}"
+      "holiday": "आज सुट्टी: {{name}}",
+      "fees_one": "{{count}} विद्यार्थ्यांची फी बाकी {{due}} · या महिन्यात जमा {{collected}}"
     },
     "settings": {
       "title": "फी सेटिंग",
@@ -1408,7 +1409,8 @@
       "listTitle": "पावत्या",
       "monthTotal": "{{count}} पावत्या · {{amount}} जमा",
       "empty": "या महिन्यात पावती नाही.",
-      "needReason": "कारण लिहा."
+      "needReason": "कारण लिहा.",
+      "monthTotal_one": "{{count}} पावत्या · {{amount}} जमा"
     },
     "dues": {
       "title": "बाकी फी",
@@ -1418,7 +1420,8 @@
       "reminded": "{{date}} रोजी आठवण दिली",
       "remind": "WhatsApp वर आठवण द्या",
       "collect": "फी घ्या",
-      "noPhoneFor": "{{name}} च्या पालकांचा फोन सेव्ह केलेला नाही."
+      "noPhoneFor": "{{name}} च्या पालकांचा फोन सेव्ह केलेला नाही.",
+      "total_one": "{{count}} विद्यार्थ्यांकडून {{amount}} बाकी"
     },
     "attendance": {
       "title": "हजेरी",
@@ -1446,6 +1449,8 @@
       "reminder": "नमस्कार {{parent}}, {{business}} कडून आठवण: {{student}} ची {{amount}} फी बाकी आहे ({{months}}). सोयीनुसार भरावी. धन्यवाद.",
       "absent": "नमस्कार {{parent}}, {{student}} {{date}} रोजी {{business}} येथील {{batch}} वर्गाला गैरहजर होते.",
       "receipt": "नमस्कार {{parent}}, {{student}} च्या फीचे {{amount}} {{date}} रोजी मिळाले (पावती {{number}}). धन्यवाद. – {{business}}"
-    }
+    },
+    "todayCardHint_one": "{{count}} विद्यार्थी · ट्यूशन उघडा",
+    "feesCard_one": "{{count}} विद्यार्थ्यांची फी बाकी {{due}}"
   }
 }

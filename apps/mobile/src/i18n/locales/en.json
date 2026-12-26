@@ -1237,7 +1237,7 @@
       "free": "Free"
     },
     "todayCard": "Batches today {{batches}} · Not marked {{unmarked}}",
-    "todayCardHint": "{{students}} students · open Tuition",
+    "todayCardHint": "{{count}} students · open Tuition",
     "feesCard": "Fees due {{due}} from {{count}} students",
     "feesCardHint": "Collected this month {{collected}} · open fee dues",
     "hub": {
@@ -1248,7 +1248,8 @@
       "receipts": "Receipts",
       "today": "Today's batches",
       "noBatchesToday": "No batches today.",
-      "holiday": "Holiday today: {{name}}"
+      "holiday": "Holiday today: {{name}}",
+      "fees_one": "Fees due {{due}} from {{count}} student · Collected this month {{collected}}"
     },
     "settings": {
       "title": "Fee settings",
@@ -1408,7 +1409,8 @@
       "listTitle": "Receipts",
       "monthTotal": "{{count}} receipts · {{amount}} collected",
       "empty": "No receipts this month.",
-      "needReason": "Write a reason."
+      "needReason": "Write a reason.",
+      "monthTotal_one": "{{count}} receipt · {{amount}} collected"
     },
     "dues": {
       "title": "Fee dues",
@@ -1418,7 +1420,8 @@
       "reminded": "Reminded {{date}}",
       "remind": "Remind on WhatsApp",
       "collect": "Collect",
-      "noPhoneFor": "No parent's phone saved for {{name}}."
+      "noPhoneFor": "No parent's phone saved for {{name}}.",
+      "total_one": "{{amount}} due from {{count}} student"
     },
     "attendance": {
       "title": "Attendance",
@@ -1446,6 +1449,8 @@
       "reminder": "Namaste {{parent}}, a gentle reminder from {{business}}: {{student}}'s fees of {{amount}} are due ({{months}}). Please pay when convenient. Thank you.",
       "absent": "Namaste {{parent}}, {{student}} was absent from {{batch}} at {{business}} on {{date}}.",
       "receipt": "Namaste {{parent}}, we have received {{amount}} for {{student}}'s fees on {{date}} (receipt {{number}}). Thank you. – {{business}}"
-    }
+    },
+    "todayCardHint_one": "{{count}} student · open Tuition",
+    "feesCard_one": "Fees due {{due}} from {{count}} student"
   }
 }
