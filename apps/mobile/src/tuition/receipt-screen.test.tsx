@@ -52,6 +52,8 @@ describe('ReceiptScreen', () => {
     await fireEvent.changeText(screen.getByTestId('receipt-cancel-reason'), 'Wrong student');
     await fireEvent.press(screen.getByTestId('receipt-cancel-confirm'));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('cancel_fee_receipt', { p_receipt_id: 'r1', p_reason: 'Wrong student' }));
+    // The earlier "write a reason" error doesn't linger once the cancel went through.
+    await waitFor(() => expect(screen.queryByText('Write a reason.')).toBeNull());
   });
 
   it('marks a cancelled receipt and hides WhatsApp and cancel', async () => {

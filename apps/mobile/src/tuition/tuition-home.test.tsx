@@ -51,6 +51,13 @@ describe('TuitionHome', () => {
     await waitFor(() => expect(screen.getByTestId('tuition-due-day').props.value).toBe('7'));
   });
 
+  it('says "1 student", not "1 students"', async () => {
+    fakeTables(from, { tuition_settings: null });
+    rpcByName(rpc, { tuition_today: { ...TODAY, due_students: 1 } });
+    await renderWithClient(<TuitionHome />);
+    expect(await screen.findByTestId('tuition-hub-fees')).toHaveTextContent(/^Fees due ₹3,000\.00 from 1 student · Collected/);
+  });
+
   it('gives a teacher only their batches today', async () => {
     (useActiveBusiness as jest.Mock).mockReturnValue(TEACHER);
     rpcByName(rpc, { my_batches: [] });

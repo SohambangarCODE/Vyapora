@@ -40,6 +40,13 @@ export function EnrolSheet({
     const fee = options.find((b) => b.id === id)?.monthly_fee;
     if (fee !== null && fee !== undefined && plan === 'monthly') setAmount(String(fee));
   };
+  // The batch's monthly fee only fits the monthly plan; for a course fee start from an empty box.
+  const changePlan = (p: FeePlan) => {
+    setPlan(p);
+    const fee = options.find((b) => b.id === batchId)?.monthly_fee;
+    if (p === 'monthly' && !amount && fee !== null && fee !== undefined) setAmount(String(fee));
+    else if (p !== 'monthly' && fee !== null && fee !== undefined && amount === String(fee)) setAmount('');
+  };
   const n = Number(instalments);
   const preview =
     plan === 'course' && Number(amount) > 0 && Number.isInteger(n) && n >= 1 && n <= 24
@@ -64,7 +71,7 @@ export function EnrolSheet({
       <ChipGroup testID="enrol-batch" options={options.map((b) => ({ value: b.id, label: b.name }))} value={batchId} onChange={pickBatch} />
       <DateField testID="enrol-start" label={t('tuition.enrol.startsOn')} value={startsOn} onChange={setStartsOn} />
       <AppText variant="small">{t('tuition.enrol.plan')}</AppText>
-      <ChipGroup testID="enrol-plan" options={FEE_PLANS.map((p) => ({ value: p, label: t(`tuition.plans.${p}`) }))} value={plan} onChange={setPlan} />
+      <ChipGroup testID="enrol-plan" options={FEE_PLANS.map((p) => ({ value: p, label: t(`tuition.plans.${p}`) }))} value={plan} onChange={changePlan} />
       {plan !== 'free' ? (
         <TextField
           testID="enrol-amount"
