@@ -29,7 +29,11 @@ export function BusinessSwitcher() {
           <AppText variant="title" numberOfLines={1}>
             {active?.name ?? ''}
           </AppText>
-          {active ? <AppText variant="small">{t(`home.role.${active.role}`)}</AppText> : null}
+          {active ? (
+            <AppText variant="small">
+              {t(`dashboard.types.${active.type}`)} · {t(`home.role.${active.role}`)}
+            </AppText>
+          ) : null}
         </View>
         <Ionicons name="chevron-down" size={20} color={colors.textMuted} />
       </Pressable>
