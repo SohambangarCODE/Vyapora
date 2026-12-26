@@ -22,8 +22,13 @@ export function useCreateBusiness() {
       if (error) throw Object.assign(new Error(error.message), error);
       return data as string;
     },
-    onSuccess: (id) => setActive(id),
-    // Refresh even after an error: the business may exist if only the response was lost.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: MY_BUSINESSES_KEY }),
+    // Refresh the list before switching: until the new business is in it, useActiveBusiness would
+    // treat the new id as stale and switch back to the first business.
+    onSuccess: async (id) => {
+      await queryClient.invalidateQueries({ queryKey: MY_BUSINESSES_KEY });
+      setActive(id);
+    },
+    // Refresh after an error too: the business may exist if only the response was lost.
+    onError: () => queryClient.invalidateQueries({ queryKey: MY_BUSINESSES_KEY }),
   });
 }
