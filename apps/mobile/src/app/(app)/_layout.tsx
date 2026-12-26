@@ -30,6 +30,7 @@ export default function AppLayout() {
       <Tabs.Screen name="m/invoices" />
       <Tabs.Screen name="m/reports" />
       <Tabs.Screen name="m/workshop" />
+      <Tabs.Screen name="m/tuition" />
       <Tabs.Screen name="m/[module]" />
       <Tabs.Screen name="more" />
       <Tabs.Screen name="billing-settings" />
