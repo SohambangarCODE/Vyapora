@@ -120,7 +120,7 @@ export function ReceiptScreen({ receiptId }: { receiptId: string }) {
             label={t('tuition.receipt.cancel')}
             loading={cancel.isPending}
             onPress={() => {
-              if (!reason.trim()) return setError('errors.noteRequired');
+              if (!reason.trim()) return setError('tuition.receipt.needReason');
               cancel.mutate({ receiptId: r.id, reason: reason.trim() }, { onSuccess: () => setCancelling(false), onError: (e) => setError(mapRpcError(e)) });
             }}
           />

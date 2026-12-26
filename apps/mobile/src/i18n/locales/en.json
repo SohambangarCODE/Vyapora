@@ -1407,7 +1407,8 @@
       "reason": "Reason",
       "listTitle": "Receipts",
       "monthTotal": "{{count}} receipts · {{amount}} collected",
-      "empty": "No receipts this month."
+      "empty": "No receipts this month.",
+      "needReason": "Write a reason."
     },
     "dues": {
       "title": "Fee dues",

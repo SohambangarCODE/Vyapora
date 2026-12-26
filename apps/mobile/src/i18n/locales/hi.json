@@ -1407,7 +1407,8 @@
       "reason": "कारण",
       "listTitle": "रसीदें",
       "monthTotal": "{{count}} रसीदें · {{amount}} जमा",
-      "empty": "इस महीने कोई रसीद नहीं।"
+      "empty": "इस महीने कोई रसीद नहीं।",
+      "needReason": "कारण लिखें।"
     },
     "dues": {
       "title": "बाकी फीस",
