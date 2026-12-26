@@ -30,8 +30,9 @@ const m = (
   phase: number,
 ): ModuleManifest => ({ key, titleKey: `modules.${key}.title`, icon, dependsOn, minPlan, phase, forStaff: STAFF_MODULES.includes(key) });
 
-// Mechanics see their own jobs in the workshop module (no prices); see my_jobs in migration 23.
-const STAFF_MODULES: readonly ModuleKey[] = ['attendance', 'leave', 'payroll', 'workshop'];
+// Mechanics see their own jobs (no prices; my_jobs, migration 23); teachers their own batches (no fees;
+// my_batches, migration 26).
+const STAFF_MODULES: readonly ModuleKey[] = ['attendance', 'leave', 'payroll', 'workshop', 'tuition'];
 
 export const MODULES: Record<ModuleKey, ModuleManifest> = {
   staff: m('staff', 'people-outline', [], 'free', 1),

@@ -212,6 +212,35 @@ pnpm exec supabase functions deploy cleanup-selfies # the daily cleanup now also
 
 The Workshop tab is switched on for workshop businesses. Owners and managers get the job board. Workers get **My jobs**, showing the jobs they are assigned to.
 
+## Phase 4b: business dashboards and tuition
+
+**Home is made for each kind of business.** After sign-in, Home shows the business's type and the member's role under its name, then a dashboard for that trade:
+
+- **Workshop owner or manager:** cars in the workshop today, then *New job card*, *Job board* and *Due for service*, today's billing, low stock and staff today.
+- **Tuition owner or manager:** batches today and how many aren't marked yet, fees due and collected this month, then *Mark attendance*, *Collect fees* and *Add student*, and staff today.
+- **Salon and other businesses:** money, stock and staff cards. The salon dashboard comes with the salon module.
+- **Workers:** the clock, then their own day: a mechanic's open jobs, or a teacher's batches today with a *Mark attendance* button.
+
+Every tool the business has switched on is still listed under *All tools*.
+
+**Tuition**, built around the problems coaching classes actually have:
+
+- **Fees slip through.** Each student is added to a batch with a monthly fee, a course fee split into parts, or free. Monthly fees fall due on the business's chosen day (the 10th to start). *Fee dues* lists who owes what since when, and sends a polite WhatsApp reminder to the parent naming the months. The reminder date is recorded so nobody gets chased twice in a day.
+- **"We already paid."** Every payment makes a numbered receipt (`REC/2026-27/0001`) that says which months it paid. It can be shared as a PDF or sent on WhatsApp. A receipt is never deleted: cancelling one keeps it, marked cancelled with the reason, and the months it paid become due again.
+- **Parents find out late that a child skipped class.** The teacher opens the batch, everyone starts present, they tap who's absent and save. Then one tap per absent student sends the parent a WhatsApp message. Teachers can mark only today or yesterday; owners can correct any past day.
+- **Joining mid-month, discounts, leaving.** A student's first fee falls on their joining date. A single month's fee can be changed or waived, but only with a reason, and never below what's already paid. Leaving a batch stops future fees and drops unpaid parts for later months.
+- **Batches and teachers.** A batch has days, time, seats, a usual fee and a teacher. Teachers see only their own batches and the students in them, never fees.
+
+Saving needs an internet connection. Cost on the free plan: none.
+
+**Rolling Phase 4b out to the cloud project** (one time):
+
+```sh
+pnpm exec supabase db push --remote   # applies migrations 24, 25 and 26
+```
+
+The Tuition tab is switched on for tuition businesses. Owners and managers get the full tuition tools. Teachers get **My batches today**.
+
 ## Going to production — checklist
 
 - **Email:** Supabase's built-in email sender is heavily rate-limited. Configure a free custom SMTP (e.g. Resend or Brevo) in the Supabase dashboard before real users sign in.

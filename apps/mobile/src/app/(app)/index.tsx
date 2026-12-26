@@ -1,19 +1,16 @@
 import { modulesForRole } from '@vyapora/modules';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 import { WorkerHome } from '@/attendance/worker-home';
-import { BillingTodayCard } from '@/billing/billing-today-card';
 import { BusinessSwitcher } from '@/business/business-switcher';
-import { ModuleCard } from '@/business/module-card';
 import { useActiveBusiness } from '@/business/use-active-business';
 import { useEnabledModules } from '@/business/use-enabled-modules';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
-import { LowStockCard } from '@/inventory/low-stock-card';
+import { OwnerDashboard } from '@/dashboard/owner-dashboard';
+import { StaffDashboard } from '@/dashboard/staff-dashboard';
 import { supabase } from '@/lib/supabase';
-import { spacing } from '@/theme/tokens';
-import { WorkshopTodayCard } from '@/workshop/workshop-today-card';
 
+/** Home: a dashboard made for the business's type, and for the member's role in it. */
 export default function Home() {
   const { t } = useTranslation();
   const active = useActiveBusiness();
@@ -25,16 +22,10 @@ export default function Home() {
     <Screen>
       {/* Anyone with a staff record (workers, and managers or owners who also work shifts) gets the clock. */}
       {canClock ? <WorkerHome /> : <BusinessSwitcher />}
-      {role !== 'staff' ? (
-        <View style={{ gap: spacing.sm }}>
-          {enabled.some((m) => m.key === 'workshop') ? <WorkshopTodayCard /> : null}
-          {enabled.some((m) => m.key === 'invoices') ? <BillingTodayCard /> : null}
-          {enabled.some((m) => m.key === 'inventory') ? <LowStockCard /> : null}
-          {modules.map((m) => (
-            <ModuleCard key={m.key} module={m} />
-          ))}
-        </View>
+      {active && role !== 'staff' ? (
+        <OwnerDashboard businessId={active.id} type={active.type} modules={modules} />
       ) : null}
+      {active && role === 'staff' ? <StaffDashboard businessId={active.id} modules={modules} /> : null}
       <Button variant="link" label={t('auth.signOut')} onPress={() => supabase.auth.signOut()} />
     </Screen>
   );

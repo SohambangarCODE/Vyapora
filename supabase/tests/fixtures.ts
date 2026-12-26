@@ -340,3 +340,92 @@ export async function addJobLine(tx: Tx, jobId: string, input: JobLineInput = {}
   );
   return r!.id;
 }
+
+export interface StudentInput {
+  name?: string;
+  classLabel?: string | null;
+  guardianName?: string | null;
+  guardianPhone?: string | null;
+  joinedOn?: string | null;
+}
+
+/** Calls save_student (new) as the current user of `tx`. */
+export async function createStudent(
+  tx: Tx,
+  biz: string,
+  input: StudentInput = {},
+): Promise<string> {
+  const [r] = await rows<{ id: string }>(
+    tx,
+    'select public.save_student($1, null, $2, $3, $4, $5, null, $6::date, null) as id',
+    [
+      biz,
+      input.name ?? 'Riya Patil',
+      input.classLabel ?? '10th',
+      input.guardianName ?? 'Sunil Patil',
+      input.guardianPhone === undefined ? '9822012345' : input.guardianPhone,
+      input.joinedOn ?? null,
+    ],
+  );
+  return r!.id;
+}
+
+export interface BatchInput {
+  name?: string;
+  subject?: string | null;
+  teacherStaffId?: string | null;
+  days?: number[];
+  start?: string;
+  end?: string;
+  capacity?: number | null;
+  monthlyFee?: number | null;
+}
+
+/** Calls save_batch (new) as the current user of `tx`. Meets every day by default. */
+export async function createBatch(tx: Tx, biz: string, input: BatchInput = {}): Promise<string> {
+  const [r] = await rows<{ id: string }>(
+    tx,
+    'select public.save_batch($1, null, $2, $3, $4, $5::smallint[], $6::time, $7::time, $8, $9) as id',
+    [
+      biz,
+      input.name ?? 'Maths 10th',
+      input.subject ?? 'Maths',
+      input.teacherStaffId ?? null,
+      input.days ?? [0, 1, 2, 3, 4, 5, 6],
+      input.start ?? '17:00',
+      input.end ?? '18:00',
+      input.capacity ?? null,
+      input.monthlyFee === undefined ? 1500 : input.monthlyFee,
+    ],
+  );
+  return r!.id;
+}
+
+export interface EnrolInput {
+  startsOn?: string | null;
+  plan?: 'monthly' | 'course' | 'free';
+  amount?: number;
+  instalments?: number | null;
+}
+
+/** Calls enroll_student as the current user of `tx`. */
+export async function enrol(
+  tx: Tx,
+  studentId: string,
+  batchId: string,
+  input: EnrolInput = {},
+): Promise<string> {
+  const [r] = await rows<{ id: string }>(
+    tx,
+    'select public.enroll_student($1, $2, $3::date, $4, $5, $6) as id',
+    [
+      studentId,
+      batchId,
+      input.startsOn ?? null,
+      input.plan ?? 'monthly',
+      input.amount ?? 1500,
+      input.instalments ?? null,
+    ],
+  );
+  return r!.id;
+}

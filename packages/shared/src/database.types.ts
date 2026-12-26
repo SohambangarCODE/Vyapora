@@ -333,6 +333,69 @@ export type Database = {
           },
         ];
       };
+      batches: {
+        Row: {
+          active: boolean;
+          business_id: string;
+          capacity: number | null;
+          created_at: string;
+          days: number[];
+          end_time: string;
+          id: string;
+          monthly_fee: number | null;
+          name: string;
+          start_time: string;
+          subject: string | null;
+          teacher_staff_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          business_id: string;
+          capacity?: number | null;
+          created_at?: string;
+          days: number[];
+          end_time: string;
+          id?: string;
+          monthly_fee?: number | null;
+          name: string;
+          start_time: string;
+          subject?: string | null;
+          teacher_staff_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          business_id?: string;
+          capacity?: number | null;
+          created_at?: string;
+          days?: number[];
+          end_time?: string;
+          id?: string;
+          monthly_fee?: number | null;
+          name?: string;
+          start_time?: string;
+          subject?: string | null;
+          teacher_staff_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'batches_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'batches_teacher_staff_id_fkey';
+            columns: ['teacher_staff_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       business_modules: {
         Row: {
           business_id: string;
@@ -472,6 +535,55 @@ export type Database = {
           },
         ];
       };
+      class_sessions: {
+        Row: {
+          batch_id: string;
+          business_id: string;
+          id: string;
+          marked_at: string;
+          marked_by: string | null;
+          on_date: string;
+        };
+        Insert: {
+          batch_id: string;
+          business_id: string;
+          id?: string;
+          marked_at?: string;
+          marked_by?: string | null;
+          on_date: string;
+        };
+        Update: {
+          batch_id?: string;
+          business_id?: string;
+          id?: string;
+          marked_at?: string;
+          marked_by?: string | null;
+          on_date?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'class_sessions_batch_id_fkey';
+            columns: ['batch_id'];
+            isOneToOne: false;
+            referencedRelation: 'batches';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'class_sessions_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'class_sessions_marked_by_fkey';
+            columns: ['marked_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       customers: {
         Row: {
           active: boolean;
@@ -516,6 +628,307 @@ export type Database = {
             columns: ['business_id'];
             isOneToOne: false;
             referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      enrollments: {
+        Row: {
+          batch_id: string;
+          business_id: string;
+          created_at: string;
+          created_by: string | null;
+          ends_on: string | null;
+          fee_amount: number;
+          fee_plan: string;
+          id: string;
+          instalments: number | null;
+          starts_on: string;
+          student_id: string;
+        };
+        Insert: {
+          batch_id: string;
+          business_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          ends_on?: string | null;
+          fee_amount: number;
+          fee_plan: string;
+          id?: string;
+          instalments?: number | null;
+          starts_on: string;
+          student_id: string;
+        };
+        Update: {
+          batch_id?: string;
+          business_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          ends_on?: string | null;
+          fee_amount?: number;
+          fee_plan?: string;
+          id?: string;
+          instalments?: number | null;
+          starts_on?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'enrollments_batch_id_fkey';
+            columns: ['batch_id'];
+            isOneToOne: false;
+            referencedRelation: 'batches';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'enrollments_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'enrollments_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'enrollments_student_id_fkey';
+            columns: ['student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      fee_dues: {
+        Row: {
+          adjust_reason: string | null;
+          amount: number;
+          business_id: string;
+          created_at: string;
+          due_on: string;
+          enrollment_id: string;
+          id: string;
+          paid: number;
+          period: string;
+          student_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          adjust_reason?: string | null;
+          amount: number;
+          business_id: string;
+          created_at?: string;
+          due_on: string;
+          enrollment_id: string;
+          id?: string;
+          paid?: number;
+          period: string;
+          student_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          adjust_reason?: string | null;
+          amount?: number;
+          business_id?: string;
+          created_at?: string;
+          due_on?: string;
+          enrollment_id?: string;
+          id?: string;
+          paid?: number;
+          period?: string;
+          student_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'fee_dues_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fee_dues_enrollment_id_fkey';
+            columns: ['enrollment_id'];
+            isOneToOne: false;
+            referencedRelation: 'enrollments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fee_dues_student_id_fkey';
+            columns: ['student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      fee_receipt_counters: {
+        Row: {
+          business_id: string;
+          fy: string;
+          next_no: number;
+        };
+        Insert: {
+          business_id: string;
+          fy: string;
+          next_no?: number;
+        };
+        Update: {
+          business_id?: string;
+          fy?: string;
+          next_no?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'fee_receipt_counters_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      fee_receipt_lines: {
+        Row: {
+          amount: number;
+          business_id: string;
+          due_id: string;
+          receipt_id: string;
+        };
+        Insert: {
+          amount: number;
+          business_id: string;
+          due_id: string;
+          receipt_id: string;
+        };
+        Update: {
+          amount?: number;
+          business_id?: string;
+          due_id?: string;
+          receipt_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'fee_receipt_lines_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fee_receipt_lines_due_id_fkey';
+            columns: ['due_id'];
+            isOneToOne: false;
+            referencedRelation: 'fee_dues';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fee_receipt_lines_receipt_id_fkey';
+            columns: ['receipt_id'];
+            isOneToOne: false;
+            referencedRelation: 'fee_receipts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      fee_receipts: {
+        Row: {
+          amount: number;
+          biz_address: string | null;
+          biz_name: string;
+          biz_phone: string | null;
+          business_id: string;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          class_label: string | null;
+          created_at: string;
+          created_by: string | null;
+          fy: string;
+          guardian_name: string | null;
+          guardian_phone: string | null;
+          id: string;
+          method: string;
+          note: string | null;
+          number: string;
+          paid_on: string;
+          seq: number;
+          status: string;
+          student_id: string;
+          student_name: string;
+        };
+        Insert: {
+          amount: number;
+          biz_address?: string | null;
+          biz_name: string;
+          biz_phone?: string | null;
+          business_id: string;
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          class_label?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          fy: string;
+          guardian_name?: string | null;
+          guardian_phone?: string | null;
+          id?: string;
+          method: string;
+          note?: string | null;
+          number: string;
+          paid_on: string;
+          seq: number;
+          status?: string;
+          student_id: string;
+          student_name: string;
+        };
+        Update: {
+          amount?: number;
+          biz_address?: string | null;
+          biz_name?: string;
+          biz_phone?: string | null;
+          business_id?: string;
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          class_label?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          fy?: string;
+          guardian_name?: string | null;
+          guardian_phone?: string | null;
+          id?: string;
+          method?: string;
+          note?: string | null;
+          number?: string;
+          paid_on?: string;
+          seq?: number;
+          status?: string;
+          student_id?: string;
+          student_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'fee_receipts_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fee_receipts_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fee_receipts_student_id_fkey';
+            columns: ['student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students';
             referencedColumns: ['id'];
           },
         ];
@@ -2550,6 +2963,105 @@ export type Database = {
           },
         ];
       };
+      student_attendance: {
+        Row: {
+          business_id: string;
+          present: boolean;
+          session_id: string;
+          student_id: string;
+        };
+        Insert: {
+          business_id: string;
+          present: boolean;
+          session_id: string;
+          student_id: string;
+        };
+        Update: {
+          business_id?: string;
+          present?: boolean;
+          session_id?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_attendance_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_attendance_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'class_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_attendance_student_id_fkey';
+            columns: ['student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      students: {
+        Row: {
+          active: boolean;
+          business_id: string;
+          class_label: string | null;
+          created_at: string;
+          fee_reminded_on: string | null;
+          guardian_name: string | null;
+          guardian_phone: string | null;
+          id: string;
+          joined_on: string;
+          name: string;
+          note: string | null;
+          student_phone: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          business_id: string;
+          class_label?: string | null;
+          created_at?: string;
+          fee_reminded_on?: string | null;
+          guardian_name?: string | null;
+          guardian_phone?: string | null;
+          id?: string;
+          joined_on: string;
+          name: string;
+          note?: string | null;
+          student_phone?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          business_id?: string;
+          class_label?: string | null;
+          created_at?: string;
+          fee_reminded_on?: string | null;
+          guardian_name?: string | null;
+          guardian_phone?: string | null;
+          id?: string;
+          joined_on?: string;
+          name?: string;
+          note?: string | null;
+          student_phone?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'students_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       suppliers: {
         Row: {
           active: boolean;
@@ -2590,6 +3102,32 @@ export type Database = {
             foreignKeyName: 'suppliers_business_id_fkey';
             columns: ['business_id'];
             isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      tuition_settings: {
+        Row: {
+          business_id: string;
+          fee_due_day: number;
+          updated_at: string;
+        };
+        Insert: {
+          business_id: string;
+          fee_due_day?: number;
+          updated_at?: string;
+        };
+        Update: {
+          business_id?: string;
+          fee_due_day?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'tuition_settings_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: true;
             referencedRelation: 'businesses';
             referencedColumns: ['id'];
           },
@@ -2669,6 +3207,26 @@ export type Database = {
       };
     };
     Views: {
+      batch_list: {
+        Row: {
+          active: boolean | null;
+          business_id: string | null;
+          capacity: number | null;
+          created_at: string | null;
+          days: number[] | null;
+          end_time: string | null;
+          enrolled: number | null;
+          id: string | null;
+          monthly_fee: number | null;
+          name: string | null;
+          start_time: string | null;
+          subject: string | null;
+          teacher_name: string | null;
+          teacher_staff_id: string | null;
+          updated_at: string | null;
+        };
+        Relationships: [];
+      };
       customer_dues: {
         Row: {
           active: boolean | null;
@@ -2734,6 +3292,26 @@ export type Database = {
         };
         Relationships: [];
       };
+      student_list: {
+        Row: {
+          active: boolean | null;
+          balance_due: number | null;
+          batch_names: string[] | null;
+          business_id: string | null;
+          class_label: string | null;
+          created_at: string | null;
+          fee_reminded_on: string | null;
+          guardian_name: string | null;
+          guardian_phone: string | null;
+          id: string | null;
+          joined_on: string | null;
+          name: string | null;
+          note: string | null;
+          student_phone: string | null;
+          updated_at: string | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       accept_invite: { Args: { p_code: string }; Returns: string };
@@ -2769,6 +3347,10 @@ export type Database = {
           p_paid_on: string;
         };
         Returns: string;
+      };
+      adjust_fee_due: {
+        Args: { p_amount: number; p_due_id: string; p_reason: string };
+        Returns: undefined;
       };
       advance_outstanding: { Args: { p_advance_id: string }; Returns: number };
       approve_job_estimate: {
@@ -2815,6 +3397,10 @@ export type Database = {
           status: string;
           worked_minutes: number;
         }[];
+      };
+      batch_roster: {
+        Args: { p_batch_id: string; p_date: string };
+        Returns: Json;
       };
       bill_gst_rate: { Args: { p_rate: number }; Returns: number };
       bill_gstin: { Args: { p_gstin: string }; Returns: string };
@@ -2869,6 +3455,10 @@ export type Database = {
       };
       can_payroll: { Args: { p_business_id: string }; Returns: boolean };
       can_view_staff: { Args: { p_staff_id: string }; Returns: boolean };
+      cancel_fee_receipt: {
+        Args: { p_reason: string; p_receipt_id: string };
+        Returns: undefined;
+      };
       cancel_invoice: {
         Args: { p_invoice_id: string; p_reason: string };
         Returns: undefined;
@@ -2893,6 +3483,18 @@ export type Database = {
       clear_attendance_override: {
         Args: { p_date: string; p_staff_id: string };
         Returns: undefined;
+      };
+      collect_fee: {
+        Args: {
+          p_amount: number;
+          p_business_id: string;
+          p_due_ids: string[];
+          p_method: string;
+          p_note: string;
+          p_paid_on: string;
+          p_student_id: string;
+        };
+        Returns: string;
       };
       compute_attendance_day: {
         Args: { p_date: string; p_now?: string; p_staff_id: string };
@@ -3068,7 +3670,37 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      end_enrollment: {
+        Args: { p_enrollment_id: string; p_on: string };
+        Returns: undefined;
+      };
+      enroll_student: {
+        Args: {
+          p_batch_id: string;
+          p_fee_amount: number;
+          p_fee_plan: string;
+          p_instalments: number;
+          p_starts_on: string;
+          p_student_id: string;
+        };
+        Returns: string;
+      };
       expired_selfie_paths: { Args: { p_limit?: number }; Returns: string[] };
+      fee_dues_list: {
+        Args: { p_business_id: string };
+        Returns: {
+          balance: number;
+          class_label: string;
+          dues: number;
+          guardian_name: string;
+          guardian_phone: string;
+          name: string;
+          oldest_due_on: string;
+          periods: string[];
+          reminded_on: string;
+          student_id: string;
+        }[];
+      };
       finalize_payroll: { Args: { p_run_id: string }; Returns: undefined };
       finish_maintenance_run: { Args: { p_job: string }; Returns: undefined };
       fy_label: { Args: { p_date: string }; Returns: string };
@@ -3148,6 +3780,14 @@ export type Database = {
         Returns: boolean;
       };
       manages_member: { Args: { p_profile_id: string }; Returns: boolean };
+      mark_batch_attendance: {
+        Args: { p_absent_ids: string[]; p_batch_id: string; p_date: string };
+        Returns: string;
+      };
+      mark_fee_reminded: {
+        Args: { p_student_id: string };
+        Returns: undefined;
+      };
       mark_payslip_paid: {
         Args: {
           p_paid_on: string;
@@ -3176,6 +3816,10 @@ export type Database = {
           status: string;
           worked_minutes: number;
         }[];
+      };
+      my_batches: {
+        Args: { p_business_id: string; p_date: string };
+        Returns: Json;
       };
       my_jobs: {
         Args: { p_business_id: string };
@@ -3327,6 +3971,21 @@ export type Database = {
         Args: { p_business_id: string; p_from: string; p_to: string };
         Returns: Json;
       };
+      save_batch: {
+        Args: {
+          p_batch_id: string;
+          p_business_id: string;
+          p_capacity: number;
+          p_days: number[];
+          p_end_time: string;
+          p_monthly_fee: number;
+          p_name: string;
+          p_start_time: string;
+          p_subject: string;
+          p_teacher_staff_id: string;
+        };
+        Returns: string;
+      };
       save_billing_settings: {
         Args: {
           p_address: string;
@@ -3398,6 +4057,20 @@ export type Database = {
         };
         Returns: string;
       };
+      save_student: {
+        Args: {
+          p_business_id: string;
+          p_class_label: string;
+          p_guardian_name: string;
+          p_guardian_phone: string;
+          p_joined_on: string;
+          p_name: string;
+          p_note: string;
+          p_student_id: string;
+          p_student_phone: string;
+        };
+        Returns: string;
+      };
       save_supplier: {
         Args: {
           p_business_id: string;
@@ -3408,6 +4081,10 @@ export type Database = {
           p_supplier_id: string;
         };
         Returns: string;
+      };
+      save_tuition_settings: {
+        Args: { p_business_id: string; p_fee_due_day: number };
+        Returns: undefined;
       };
       save_vehicle: {
         Args: {
@@ -3443,6 +4120,10 @@ export type Database = {
         Args: { p_advance_id: string; p_slip_path: string };
         Returns: undefined;
       };
+      set_batch_active: {
+        Args: { p_active: boolean; p_batch_id: string };
+        Returns: undefined;
+      };
       set_customer_active: {
         Args: { p_active: boolean; p_customer_id: string };
         Returns: undefined;
@@ -3476,6 +4157,10 @@ export type Database = {
       };
       set_staff_active: {
         Args: { p_active: boolean; p_left_on?: string; p_staff_id: string };
+        Returns: undefined;
+      };
+      set_student_active: {
+        Args: { p_active: boolean; p_student_id: string };
         Returns: undefined;
       };
       set_supplier_active: {
@@ -3514,9 +4199,17 @@ export type Database = {
         };
         Returns: string;
       };
+      sync_fee_dues: {
+        Args: { p_business_id: string };
+        Returns: undefined;
+      };
       trigger_selfie_cleanup: {
         Args: Record<PropertyKey, never>;
         Returns: number;
+      };
+      tuition_today: {
+        Args: { p_business_id: string; p_date: string };
+        Returns: Json;
       };
       undo_movement: {
         Args: { p_movement_id: string; p_note: string };
